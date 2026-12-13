@@ -1,0 +1,14 @@
+# Example 2: 15-Second A/B Diction & Pause Calibration Test
+# Paste this short script into CloneVoice (Alok Malhotra, HIN Hindi, 1.1x)
+# to hear side-by-side which WhatsApp spelling and pause pattern sounds 10/10
+# before generating full Reels.
+
+ऑप्शन एक। गाड़ी होते ही वॉट्सऐप पे नोटिफिकेशन आ जाएगा।
+
+ऑप्शन दो। गाड़ी होते ही व्हाट्सऐप पे नोटिफिकेशन आ जाएगा।
+
+ऑप्शन तीन। गाड़ी होते ही WhatsApp पे नोटिफिकेशन आ जाएगा।
+
+ऑप्शन चार। आप काम छोड़कर फ़ोन उठा रहे हो? [long_pause] रुक जाओ! [short_pause] अब ये करो।
+
+ऑप्शन पाँच। अभी कमेंट में लिखो, लिंक! या प्रोफ़ाइल लिंक चेक करो।

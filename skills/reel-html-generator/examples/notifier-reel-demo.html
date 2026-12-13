@@ -1,0 +1,4122 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Notifier — 9:16 Hindi Reel Video &amp; Slide Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --bg-studio: #160910;
+      --bg-panel: #210e18;
+      --bg-panel-2: #2d1421;
+      --border-studio: rgba(255, 255, 255, 0.12);
+      --theme-primary: #9d174d;
+      --theme-bright: #db2777;
+      --theme-soft: #fce7f3;
+      --theme-highlight: #f9a8d4;
+      --stage-top: #fff5f9;
+      --stage-bottom: #fce7f3;
+      --card-bg: #ffffff;
+      --ink: #1a1f1c;
+      --slate: #4b5563;
+      --font-main: "Plus Jakarta Sans", "Noto Sans Devanagari", "Nirmala UI", system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      background: var(--bg-studio);
+      color: #f8fafc;
+      font-family: var(--font-main);
+      overflow: hidden;
+    }
+
+    /* ---------------- Studio Shell ---------------- */
+    .studio {
+      display: grid;
+      grid-template-columns: 1fr 420px;
+      height: 100vh;
+      width: 100vw;
+    }
+
+    @media (max-width: 1060px) {
+      html, body {
+        overflow: auto;
+      }
+      .studio {
+        grid-template-columns: 1fr;
+        grid-template-rows: auto auto;
+        height: auto;
+      }
+    }
+
+    /* ---------------- Left: 9:16 Stage Preview ---------------- */
+    .preview-pane {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px 20px 12px;
+      background:
+        radial-gradient(circle at 20% 15%, color-mix(in srgb, var(--theme-primary) 26%, transparent), transparent 48%),
+        radial-gradient(circle at 80% 85%, color-mix(in srgb, var(--theme-highlight) 12%, transparent), transparent 48%),
+        var(--bg-studio);
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .stage-frame-wrap {
+      position: relative;
+      border-radius: 22px;
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.1);
+      overflow: hidden;
+      background: var(--stage-top);
+      flex-shrink: 0;
+    }
+
+    /* Logical 1080x1920 Stage */
+    #stage {
+      width: 1080px;
+      height: 1920px;
+      position: relative;
+      overflow: hidden;
+      transform-origin: top left;
+      background: linear-gradient(180deg, var(--stage-top) 0%, var(--stage-bottom) 100%);
+      font-family: var(--font-main);
+      color: var(--ink);
+      user-select: none;
+    }
+
+    .stage-watermark {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.06;
+      background-repeat: repeat;
+      background-size: 260px 260px;
+    }
+
+    /* Top-Left Stylish Corner Ribbon & Glow (All Pages) */
+    .stage-topleft-bg {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 680px;
+      height: 240px;
+      pointer-events: none;
+      z-index: 5;
+      overflow: hidden;
+    }
+
+    .stage-topleft-bg::before {
+      content: "";
+      position: absolute;
+      top: -95px;
+      left: -80px;
+      width: 640px;
+      height: 250px;
+      border-radius: 0 0 220px 0;
+      background: linear-gradient(125deg, color-mix(in srgb, var(--theme-primary) 26%, transparent) 0%, color-mix(in srgb, var(--theme-bright) 14%, transparent) 60%, transparent 100%);
+      transform: rotate(-4deg);
+    }
+
+    .stage-topleft-bg::after {
+      content: "";
+      position: absolute;
+      top: -55px;
+      left: -55px;
+      width: 390px;
+      height: 185px;
+      border-radius: 0 0 180px 0;
+      border-right: 3px solid color-mix(in srgb, var(--theme-primary) 24%, transparent);
+      border-bottom: 3px solid color-mix(in srgb, var(--theme-primary) 24%, transparent);
+      background: linear-gradient(135deg, color-mix(in srgb, var(--theme-highlight) 22%, transparent) 0%, transparent 75%);
+    }
+
+    .top-progress-track {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 7px;
+      background: rgba(0, 0, 0, 0.1);
+      z-index: 40;
+    }
+
+    .top-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--theme-primary);
+    }
+
+    /* Top-Left Stylish Creator Pill (@coredevsushant + Avatar) on All Pages */
+    .brand-header {
+      position: absolute;
+      top: 26px;
+      left: 38px;
+      z-index: 35;
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      padding: 8px 26px 8px 10px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #161b18 0%, color-mix(in srgb, var(--theme-primary) 62%, #161b18) 100%);
+      border: 2.5px solid color-mix(in srgb, var(--theme-highlight) 65%, #ffffff);
+      box-shadow: 0 12px 28px rgba(26, 31, 28, 0.22);
+      white-space: nowrap;
+    }
+
+    .brand-avatar {
+      width: 62px;
+      height: 62px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 3px solid #fbbf24;
+      background: #ffffff;
+      flex-shrink: 0;
+      display: block;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
+    }
+
+    .brand-meta {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.15;
+    }
+
+    .brand-handle {
+      font-size: 27px;
+      font-weight: 800;
+      color: #ffffff;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-subtag {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--theme-highlight);
+      margin-top: 2px;
+    }
+
+    .seg-header-pill {
+      position: absolute;
+      top: 34px;
+      right: 38px;
+      z-index: 35;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 22px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.94);
+      border: 2px solid color-mix(in srgb, var(--theme-primary) 26%, transparent);
+      box-shadow: 0 8px 20px rgba(26, 31, 28, 0.08);
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--theme-primary);
+      white-space: nowrap;
+    }
+
+    /* Slide Body */
+    .slide-layer {
+      position: absolute;
+      inset: 122px 68px 420px 68px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 10;
+    }
+
+    /* Bottom Safe-Zone Subtitle Pill */
+    .subtitle-zone {
+      position: absolute;
+      left: 60px;
+      right: 60px;
+      bottom: 295px;
+      display: flex;
+      justify-content: center;
+      z-index: 35;
+      pointer-events: none;
+    }
+
+    .subtitle-pill {
+      background: #1a1f1c;
+      color: #ffffff;
+      padding: 24px 38px;
+      border-radius: 26px;
+      font-size: 35px;
+      font-weight: 700;
+      line-height: 1.42;
+      text-align: center;
+      max-width: 950px;
+      box-shadow: 0 14px 36px rgba(26, 31, 28, 0.25);
+    }
+
+    .subtitle-word {
+      display: inline-block;
+      margin: 0 5px;
+      color: rgba(255, 255, 255, 0.78);
+      transition: color 90ms linear, transform 120ms ease;
+    }
+
+    .subtitle-word.spoken {
+      color: #f1f5f9;
+    }
+
+    .subtitle-word.active {
+      color: var(--theme-highlight);
+      font-weight: 800;
+      transform: scale(1.06);
+    }
+
+    /* Common Slide Atoms */
+    .pill-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      background: var(--theme-primary);
+      color: #ffffff;
+      padding: 15px 34px;
+      border-radius: 999px;
+      font-size: 27px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      box-shadow: 0 10px 26px color-mix(in srgb, var(--theme-primary) 26%, transparent);
+    }
+
+    .pill-badge.ghost-white {
+      background: #ffffff;
+      color: var(--theme-primary);
+      border: 3px solid var(--theme-primary);
+      box-shadow: 0 10px 24px rgba(26, 31, 28, 0.08);
+    }
+
+    .ui-card {
+      background: #ffffff;
+      border-radius: 22px;
+      box-shadow: 0 12px 30px rgba(26, 31, 28, 0.08);
+      border: 2px solid rgba(26, 31, 28, 0.06);
+    }
+
+    /* 1. Hook Layout */
+    .hook-title {
+      margin-top: 32px;
+      font-size: 64px;
+      font-weight: 800;
+      line-height: 1.2;
+      text-align: center;
+      letter-spacing: -0.02em;
+      color: #1a1f1c;
+      white-space: pre-line;
+    }
+
+    .hook-title .accent {
+      color: var(--theme-primary);
+    }
+
+    .hook-sub {
+      margin-top: 24px;
+      font-size: 34px;
+      font-weight: 600;
+      line-height: 1.38;
+      color: var(--slate);
+      text-align: center;
+      max-width: 860px;
+    }
+
+    .hook-cluster {
+      margin-top: 56px;
+      position: relative;
+      width: 880px;
+      height: 430px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 32px;
+    }
+
+    .theme-halo {
+      position: absolute;
+      width: 560px;
+      height: 560px;
+      border-radius: 50%;
+      background: radial-gradient(circle, color-mix(in srgb, var(--theme-highlight) 38%, transparent) 0%, color-mix(in srgb, var(--theme-primary) 10%, transparent) 58%, transparent 74%);
+      z-index: 0;
+    }
+
+    .hook-icon-card {
+      position: relative;
+      z-index: 1;
+      width: 256px;
+      padding: 30px 18px 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      text-align: center;
+    }
+
+    .hook-icon-card.center {
+      transform: translateY(-30px) scale(1.08);
+      border: 3px solid color-mix(in srgb, var(--theme-primary) 32%, transparent);
+    }
+
+    .hook-icon-card .bob-icon {
+      width: 132px;
+      height: 132px;
+    }
+
+    .hook-icon-card .bob-icon svg,
+    .bob-icon svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .hook-icon-label {
+      font-size: 26px;
+      font-weight: 800;
+      color: #1a1f1c;
+    }
+
+    /* 2. Problem Layout */
+    .section-title-lg {
+      font-size: 62px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #1a1f1c;
+      text-align: center;
+      margin-top: 24px;
+      line-height: 1.15;
+    }
+
+    .problem-stack {
+      margin-top: 44px;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 30px;
+    }
+
+    .problem-card {
+      padding: 36px 38px;
+      display: flex;
+      align-items: center;
+      gap: 30px;
+    }
+
+    .icon-box {
+      width: 134px;
+      height: 134px;
+      border-radius: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .icon-box.red { background: #fef2f2; }
+    .icon-box.amber { background: #fffbeb; }
+    .icon-box.theme { background: var(--theme-soft); }
+    .icon-box.blue { background: #eff6ff; }
+    .icon-box.emerald { background: #ecfdf5; }
+
+    .card-copy {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .card-head-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .card-title {
+      font-size: 36px;
+      font-weight: 800;
+      line-height: 1.24;
+      color: #1a1f1c;
+    }
+
+    .card-desc {
+      margin-top: 12px;
+      font-size: 27px;
+      font-weight: 600;
+      line-height: 1.42;
+      color: var(--slate);
+    }
+
+    .tag-pill {
+      display: inline-block;
+      padding: 8px 18px;
+      border-radius: 999px;
+      font-size: 21px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .tag-pill.red { background: #fee2e2; color: #b91c1c; }
+    .tag-pill.amber { background: #fef3c7; color: #b45309; }
+    .tag-pill.theme { background: var(--theme-soft); color: var(--theme-primary); }
+    .tag-pill.emerald { background: #d1fae5; color: #047857; }
+    .tag-pill.blue { background: #dbeafe; color: #1d4ed8; }
+
+    /* 3. Step Layout */
+    .step-segments {
+      margin-top: 26px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(60px, 1fr));
+      gap: 14px;
+      width: 660px;
+    }
+
+    .step-seg {
+      height: 14px;
+      border-radius: 999px;
+      background: color-mix(in srgb, var(--theme-primary) 18%, transparent);
+    }
+
+    .step-seg.filled {
+      background: var(--theme-primary);
+    }
+
+    .step-subhead {
+      margin-top: 28px;
+      font-size: 52px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      text-align: center;
+      color: #1a1f1c;
+      line-height: 1.18;
+    }
+
+    .step-cards {
+      margin-top: 38px;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .notif-card {
+      padding: 28px 32px;
+      display: flex;
+      align-items: center;
+      gap: 26px;
+    }
+
+    .notif-icon {
+      width: 106px;
+      height: 106px;
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .notif-title {
+      font-size: 33px;
+      font-weight: 800;
+      color: #1a1f1c;
+      line-height: 1.24;
+    }
+
+    .notif-sub {
+      margin-top: 8px;
+      font-size: 25px;
+      font-weight: 600;
+      color: var(--slate);
+      line-height: 1.35;
+    }
+
+    /* 4. Live WhatsApp Demo Slide Layout */
+    .wa-stage-phone {
+      margin-top: 32px;
+      width: 920px;
+      background: #efeae2;
+      border-radius: 28px;
+      overflow: hidden;
+      border: 4px solid rgba(26, 31, 28, 0.12);
+      box-shadow: 0 24px 56px rgba(26, 31, 28, 0.16);
+    }
+
+    .wa-stage-top {
+      background: #075e54;
+      color: #ffffff;
+      padding: 22px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .wa-stage-user {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .wa-stage-av {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background: #25d366;
+      color: #052e16;
+      display: grid;
+      place-items: center;
+      font-size: 30px;
+      font-weight: 900;
+    }
+
+    .wa-stage-chat {
+      padding: 28px 26px 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .wa-msg-card {
+      max-width: 88%;
+      border-radius: 20px;
+      padding: 22px 26px;
+      font-size: 28px;
+      line-height: 1.42;
+      color: #111827;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    }
+
+    .wa-msg-card.out {
+      align-self: flex-end;
+      background: #d9fdd3;
+      border-top-right-radius: 6px;
+    }
+
+    .wa-msg-card.in {
+      align-self: flex-start;
+      background: #ffffff;
+      border-top-left-radius: 6px;
+    }
+
+    .wa-code-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      background: #fffbeb;
+      border: 2.5px dashed #d97706;
+      border-radius: 14px;
+      padding: 14px 20px;
+      margin-bottom: 12px;
+    }
+
+    .wa-plate-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      background: #ffffff;
+      border: 3px solid #1e293b;
+      border-radius: 12px;
+      padding: 14px 20px;
+      margin-bottom: 12px;
+    }
+
+    .wa-btn-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+      margin-top: 16px;
+    }
+
+    .wa-sim-btn {
+      padding: 16px 14px;
+      border-radius: 14px;
+      text-align: center;
+      font-size: 26px;
+      font-weight: 800;
+      border: 2px solid #cbd5e1;
+      background: #f8fafc;
+      color: #0369a1;
+    }
+
+    .wa-sim-btn.active-tap {
+      background: #16a34a;
+      color: #ffffff;
+      border-color: #16a34a;
+      box-shadow: 0 8px 20px rgba(22, 163, 74, 0.3);
+    }
+
+    .wa-review-pill {
+      margin-top: 16px;
+      background: #fef3c7;
+      border: 2.5px solid #f59e0b;
+      color: #92400e;
+      border-radius: 14px;
+      padding: 16px 20px;
+      text-align: center;
+      font-size: 27px;
+      font-weight: 800;
+    }
+
+    .wa-google-card {
+      background: #ffffff;
+      border: 3px solid #fbbf24;
+      border-radius: 18px;
+      padding: 20px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.1);
+    }
+
+    /* 5. Pricing Layout */
+    .pricing-tiers-strip {
+      margin-top: 30px;
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+
+    .mini-tier {
+      background: #ffffff;
+      border-radius: 20px;
+      padding: 22px 16px;
+      text-align: center;
+      box-shadow: 0 10px 28px rgba(26, 31, 28, 0.08);
+      border: 2px solid rgba(26, 31, 28, 0.06);
+      position: relative;
+      cursor: pointer;
+    }
+
+    .mini-tier.featured {
+      border: 3.5px solid var(--theme-primary);
+      background: var(--theme-soft);
+      box-shadow: 0 14px 32px color-mix(in srgb, var(--theme-primary) 20%, transparent);
+      transform: translateY(-5px);
+    }
+
+    .tier-tap-badge {
+      position: absolute;
+      right: 12px;
+      top: 10px;
+      font-size: 26px;
+      display: none;
+    }
+
+    .mini-tier.featured .tier-tap-badge {
+      display: block;
+    }
+
+    .mini-tier-name {
+      font-size: 23px;
+      font-weight: 800;
+      color: var(--slate);
+    }
+
+    .mini-tier-price {
+      margin-top: 8px;
+      font-size: 46px;
+      font-weight: 800;
+      color: #1a1f1c;
+    }
+
+    .mini-tier.featured .mini-tier-price {
+      color: var(--theme-primary);
+    }
+
+    .mini-tier-alerts {
+      margin-top: 6px;
+      font-size: 23px;
+      font-weight: 700;
+      color: var(--slate);
+    }
+
+    .pricing-featured-card {
+      margin-top: 26px;
+      width: 100%;
+      padding: 40px 44px;
+      border-top: 12px solid var(--theme-primary);
+    }
+
+    .pricing-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .pricing-big-price {
+      font-size: 82px;
+      font-weight: 800;
+      color: var(--theme-primary);
+      letter-spacing: -0.02em;
+      line-height: 1;
+    }
+
+    .pricing-per {
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--slate);
+      margin-top: 10px;
+    }
+
+    .check-list {
+      margin-top: 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      font-size: 30px;
+      font-weight: 700;
+      color: #1a1f1c;
+    }
+
+    .check-circle {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: var(--theme-soft);
+      color: var(--theme-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    /* 6. CTA Layout */
+    .cta-headline {
+      margin-top: 24px;
+      font-size: 62px;
+      font-weight: 800;
+      line-height: 1.14;
+      text-align: center;
+      color: #1a1f1c;
+      white-space: pre-line;
+    }
+
+    .cta-sub {
+      margin-top: 14px;
+      font-size: 29px;
+      font-weight: 600;
+      color: var(--slate);
+      text-align: center;
+    }
+
+    .cta-offerings {
+      margin-top: 28px;
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    .offer-card {
+      background: #ffffff;
+      border-radius: 20px;
+      padding: 22px 16px;
+      text-align: center;
+      box-shadow: 0 10px 28px rgba(26, 31, 28, 0.08);
+      border: 2px solid color-mix(in srgb, var(--theme-primary) 18%, transparent);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .offer-pill {
+      font-size: 19px;
+      font-weight: 800;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--theme-soft);
+      color: var(--theme-primary);
+    }
+
+    .offer-title {
+      font-size: 25px;
+      font-weight: 800;
+      color: #1a1f1c;
+      line-height: 1.22;
+    }
+
+    .offer-desc {
+      font-size: 20px;
+      font-weight: 600;
+      color: var(--slate);
+      line-height: 1.3;
+    }
+
+    .cta-actions {
+      margin-top: 32px;
+      width: 820px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .cta-btn-solid {
+      width: 100%;
+      padding: 26px 34px;
+      border-radius: 22px;
+      background: var(--theme-primary);
+      color: #ffffff;
+      font-size: 38px;
+      font-weight: 800;
+      text-align: center;
+      box-shadow: 0 18px 40px color-mix(in srgb, var(--theme-primary) 32%, transparent);
+    }
+
+    .cta-or {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      width: 100%;
+      color: var(--slate);
+      font-size: 25px;
+      font-weight: 800;
+    }
+
+    .cta-or::before,
+    .cta-or::after {
+      content: "";
+      flex: 1;
+      height: 3px;
+      background: rgba(26, 31, 28, 0.14);
+      border-radius: 2px;
+    }
+
+    .cta-btn-outline {
+      width: 100%;
+      padding: 22px 34px;
+      border-radius: 22px;
+      background: #ffffff;
+      border: 4px solid var(--theme-primary);
+      color: var(--theme-primary);
+      font-size: 33px;
+      font-weight: 800;
+      text-align: center;
+      box-shadow: 0 10px 28px rgba(26, 31, 28, 0.08);
+    }
+
+    /* Section Wipe Overlay */
+    .wipe-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 50;
+      pointer-events: none;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: var(--theme-primary);
+    }
+
+    .wipe-icon-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 24px;
+      color: #ffffff;
+      font-size: 38px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+    }
+
+    .preview-meta {
+      margin-top: 10px;
+      font-size: 12px;
+      color: #cbd5e1;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    /* ---------------- Right: Studio Sidebar ---------------- */
+    .controls-pane {
+      background: var(--bg-panel);
+      border-left: 1px solid var(--border-studio);
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow-y: auto;
+      padding: 16px;
+      gap: 12px;
+    }
+
+    .studio-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-studio);
+    }
+
+    .studio-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .studio-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: color-mix(in srgb, var(--theme-highlight) 18%, transparent);
+      color: var(--theme-highlight);
+    }
+
+    .panel-box {
+      background: var(--bg-panel-2);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .panel-label {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: #cbd5e1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .biz-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+    }
+
+    .biz-btn {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 10px;
+      font-size: 12px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      color: #f1f5f9;
+      text-align: left;
+    }
+
+    .biz-btn.full-span {
+      grid-column: span 2;
+    }
+
+    .biz-swatch {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .biz-btn.active {
+      background: var(--theme-primary);
+      border-color: var(--theme-highlight);
+      color: #ffffff;
+      box-shadow: 0 4px 14px color-mix(in srgb, var(--theme-primary) 40%, transparent);
+    }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 7px;
+    }
+
+    .btn-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+    }
+
+    button {
+      font-family: var(--font-main);
+      border: none;
+      cursor: pointer;
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #f8fafc;
+      background: rgba(255, 255, 255, 0.1);
+      transition: background 140ms ease, transform 80ms ease, opacity 140ms ease;
+    }
+
+    button:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.17);
+    }
+
+    button:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    button.primary {
+      background: var(--theme-primary);
+      color: #ffffff;
+    }
+
+    button.primary:hover:not(:disabled) {
+      background: var(--theme-bright);
+    }
+
+    button.accent-hl {
+      background: var(--theme-highlight);
+      color: #111827;
+    }
+
+    .scrubber-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--theme-highlight);
+      cursor: pointer;
+    }
+
+    .slide-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .slide-pill {
+      padding: 5px 8px;
+      font-size: 11px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.07);
+      color: #e2e8f0;
+    }
+
+    .slide-pill.active {
+      background: var(--theme-primary);
+      color: #ffffff;
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: #e2e8f0;
+      font-weight: 600;
+    }
+
+    .status-line {
+      font-size: 11.5px;
+      color: var(--theme-highlight);
+      min-height: 16px;
+      line-height: 1.4;
+    }
+
+    .status-line.error {
+      color: #fca5a5;
+    }
+
+    .drawer-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .drawer-body {
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .drawer-body.open {
+      display: flex;
+    }
+
+    .custom-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #cbd5e1;
+      margin-bottom: 3px;
+    }
+
+    .field input {
+      width: 100%;
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+      border-radius: 8px;
+      padding: 6px 9px;
+      font-size: 12px;
+      font-family: inherit;
+    }
+
+    textarea.json-editor {
+      width: 100%;
+      min-height: 200px;
+      resize: vertical;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(0, 0, 0, 0.42);
+      color: #e2e8f0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11px;
+      line-height: 1.45;
+      padding: 9px;
+    }
+
+    /* ---------------- Clean Recording Mode (?clean=1) ---------------- */
+    body.clean-mode {
+      background: #000000;
+    }
+    body.clean-mode .studio {
+      grid-template-columns: 1fr;
+    }
+    body.clean-mode .controls-pane,
+    body.clean-mode .preview-meta {
+      display: none !important;
+    }
+    body.clean-mode .preview-pane {
+      padding: 0;
+      background: #000000;
+      height: 100vh;
+    }
+    body.clean-mode .stage-frame-wrap {
+      border-radius: 0;
+      box-shadow: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="studio">
+    <!-- LEFT: 1080x1920 Logical Stage Preview -->
+    <main class="preview-pane" id="previewPane">
+      <div class="stage-frame-wrap" id="stageFrameWrap">
+        <div id="stage">
+          <div class="stage-watermark" id="stageWatermark"></div>
+          <div class="stage-topleft-bg"></div>
+
+          <div class="top-progress-track">
+            <div class="top-progress-fill" id="topProgressFill"></div>
+          </div>
+
+          <div class="brand-header" id="brandHeader">
+            <img class="brand-avatar" id="brandAvatar" alt="@coredevsushant" />
+            <div class="brand-meta">
+              <span class="brand-handle" id="brandText">@coredevsushant</span>
+              <span class="brand-subtag" id="brandSubtag">Notifier • Pune</span>
+            </div>
+          </div>
+
+          <div class="seg-header-pill" id="segHeaderPill">✂️ टेलर और बुटीक</div>
+
+          <div class="slide-layer" id="slideLayer"></div>
+
+          <div class="subtitle-zone">
+            <div class="subtitle-pill" id="subtitlePill"></div>
+          </div>
+
+          <div class="wipe-overlay" id="wipeOverlay">
+            <div class="wipe-icon-wrap" id="wipeIconWrap"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="preview-meta">
+        <span>1080 × 1920 (9:16)</span>
+        <span id="metaTime">00:00.0 / 00:34.0</span>
+        <span id="metaSlide">Slide 1 / 7</span>
+        <button id="btnOpenClean" style="padding:4px 10px; font-size:11px;">🎬 Clean Mode (?clean=1)</button>
+      </div>
+    </main>
+
+    <!-- RIGHT: Studio Controls Sidebar -->
+    <aside class="controls-pane">
+      <div class="studio-header">
+        <div>
+          <div class="studio-title">Notifier Hindi Reel Studio</div>
+          <div style="font-size:11px; color:#cbd5e1; margin-top:2px;">1080×1920 Hindi Video &amp; PNG Generator</div>
+        </div>
+        <span class="studio-badge">हिंदी • 9:16</span>
+      </div>
+
+      <!-- 0. Business Segment & Color Theme Switcher -->
+      <section class="panel-box">
+        <div class="panel-label">
+          <span>दुकान और अलग कलर थीम (Business Theme)</span>
+        </div>
+        <div class="biz-grid" id="bizGrid">
+          <button class="biz-btn active" data-biz="tailor">
+            <span class="biz-swatch" style="background:#db2777;"></span>✂️ टेलर / बुटीक (Plum)
+          </button>
+          <button class="biz-btn" data-biz="car_wash">
+            <span class="biz-swatch" style="background:#0284c7;"></span>🚿 कार/बाइक वॉश (Blue)
+          </button>
+          <button class="biz-btn" data-biz="laundry">
+            <span class="biz-swatch" style="background:#0d9488;"></span>👔 ड्राई क्लीनर्स (Teal)
+          </button>
+          <button class="biz-btn" data-biz="garage">
+            <span class="biz-swatch" style="background:#ea580c;"></span>🔧 गैराज (Burnt Orange)
+          </button>
+          <button class="biz-btn full-span" data-biz="repair">
+            <span class="biz-swatch" style="background:#7c3aed;"></span>📱 मोबाइल व रिपेयर शॉप (Electric Violet)
+          </button>
+        </div>
+      </section>
+
+      <!-- 1. Playback Controls -->
+      <section class="panel-box">
+        <div class="panel-label">
+          <span>Playback</span>
+          <span id="playTimeLabel">0.0s / 34.0s</span>
+        </div>
+        <div class="btn-row">
+          <button class="primary" id="btnPlayPause">▶ Play</button>
+          <button id="btnRestart">↺ Restart</button>
+          <button id="btnPrev">◀ Prev</button>
+          <button id="btnNext">Next ▶</button>
+        </div>
+        <div class="scrubber-wrap">
+          <input type="range" id="scrubber" min="0" max="34000" value="0" step="20" />
+          <div class="slide-pills" id="slidePills"></div>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:6px; padding-top:4px; border-top:1px solid rgba(255,255,255,0.08);">
+          <div class="panel-label" style="margin:0;">
+            <span>Playback &amp; Export Speed</span>
+            <span id="speedLabel" style="color:var(--theme-highlight);">1.00×</span>
+          </div>
+          <div style="display:grid; grid-template-columns:1fr auto; gap:8px; align-items:center;">
+            <input type="range" id="speedSlider" min="0.5" max="2.0" step="0.05" value="1.0" />
+            <div style="display:flex; gap:4px;">
+              <button class="slide-pill speed-preset" data-speed="0.75">0.75×</button>
+              <button class="slide-pill speed-preset active" data-speed="1">1×</button>
+              <button class="slide-pill speed-preset" data-speed="1.25">1.25×</button>
+              <button class="slide-pill speed-preset" data-speed="1.5">1.5×</button>
+            </div>
+          </div>
+        </div>
+        <label class="toggle-row">
+          <span>Browser Hindi TTS Voiceover Preview</span>
+          <input type="checkbox" id="toggleTts" />
+        </label>
+      </section>
+
+      <!-- 2. Image Export -->
+      <section class="panel-box">
+        <div class="panel-label"><span>Image Export (PNG 1080×1920)</span></div>
+        <div class="btn-row-2">
+          <button id="btnDownloadCurrentPng">⬇ Current PNG</button>
+          <button id="btnDownloadAllPngs">⬇ All Slides PNGs</button>
+        </div>
+      </section>
+
+      <!-- 3. Audio & Video Export -->
+      <section class="panel-box">
+        <div class="panel-label"><span>Audio &amp; Video Export (.webm)</span></div>
+        <input type="file" id="audioInput" accept=".mp3,.wav,.m4a,.ogg,audio/*" style="display:none;" />
+        <div style="display:flex; gap:6px;">
+          <button id="btnAddAudio" class="primary" style="flex:1;">+ Add Hindi Voiceover (.mp3/.wav)</button>
+          <button id="btnClearAudio" style="padding:8px 10px; display:none;" title="Remove audio">✕</button>
+        </div>
+        <div id="audioStatus" style="font-size:11px; color:#cbd5e1;">Optional: attach .mp3/.wav voiceover to mux into 1080×1920 video</div>
+        <div class="btn-row-2" style="align-items:center;">
+          <button id="btnSyncToAudio" style="font-size:11.5px; padding:7px 9px;" disabled>⇄ Sync Slides to Audio</button>
+          <label class="toggle-row" style="font-size:11.5px; gap:6px;">
+            <span>Vol:</span>
+            <input type="range" id="volumeSlider" min="0" max="1" step="0.05" value="1" style="width:76px;" />
+          </label>
+        </div>
+        <div class="btn-row-2">
+          <label class="toggle-row" style="font-size:11.5px; gap:6px;">
+            <span>FPS:</span>
+            <select id="selectFps" style="background:rgba(0,0,0,0.4); color:#fff; border:1px solid rgba(255,255,255,0.16); border-radius:6px; padding:4px 6px; font-size:11.5px;">
+              <option value="30" selected>30 fps</option>
+              <option value="60">60 fps</option>
+            </select>
+          </label>
+          <div style="font-size:11px; color:#cbd5e1; align-self:center; text-align:right;">Offscreen Canvas</div>
+        </div>
+        <button class="accent-hl" id="btnRecordVideo">● Record &amp; Download Video (.webm)</button>
+        <div class="status-line" id="exportStatus"></div>
+      </section>
+
+      <!-- 4. Shop Quick Customizer -->
+      <section class="panel-box">
+        <div class="drawer-header" id="customDrawerToggle">
+          <span class="panel-label" style="margin:0;">✏️ दुकान कस्टमाइज़ करें (Quick Edit)</span>
+          <span id="customDrawerArrow" style="font-size:12px; color:var(--theme-highlight);">▼ Open</span>
+        </div>
+        <div class="drawer-body" id="customDrawerBody">
+          <div class="custom-grid">
+            <div class="field">
+              <label for="inpBrand">ब्रांड नाम</label>
+              <input id="inpBrand" type="text" />
+            </div>
+            <div class="field">
+              <label for="inpHandle">Creator Handle</label>
+              <input id="inpHandle" type="text" />
+            </div>
+            <div class="field">
+              <label for="inpContactName">संपर्क नाम</label>
+              <input id="inpContactName" type="text" />
+            </div>
+            <div class="field">
+              <label for="inpPhone">WhatsApp / कॉल नंबर</label>
+              <input id="inpPhone" type="text" />
+            </div>
+            <div class="field">
+              <label for="inpCity">शहर (City)</label>
+              <input id="inpCity" type="text" />
+            </div>
+            <div class="field">
+              <label for="inpShopName">सैंपल दुकान नाम</label>
+              <input id="inpShopName" type="text" />
+            </div>
+            <div class="field">
+              <label for="inpSampleCode">बिल / प्लेट नंबर</label>
+              <input id="inpSampleCode" type="text" />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. Hindi Voiceover Script Drawer -->
+      <section class="panel-box">
+        <div class="drawer-header" id="scriptDrawerToggle">
+          <span class="panel-label" style="margin:0;">🎙️ हिंदी वॉइसओवर स्क्रिप्ट (TTS)</span>
+          <span id="scriptDrawerArrow" style="font-size:12px; color:var(--theme-highlight);">▼ Open</span>
+        </div>
+        <div class="drawer-body" id="scriptDrawerBody">
+          <label class="toggle-row" style="font-size:11.5px;">
+            <span>Format:</span>
+            <select id="selectScriptMode" style="background:rgba(0,0,0,0.4); color:#fff; border:1px solid rgba(255,255,255,0.16); border-radius:6px; padding:4px 8px; font-size:11.5px;">
+              <option value="tts" selected>TTS-Ready (₹ → रुपये)</option>
+              <option value="raw">Exact Subtitles</option>
+              <option value="timed">Timed Cue Sheet</option>
+            </select>
+          </label>
+          <textarea class="json-editor" id="scriptOutput" readonly style="min-height:160px; font-family:var(--font-main); font-size:12px;"></textarea>
+          <div class="btn-row-2">
+            <button class="primary" id="btnCopyScript">📋 Copy Script</button>
+            <button id="btnDownloadScript">⬇ Download .txt</button>
+          </div>
+          <div class="status-line" id="scriptStatus"></div>
+        </div>
+      </section>
+
+      <!-- 6. Live JSON Editor Drawer -->
+      <section class="panel-box">
+        <div class="drawer-header" id="drawerToggle">
+          <span class="panel-label" style="margin:0;">⚙️ Live JSON Editor Drawer</span>
+          <span id="drawerArrow" style="font-size:12px; color:var(--theme-highlight);">▼ Open</span>
+        </div>
+        <div class="drawer-body" id="drawerBody">
+          <textarea class="json-editor" id="jsonEditor" spellcheck="false"></textarea>
+          <div class="btn-row-2">
+            <button class="primary" id="btnApplyJson">Apply JSON</button>
+            <button id="btnResetJson">Reset Default</button>
+          </div>
+          <div class="status-line" id="jsonStatus"></div>
+        </div>
+      </section>
+    </aside>
+  </div>
+
+  <!-- Hidden 1080x1920 Offscreen Canvas for PNG & WebM Export -->
+  <canvas id="exportCanvas" width="1080" height="1920" style="display:none;"></canvas>
+
+  <script>
+    /* =========================================================================
+       1. BUSINESS THEMES & HINDI REEL CONTENT (5 Distinct Palettes)
+       ========================================================================= */
+    const DEFAULT_AVATAR_DATA_URL = "data:image/jpeg;base64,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";
+
+    const CONFIG = {
+      brandName: "Notifier",
+      creatorHandle: "@coredevsushant",
+      contactName: "Sushant",
+      contactPhone: "+91 82083 07417",
+      sampleShopPhone: "+91 99217 36221",
+      city: "Pune",
+      shopName: "",
+      sampleCode: ""
+    };
+
+    const THEMES = {
+      tailor: {
+        id: "tailor",
+        icon: "✂️",
+        label: "टेलर और बुटीक",
+        primary: "#9D174D",
+        bright: "#DB2777",
+        soft: "#FCE7F3",
+        highlight: "#F9A8D4",
+        stageTop: "#FFF5F9",
+        stageBot: "#FCE7F3",
+        studioBg: "#160910",
+        studioPanel: "#210E18",
+        studioPanel2: "#2D1421",
+        defaultShop: "Guru Creations Boutique",
+        defaultCode: "#171",
+        isPlate: false,
+        codeLabel: "बिल स्लिप",
+        custName: "Priya Ji",
+        readyLine: "आपके कपड़े (बिल नं. {CODE}) सिलकर तैयार हैं! कृपया {SHOP} से ले जाएं।",
+        hookBadge: "लेडीज़ टेलर्स और बुटीक के लिए",
+        hookHeadline: "\"मेरे कपड़े तैयार हैं क्या?\"\nदिन भर के कॉल्स से परेशान?",
+        hookSub: "बिना किसी ऐप के — सिर्फ WhatsApp पर 1 फोटो भेजें और 1 क्लिक में ग्राहक को कपड़े तैयार होने का नोटिफिकेशन भेजें!",
+        hookIcons: [
+          { name: "cameraSlip", label: "बिल फोटो" },
+          { name: "qrScan", label: "2-सेकंड QR" },
+          { name: "reviewStar", label: "अलर्ट + रिव्यू" }
+        ],
+        problemHeadline: "हर टेलर की यही 2 दिक्कतें",
+        problems: [
+          { icon: "chatChaos", tone: "red", tag: "रुकावट", title: "दिन भर \"कपड़े तैयार हैं क्या?\" कॉल्स", desc: "कटिंग व सिलाई के बीच बार-बार फोन उठाना और बिल बुक में नंबर ढूंढना।" },
+          { icon: "rupeeWait", tone: "amber", tag: "अटका कैश", title: "तैयार कपड़े रैक में पड़े रहना", desc: "ग्राहक को समय पर सूचना न मिलने से डिलीवरी और पेमेंट दोनों रुकते हैं।" }
+        ],
+        step1Sub: "पेपर बिल की फोटो भेजें",
+        step1Cards: [
+          { icon: "cameraSlip", tone: "theme", tag: "कोई ऐप नहीं", title: "बिल स्लिप की फोटो WhatsApp करें", desc: "आपकी मौजूदा पेपर बिल बुक पर ही चले — कंप्यूटर की ज़रूरत नहीं।" },
+          { icon: "ocrScan", tone: "blue", tag: "AI OCR", title: "AI खुद बिल नंबर पढ़ लेगा", desc: "हाथ से टाइप करने की ज़रूरत नहीं — सेकंडों में एंट्री पक्की।" },
+          { icon: "qrScan", tone: "emerald", tag: "2 सेकंड", title: "यूनिक QR + भाषा चुनें", desc: "बिल #171 रिपीट हो तब भी सुरक्षित। ग्राहक English / मराठी / हिन्दी चुनें।" }
+        ],
+        step2Sub: "काम पूरा होते ही 1 बटन दबाएं",
+        step2Prompt: "कपड़े सिलकर तैयार! बिल फोटो भेजी:",
+        step3Sub: "तुरंत ग्राहक अलर्ट + Google Review",
+        subtitles: [
+          "क्या आपके ग्राहक भी दिन भर पूछते हैं — मेरे कपड़े तैयार हैं क्या?",
+          "सिलाई के बीच फोन कॉल्स और बिल बुक में नंबर ढूंढने से काम रुकता है और पेमेंट अटकता है।",
+          "अब बिना किसी नए ऐप के, अपने WhatsApp पर बिल की फोटो भेजें — AI नंबर पढ़कर QR बना देगा।",
+          "सिलाई पूरी होते ही नंबर सेव किए बिना सिर्फ एक बटन Completed दबाएं!",
+          "ग्राहक को तुरंत हिंदी में कपड़े तैयार का मैसेज और Google Review लिंक अपने आप मिल जाएगा!",
+          "कोई मासिक किराया नहीं! सिर्फ ₹99 से प्रीपेड रिचार्ज शुरू करें और पहले 50 अलर्ट्स मुफ्त पाएं।",
+          "दो मिनट के लाइव डेमो के लिए आज ही कॉल या WhatsApp करें!"
+        ]
+      },
+
+      car_wash: {
+        id: "car_wash",
+        icon: "🚿",
+        label: "कार और बाइक वॉश",
+        primary: "#0369A1",
+        bright: "#0284C7",
+        soft: "#E0F2FE",
+        highlight: "#7DD3FC",
+        stageTop: "#F2FAFF",
+        stageBot: "#E0F2FE",
+        studioBg: "#08131B",
+        studioPanel: "#0E1E2B",
+        studioPanel2: "#152A3B",
+        defaultShop: "Shine Auto Wash",
+        defaultCode: "MH12AB1234",
+        isPlate: true,
+        codeLabel: "IND",
+        custName: "Rahul Ji",
+        readyLine: "आपकी गाड़ी ({CODE}) वॉश होकर तैयार है! कृपया {SHOP} से ले जाएं।",
+        hookBadge: "कार और बाइक वॉशिंग सेंटर के लिए",
+        hookHeadline: "भीगे हाथों से नंबर ढूंढना बंद!\n1 फोटो से तैयार का मैसेज भेजें",
+        hookSub: "नंबर प्लेट की फोटो भेजें और 1 क्लिक में 'गाड़ी वॉश होकर तैयार है' WhatsApp अलर्ट भेजें!",
+        hookIcons: [
+          { name: "plateScan", label: "प्लेट फोटो" },
+          { name: "qrScan", label: "1st विज़िट QR" },
+          { name: "reviewStar", label: "अलर्ट + रिव्यू" }
+        ],
+        problemHeadline: "वॉशिंग बे की 2 बड़ी दिक्कतें",
+        problems: [
+          { icon: "chatChaos", tone: "red", tag: "भीगे हाथ", title: "रजिस्टर से नंबर ढूंढकर कॉल करना", desc: "पानी और फोम के बीच बार-बार फोन डायल करने में समय बर्बाद।" },
+          { icon: "rupeeWait", tone: "amber", tag: "पार्किंग जाम", title: "धुली हुई गाड़ियां जगह घेरती हैं", desc: "ग्राहक समय पर गाड़ी न ले जाएं तो नई गाड़ी धोने की जगह नहीं बचती।" }
+        ],
+        step1Sub: "पहली बार नंबर प्लेट की फोटो भेजें",
+        step1Cards: [
+          { icon: "plateScan", tone: "theme", tag: "10 सेकंड", title: "नंबर प्लेट WhatsApp पर भेजें", desc: "गीले हाथों से भी सिर्फ फोटो खींचना आसान — कोई टाइपिंग नहीं।" },
+          { icon: "ocrScan", tone: "blue", tag: "AI OCR", title: "AI खुद गाड़ी नंबर पढ़ लेगा", desc: "नंबर प्लेट पढ़ते ही सिस्टम ऑटोमैटिक गाड़ी की एंट्री बना देगा।" },
+          { icon: "qrScan", tone: "emerald", tag: "रेगुलर सेव", title: "दोबारा आने पर QR नहीं लगेगा", desc: "सिर्फ 1st विज़िट पर QR स्कैन — अगली हर धुलाई पर सीधा 1-टैप अलर्ट!" }
+        ],
+        step2Sub: "गाड़ी साफ होते ही 1 बटन दबाएं",
+        step2Prompt: "गाड़ी वॉश होकर तैयार! प्लेट फोटो भेजी:",
+        step3Sub: "तुरंत ग्राहक अलर्ट + Google Review",
+        subtitles: [
+          "भीगे हाथों से रजिस्टर में नंबर ढूंढना बंद — अब सिर्फ एक फोटो से WhatsApp नोटिफिकेशन भेजें!",
+          "धुली हुई गाड़ियां पार्किंग की जगह घेरती हैं जिससे दिन में कम गाड़ियां धुल पाती हैं।",
+          "पहली बार नंबर प्लेट की फोटो WhatsApp करें — अगली बार QR भी नहीं लगेगा!",
+          "गाड़ी साफ होते ही नंबर सेव किए बिना सिर्फ एक बटन Completed दबाएं!",
+          "ग्राहक को तुरंत गाड़ी तैयार का मैसेज और Google Review लिंक मिल जाएगा!",
+          "कोई मासिक किराया नहीं! सिर्फ ₹99 से प्रीपेड रिचार्ज और पहले 50 अलर्ट्स मुफ्त।",
+          "दो मिनट के लाइव डेमो के लिए आज ही कॉल या WhatsApp करें!"
+        ]
+      },
+
+      laundry: {
+        id: "laundry",
+        icon: "👔",
+        label: "ड्राई क्लीनर्स",
+        primary: "#0F766E",
+        bright: "#0D9488",
+        soft: "#CCFBF1",
+        highlight: "#5EEAD4",
+        stageTop: "#F2FCFA",
+        stageBot: "#DCFCE7",
+        studioBg: "#0A1513",
+        studioPanel: "#11221F",
+        studioPanel2: "#18302B",
+        defaultShop: "FreshPress Dry Cleaners",
+        defaultCode: "#104",
+        isPlate: false,
+        codeLabel: "लॉन्ड्री स्लिप",
+        custName: "Neha Ji",
+        readyLine: "आपके कपड़े (स्लिप नं. {CODE}) ड्राई क्लीन होकर तैयार हैं! कृपया {SHOP} से ले जाएं।",
+        hookBadge: "ड्राई क्लीनर्स और लॉन्ड्री के लिए",
+        hookHeadline: "\"मेरे कपड़े प्रेस हुए क्या?\"\nकाउंटर के कॉल्स से आज़ादी!",
+        hookSub: "लॉन्ड्री स्लिप की फोटो भेजें और 1 क्लिक में ग्राहक को पिकअप अलर्ट + Google Review भेजें!",
+        hookIcons: [
+          { name: "cameraSlip", label: "स्लिप फोटो" },
+          { name: "qrScan", label: "2-सेकंड QR" },
+          { name: "reviewStar", label: "अलर्ट + रिव्यू" }
+        ],
+        problemHeadline: "लॉन्ड्री काउंटर की 2 दिक्कतें",
+        problems: [
+          { icon: "chatChaos", tone: "red", tag: "रोज़ की भीड़", title: "रजिस्टर में पर्ची व नंबर खोजना", desc: "ग्राहक को एक-एक करके फोन करने या नंबर सेव करने में घंटों बर्बाद।" },
+          { icon: "rupeeWait", tone: "amber", tag: "रैक फुल", title: "तैयार कपड़े दुकान में अटके रहना", desc: "कपड़े समय पर न जाने से रैक भर जाती है और कैश फ्लो धीमा होता है।" }
+        ],
+        step1Sub: "लॉन्ड्री स्लिप की फोटो भेजें",
+        step1Cards: [
+          { icon: "cameraSlip", tone: "theme", tag: "पेपर स्लिप", title: "मौजूदा पर्ची बुक के साथ चलाएं", desc: "कंप्यूटर या महंगे POS सॉफ्टवेयर लगाने की बिल्कुल ज़रूरत नहीं।" },
+          { icon: "ocrScan", tone: "blue", tag: "AI OCR", title: "AI खुद स्लिप नंबर पढ़ लेगा", desc: "फोटो भेजते ही पर्ची नंबर अपने आप रिकॉर्ड हो जाता है।" },
+          { icon: "qrScan", tone: "emerald", tag: "कोई गलती नहीं", title: "हर ऑर्डर का अलग सुरक्षित QR", desc: "पर्ची नंबर रिपीट हो तब भी मैसेज सही ग्राहक को ही जाएगा।" }
+        ],
+        step2Sub: "कपड़े पैक होते ही 1 बटन दबाएं",
+        step2Prompt: "कपड़े प्रेस होकर तैयार! स्लिप फोटो भेजी:",
+        step3Sub: "तुरंत ग्राहक अलर्ट + Google Review",
+        subtitles: [
+          "क्या ग्राहक रोज़ पूछते हैं — मेरे कपड़े ड्राई क्लीन होकर तैयार हुए क्या?",
+          "रजिस्टर में नंबर ढूंढने और तैयार कपड़ों से रैक भरने की परेशानी से अब पाएं छुटकारा।",
+          "बस अपनी पेपर स्लिप की फोटो WhatsApp पर भेजें — AI नंबर पढ़कर QR बना देगा।",
+          "कपड़े पैक होते ही सिर्फ एक बटन Completed दबाएं — नंबर सेव करने की ज़रूरत नहीं!",
+          "ग्राहक को अपनी भाषा में अलर्ट और Google रिव्यू लिंक तुरंत मिलेगा!",
+          "कोई मासिक किराया नहीं! सिर्फ ₹99 से रिचार्ज और पहले 50 अलर्ट्स बिल्कुल मुफ्त।",
+          "दो मिनट के लाइव डेमो के लिए आज ही कॉल या WhatsApp करें!"
+        ]
+      },
+
+      garage: {
+        id: "garage",
+        icon: "🔧",
+        label: "बाइक और कार गैराज",
+        primary: "#C2410C",
+        bright: "#EA580C",
+        soft: "#FFEDD5",
+        highlight: "#FDBA74",
+        stageTop: "#FFF8F1",
+        stageBot: "#FFEDD5",
+        studioBg: "#1A0E07",
+        studioPanel: "#26150B",
+        studioPanel2: "#331D0F",
+        defaultShop: "Om Sai Auto Garage",
+        defaultCode: "MH12XY4567",
+        isPlate: true,
+        codeLabel: "IND",
+        custName: "Amit Ji",
+        readyLine: "आपकी गाड़ी ({CODE}) सर्विसिंग होकर तैयार है! कृपया {SHOP} से ले जाएं।",
+        hookBadge: "कोई नया ऐप नहीं • WhatsApp बॉट",
+        hookHeadline: "“गाड़ी हो गई क्या?”\nकाम छोड़कर फोन उठा रहे हो?",
+        hookSub: "बाइक या कार रिपेयरिंग के बीच बार-बार कॉल्स और रजिस्टर में नंबर ढूंढना बंद करो!",
+        hookIcons: [
+          { name: "chatChaos", label: "बार-बार कॉल" },
+          { name: "wrenchGarage", label: "काम में रुकावट" },
+          { name: "rupeeWait", label: "रजिस्टर झंझट" }
+        ],
+        problemBadge: "🔥 सबसे आगे निकलो",
+        problemHeadline: "रुक जाओ! ये अभी कोई नहीं कर रहा, आप करो!",
+        problems: [
+          { icon: "chatChaos", tone: "red", tag: "पुराना तरीका", title: "ग्रीस लगे हाथों से नंबर डायल करना", desc: "रजिस्टर में फोन नंबर खोजना और काम रोककर बार-बार कॉल लगाना।" },
+          { icon: "whatsappPhone", tone: "emerald", tag: "नया तरीका", title: "सबसे स्मार्ट गैराज बनो", desc: "जब आसपास कोई ऑटो-अलर्ट नहीं भेज रहा, आप 1-टैप WhatsApp से ग्राहकों को चौंकाएं!" }
+        ],
+        step1Sub: "“सर, गाड़ी होते ही WhatsApp आ जाएगा!”",
+        step1Cards: [
+          { icon: "plateScan", tone: "theme", tag: "पहली बार", title: "नंबर प्लेट की फोटो WhatsApp करो", desc: "AI खुद MH12XY4567 नंबर पढ़ लेगा — एक भी नंबर सेव नहीं करना!" },
+          { icon: "qrScan", tone: "emerald", tag: "2 सेकंड", title: "1st विज़िट पर सिर्फ 1 बार QR स्कैन", desc: "कस्टमर अपनी भाषा चुनें (English / मराठी / हिन्दी) — अगली बार QR नहीं!" },
+          { icon: "whatsappPhone", tone: "blue", tag: "प्रोफेशनल", title: "कस्टमर का भरोसा तुरंत जीतो", desc: "बड़े शोरूम जैसा ऑटोमैटिक WhatsApp एक्सपीरियंस अब आपके गैराज में!" }
+        ],
+        step2Sub: "प्लेट फोटो भेजो और Complete दबाओ!",
+        step2Prompt: "गाड़ी की servicing पूरी! नंबर प्लेट भेजी:",
+        step3Sub: "अपनी भाषा में अलर्ट + Google Review!",
+        subtitles: [
+          "भाई, customers बार-बार फोन करके पूछ रहे हैं, “गाड़ी हो गई क्या?”... और आप काम छोड़कर फोन उठा रहे हो?",
+          "रुक जाओ! ये अभी कोई नहीं कर रहा, आप करो!",
+          "अगली बार कस्टमर को बस बोलो, “सर, गाड़ी होते ही WhatsApp पे notification आ जाएगा आपको!”",
+          "बस WhatsApp automation on करो. कोई नया app नहीं.",
+          "गाड़ी की servicing होते ही नंबर प्लेट की एक photo भेजो, और 1 click में Complete दबाओ.",
+          "कस्टमर को तुरंत अपनी भाषा में गाड़ी ready का WhatsApp notification, और Google review का button अपने आप चला जाएगा!",
+          "Zero monthly rent! सिर्फ़ 99 रुपए से start करो.",
+          "Free trial चाहिए? Comment में LINK लिखो, या profile link check करो!"
+        ]
+      },
+
+      repair: {
+        id: "repair",
+        icon: "📱",
+        label: "मोबाइल व रिपेयर शॉप",
+        primary: "#6D28D9",
+        bright: "#7C3AED",
+        soft: "#EDE9FE",
+        highlight: "#C4B5FD",
+        stageTop: "#F7F5FF",
+        stageBot: "#EDE9FE",
+        studioBg: "#110B1E",
+        studioPanel: "#1A122E",
+        studioPanel2: "#24193E",
+        defaultShop: "QuickFix Mobile & Repair",
+        defaultCode: "#301",
+        isPlate: false,
+        codeLabel: "जॉब कार्ड",
+        custName: "Vikram Ji",
+        readyLine: "आपका डिवाइस (जॉब नं. {CODE}) रिपेयर होकर तैयार है! कृपया {SHOP} से ले जाएं।",
+        hookBadge: "मोबाइल, लैपटॉप और रिपेयर शॉप के लिए",
+        hookHeadline: "\"मेरा फोन ठीक हुआ क्या?\"\nअब काम के बीच कॉल नहीं आएंगे!",
+        hookSub: "पेपर जॉब कार्ड की फोटो भेजें और 1 क्लिक में 'डिवाइस तैयार है' अलर्ट + Google Review भेजें!",
+        hookIcons: [
+          { name: "repairPhone", label: "जॉब स्लिप" },
+          { name: "qrScan", label: "2-सेकंड QR" },
+          { name: "reviewStar", label: "अलर्ट + रिव्यू" }
+        ],
+        problemHeadline: "रिपेयर डेस्क की 2 दिक्कतें",
+        problems: [
+          { icon: "chatChaos", tone: "red", tag: "ध्यान भंग", title: "रिपेयरिंग के बीच बार-बार फोन कॉल्स", desc: "बारीक सोल्डरिंग और रिपेयर काम के बीच कॉल्स और नंबर सेव करने से काम बिगड़ता है।" },
+          { icon: "rupeeWait", tone: "amber", tag: "अटका पैसा", title: "रिपेयर डिवाइस काउंटर पर रखे रहना", desc: "ग्राहक समय पर फोन न लेने आएं तो काउंटर पर भीड़ और कैश दोनों रुकते हैं।" }
+        ],
+        step1Sub: "जॉब स्लिप की फोटो WhatsApp करें",
+        step1Cards: [
+          { icon: "repairPhone", tone: "theme", tag: "जॉब कार्ड", title: "पेपर जॉब बुक के साथ तुरंत चले", desc: "महंगे रिपेयर ERP या कंप्यूटर की बिल्कुल ज़रूरत नहीं।" },
+          { icon: "ocrScan", tone: "blue", tag: "AI OCR", title: "AI खुद जॉब नंबर पढ़ लेगा", desc: "स्लिप की फोटो भेजते ही जॉब #301 अपने आप एंट्री हो जाएगी।" },
+          { icon: "qrScan", tone: "emerald", tag: "सुरक्षित QR", title: "जॉब नंबर रिपीट हो तब भी सुरक्षित", desc: "नई बुक में नंबर दोहराया जाए तब भी हर जॉब का अलग QR बनता है।" }
+        ],
+        step2Sub: "डिवाइस रिपेयर होते ही 1 बटन दबाएं",
+        step2Prompt: "रिपेयर पूरा! जॉब स्लिप फोटो भेजी:",
+        step3Sub: "तुरंत ग्राहक अलर्ट + Google Review",
+        subtitles: [
+          "रिपेयरिंग के नाज़ुक काम के बीच बार-बार फोन कॉल्स से अब आपका ध्यान नहीं भटकेगा!",
+          "बिना महंगे ERP सॉफ्टवेयर के, अपने पेपर जॉब कार्ड के साथ WhatsApp से ग्राहक को जोड़ें।",
+          "जॉब स्लिप की फोटो भेजें — AI नंबर पढ़कर दो सेकंड में सुरक्षित QR कार्ड बना देगा।",
+          "डिवाइस ठीक होते ही टेक्नीशियन या काउंटर से सिर्फ एक बटन Completed दबाएं!",
+          "ग्राहक को तुरंत डिवाइस तैयार का मैसेज और Google Review लिंक मिल जाएगा!",
+          "कोई मासिक किराया नहीं! सिर्फ ₹99 से प्रीपेड रिचार्ज और पहले 50 अलर्ट्स मुफ्त।",
+          "दो मिनट के लाइव डेमो के लिए आज ही कॉल या WhatsApp करें!"
+        ]
+      }
+    };
+
+    function buildProjectForBiz(bizId) {
+      const t = THEMES[bizId] || THEMES.tailor;
+      const shop = (CONFIG.shopName || "").trim() || t.defaultShop;
+      const code = (CONFIG.sampleCode || "").trim() || t.defaultCode;
+      const isGarage = bizId === "garage";
+
+      const slides = [
+        {
+          id: "hook",
+          section: "hook",
+          type: "hook",
+          durationMs: isGarage ? 4800 : 4600,
+          badge: t.hookBadge,
+          headline: t.hookHeadline,
+          subtext: t.hookSub,
+          icons: t.hookIcons,
+          wipeIcon: "whatsappPhone",
+          wipeLabel: "NOTIFIER",
+          subtitle: t.subtitles[0]
+        },
+        {
+          id: "problem",
+          section: "problem",
+          type: "problem",
+          durationMs: isGarage ? 3600 : 5000,
+          badge: t.problemBadge || "पुरानी परेशानी",
+          headline: t.problemHeadline,
+          cards: t.problems,
+          wipeIcon: isGarage ? "whatsappPhone" : "chatChaos",
+          wipeLabel: isGarage ? "सबसे पहले आप!" : "रोज़ की दिक्कत",
+          subtitle: t.subtitles[1]
+        },
+        {
+          id: "step1",
+          section: "step1",
+          type: "step",
+          stepNumber: 1,
+          durationMs: isGarage ? 4800 : 5200,
+          badge: isGarage ? "कदम 1 • स्मार्ट तरीका" : "कदम 1 • फोटो + AI OCR",
+          subheadline: t.step1Sub,
+          cards: t.step1Cards,
+          wipeIcon: "ocrScan",
+          wipeLabel: "कदम 1: स्मार्ट चेक-इन",
+          subtitle: t.subtitles[2]
+        }
+      ];
+
+      if (isGarage) {
+        slides.push({
+          id: "zero_app",
+          section: "zero_app",
+          type: "step",
+          stepNumber: 2,
+          durationMs: 3600,
+          badge: "कदम 2 • ज़ीरो नया ऐप",
+          subheadline: "बस WhatsApp Automation ON करो!",
+          cards: [
+            { icon: "whatsappPhone", tone: "emerald", tag: "कोई ऐप नहीं", title: "कोई नया ऐप डाउनलोड नहीं करना", desc: "ना भारी बिलिंग सॉफ्टवेयर, ना कंप्यूटर — सिर्फ आपका WhatsApp!" },
+            { icon: "wrenchGarage", tone: "theme", tag: "वही रजिस्टर", title: "नोटबुक और रजिस्टर के साथ चले", desc: "आपका काम करने का तरीका बिल्कुल नहीं बदलेगा।" },
+            { icon: "tapApprove", tone: "blue", tag: "पूरा स्टाफ", title: "मालिक और मैकेनिक दोनों चलाएं", desc: "हर कारीगर अपने WhatsApp से 1 टैप में अपडेट भेज सकता है।" }
+          ],
+          wipeIcon: "whatsappPhone",
+          wipeLabel: "कदम 2: ज़ीरो ऐप",
+          subtitle: t.subtitles[3]
+        });
+      }
+
+      slides.push(
+        {
+          id: isGarage ? "complete_tap" : "step2",
+          section: "step2",
+          type: "wa_step2",
+          stepNumber: isGarage ? 3 : 2,
+          durationMs: 4800,
+          badge: isGarage ? "कदम 3 • फोटो + 1 क्लिक" : "कदम 2 • सिर्फ 1 टैप",
+          subheadline: t.step2Sub,
+          promptText: t.step2Prompt,
+          custName: t.custName,
+          wipeIcon: "tapApprove",
+          wipeLabel: isGarage ? "कदम 3: 1-क्लिक" : "कदम 2: 1-टैप",
+          subtitle: t.subtitles[isGarage ? 4 : 3]
+        },
+        {
+          id: isGarage ? "auto_alert" : "step3",
+          section: "step3",
+          type: "wa_step3",
+          stepNumber: isGarage ? 4 : 3,
+          durationMs: isGarage ? 5200 : 5000,
+          badge: isGarage ? "कदम 4 • अलर्ट + रिव्यू" : "कदम 3 • अलर्ट + रिव्यू",
+          subheadline: t.step3Sub,
+          custName: t.custName,
+          readyMessage: t.readyLine.replace("{CODE}", code).replace("{SHOP}", shop),
+          wipeIcon: "reviewStar",
+          wipeLabel: "अलर्ट + रिव्यू",
+          subtitle: t.subtitles[isGarage ? 5 : 4]
+        },
+        {
+          id: "pricing",
+          section: "pricing",
+          type: "pricing",
+          durationMs: isGarage ? 5600 : 6000,
+          badge: "Zero Monthly Rent • प्रीपेड पैक्स",
+          headline: isGarage ? "सिर्फ़ ₹99 से Start करो!" : "सिर्फ ₹99 से शुरू करें",
+          tiers: [
+            {
+              name: "स्टार्टर",
+              price: "₹99",
+              alerts: "60 अलर्ट्स",
+              detailTitle: "स्टार्टर पैक • शुरुआती दुकान",
+              detailSub: "60 ऑर्डर अलर्ट्स — कभी एक्सपायर नहीं",
+              features: [
+                "🎁 पहले 50 अलर्ट्स बिल्कुल FREE!",
+                "कोई मासिक किराया या सेटअप फीस नहीं",
+                "English / मराठी / हिन्दी ऑटो मैसेज",
+                "हर अलर्ट के साथ Google Review लिंक"
+              ]
+            },
+            {
+              name: "पॉपुलर ⭐",
+              price: "₹249",
+              alerts: "175 अलर्ट्स",
+              detailTitle: "पॉपुलर पैक • सबसे ज़्यादा पसंद",
+              detailSub: "175 ऑर्डर अलर्ट्स — तेज़ बचत",
+              features: [
+                "🎁 पहले 50 अलर्ट्स बिल्कुल FREE!",
+                "कोई मासिक किराया नहीं • क्रेडिट सुरक्षित",
+                "मालिक और स्टाफ अपने WhatsApp से चलाएं",
+                "डिलीवरी फेल होने पर +1 क्रेडिट ऑटो रिफंड"
+              ]
+            },
+            {
+              name: "वैल्यू पैक",
+              price: "₹499",
+              alerts: "400 अलर्ट्स",
+              detailTitle: "वैल्यू पैक • सबसे कम खर्च/अलर्ट",
+              detailSub: "400 ऑर्डर अलर्ट्स — बिज़ी दुकानों के लिए",
+              features: [
+                "🎁 पहले 50 अलर्ट्स बिल्कुल FREE!",
+                "कोई एक्सपायरी नहीं — धीमे महीनों में बचत",
+                "AI OCR फोटो से नंबर तुरंत पहचान",
+                "सीधा WhatsApp / फोन ऑनबोर्डिंग सपोर्ट"
+              ]
+            }
+          ],
+          wipeIcon: "packageBox",
+          wipeLabel: "प्रीपेड पैक्स",
+          subtitle: t.subtitles[isGarage ? 6 : 5]
+        },
+        {
+          id: "cta",
+          section: "cta",
+          type: "cta",
+          durationMs: isGarage ? 4000 : 4400,
+          badge: isGarage ? "Free Trial Available" : "2 मिनट का लाइव डेमो",
+          headline: isGarage ? "Free trial चाहिए?\nअभी शुरू करो!" : "आज ही 50 FREE अलर्ट्स\nसे शुरू करें!",
+          subtext: isGarage ? "Comment में LINK लिखो या Profile Link Check करो!" : `${CONFIG.city} में तुरंत ऑनबोर्डिंग • कोई ऐप नहीं`,
+          offerings: [
+            { tag: "फ़ायदा 1", title: "ज़ीरो ऐप", desc: "सिर्फ WhatsApp से चलता है" },
+            { tag: "फ़ायदा 2", title: "3 भाषाएं", desc: "हिन्दी • मराठी • English" },
+            { tag: "फ़ायदा 3", title: "नो रेंट", desc: "क्रेडिट कभी एक्सपायर नहीं" }
+          ],
+          primaryBtn: isGarage ? "💬 Comment \"LINK\"" : `📞 ${CONFIG.contactPhone}`,
+          secondaryBtn: isGarage ? `🔗 Profile Link Check करो! • ${CONFIG.creatorHandle}` : `${CONFIG.creatorHandle} • ${CONFIG.brandName} (${CONFIG.city})`,
+          wipeIcon: "whatsappPhone",
+          wipeLabel: "FREE TRIAL",
+          subtitle: t.subtitles[isGarage ? 7 : 6]
+        }
+      );
+
+      return {
+        bizId,
+        brand: `${CONFIG.brandName} • ${t.label}`,
+        contactName: CONFIG.contactName,
+        contactPhone: CONFIG.contactPhone,
+        sampleShopPhone: CONFIG.sampleShopPhone,
+        city: CONFIG.city,
+        shopName: shop,
+        sampleCode: code,
+        slides
+      };
+    }
+
+    let currentBiz = "tailor";
+    let PROJECT = buildProjectForBiz(currentBiz);
+
+    /* =========================================================================
+       2. INLINE 2D FLAT-VECTOR SVG ICONS (Uniform 2.5px #1A1F1C Outlines)
+       ========================================================================= */
+    function buildIconSvg(name, strokeColor = "#1A1F1C", monochrome = false, themeObj = THEMES[currentBiz]) {
+      const f = (c) => (monochrome ? "none" : c);
+      const s = strokeColor;
+      const p = themeObj.primary;
+      const soft = themeObj.soft;
+      const common = `xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" fill="none" stroke="${s}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"`;
+
+      const map = {
+        whatsappPhone: `<svg ${common}>
+          <rect x="24" y="10" width="48" height="76" rx="10" fill="${f('#FFFFFF')}"/>
+          <rect x="30" y="20" width="36" height="50" rx="5" fill="${f(soft)}"/>
+          <circle cx="48" cy="78" r="2.5" fill="${s}" stroke="none"/>
+          <path d="M58 26c9 0 16 6.5 16 14.5S67 55 58 55c-2.5 0-4.9-.5-7-1.5L43 56l2.3-6.6C43.2 47 42 43.9 42 40.5 42 32.5 49 26 58 26z" fill="${f('#D1FAE5')}"/>
+          <path d="M53 37c1.5 4.2 5.2 7.4 9.5 8.5"/>
+          <rect x="15" y="48" width="24" height="28" rx="4" fill="${f('#FEF3C7')}"/>
+          <path d="M21 57h12M21 64h8"/>
+        </svg>`,
+
+        cameraSlip: `<svg ${common}>
+          <path d="M22 14h38l14 14v52a6 6 0 0 1-6 6H22a6 6 0 0 1-6-6V20a6 6 0 0 1 6-6z" fill="${f('#FFFFFF')}"/>
+          <path d="M60 14v14h14" fill="${f(soft)}"/>
+          <rect x="24" y="34" width="26" height="12" rx="3" fill="${f(soft)}"/>
+          <path d="M24 56h30M24 66h22"/>
+          <circle cx="67" cy="67" r="16" fill="${f('#FEF3C7')}"/>
+          <circle cx="67" cy="67" r="6" fill="${f('#FFFFFF')}"/>
+        </svg>`,
+
+        plateScan: `<svg ${common}>
+          <rect x="10" y="30" width="76" height="36" rx="7" fill="${f('#FFFFFF')}"/>
+          <rect x="16" y="36" width="14" height="24" rx="3" fill="${f('#DBEAFE')}"/>
+          <path d="M36 44h40M36 54h28"/>
+          <path d="M14 22V14h10M82 22V14H72M14 74v8h10M82 74v8H72"/>
+        </svg>`,
+
+        ocrScan: `<svg ${common}>
+          <path d="M16 28V16h12M80 28V16H68M16 68v12h12M80 68v12H68"/>
+          <rect x="24" y="26" width="48" height="44" rx="7" fill="${f('#FFFFFF')}"/>
+          <path d="M32 38h32M32 48h24M32 58h28"/>
+          <path d="M18 48h60" stroke="${monochrome ? s : p}"/>
+        </svg>`,
+
+        qrScan: `<svg ${common}>
+          <path d="M16 28V16h12M80 28V16H68M16 68v12h12M80 68v12H68"/>
+          <rect x="26" y="26" width="16" height="16" rx="2" fill="${f('#D1FAE5')}"/>
+          <rect x="54" y="26" width="16" height="16" rx="2" fill="${f(soft)}"/>
+          <rect x="26" y="54" width="16" height="16" rx="2" fill="${f(soft)}"/>
+          <path d="M54 54h7v7h-7zM65 54h5v16h-16v-5"/>
+          <path d="M18 48h60" stroke="${monochrome ? s : p}"/>
+        </svg>`,
+
+        reviewStar: `<svg ${common}>
+          <rect x="14" y="20" width="68" height="56" rx="12" fill="${f('#FFFFFF')}"/>
+          <path d="M48 31l5.2 10.6 11.7 1.7-8.4 8.2 2 11.6L48 57.6 37.5 63.1l2-11.6-8.4-8.2 11.7-1.7L48 31z" fill="${f('#FBBF24')}"/>
+        </svg>`,
+
+        chatChaos: `<svg ${common}>
+          <rect x="16" y="18" width="48" height="64" rx="9" fill="${f('#FFFFFF')}"/>
+          <rect x="22" y="26" width="36" height="44" rx="4" fill="${f('#FEE2E2')}"/>
+          <rect x="44" y="14" width="38" height="22" rx="8" fill="${f('#EF4444')}"/>
+          <path d="M52 25h22"/>
+          <rect x="40" y="42" width="42" height="22" rx="8" fill="${f('#F59E0B')}"/>
+          <path d="M48 53h26"/>
+          <circle cx="40" cy="76" r="2.2" fill="${s}" stroke="none"/>
+        </svg>`,
+
+        rupeeWait: `<svg ${common}>
+          <circle cx="48" cy="48" r="32" fill="${f('#FEF3C7')}"/>
+          <path d="M38 34h20M38 43h20M43 34c6 0 7 9 0 9l11 15"/>
+        </svg>`,
+
+        tapApprove: `<svg ${common}>
+          <rect x="14" y="22" width="68" height="32" rx="12" fill="${f('#D1FAE5')}"/>
+          <path d="M28 38h26"/>
+          <path d="M58 42v28l8-6 6 12 7-4-6-12 9-2-24-16z" fill="${f('#FFFFFF')}"/>
+        </svg>`,
+
+        wrenchGarage: `<svg ${common}>
+          <rect x="14" y="16" width="68" height="64" rx="12" fill="${f('#FFFFFF')}"/>
+          <path d="M62 28a12 12 0 0 0-16 14L28 60l6 6 18-18a12 12 0 0 0 14-16l-6 6-4-4 6-6z" fill="${f(soft)}"/>
+        </svg>`,
+
+        repairPhone: `<svg ${common}>
+          <rect x="26" y="12" width="44" height="72" rx="9" fill="${f('#FFFFFF')}"/>
+          <rect x="32" y="22" width="32" height="44" rx="4" fill="${f(soft)}"/>
+          <path d="M42 40l5 5 10-11" stroke="${monochrome ? s : p}"/>
+          <circle cx="48" cy="75" r="2.5" fill="${s}" stroke="none"/>
+        </svg>`,
+
+        packageBox: `<svg ${common}>
+          <path d="M48 14L80 28v38L48 82 16 66V28l32-14z" fill="${f(soft)}"/>
+          <path d="M16 28l32 14 32-14M48 42v40"/>
+          <path d="M32 21l32 14" stroke="${monochrome ? s : p}"/>
+        </svg>`
+      };
+
+      return map[name] || map.whatsappPhone;
+    }
+
+    function buildWatermarkSvg(color) {
+      return `<svg xmlns="http://www.w3.org/2000/svg" width="260" height="260" viewBox="0 0 260 260" fill="none" stroke="${color}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="26" y="34" width="44" height="28" rx="6"/>
+        <path d="M34 46h28M34 54h18"/>
+        <path d="M166 36h24l10 10v34H166z"/>
+        <path d="M190 36v10h10"/>
+        <path d="M62 152c14 0 24 10 24 22s-10 22-24 22c-4 0-8-1-12-3l-12 4 4-11c-2-3-4-7-4-12 0-12 10-22 24-22z"/>
+        <rect x="164" y="152" width="38" height="38" rx="6"/>
+        <rect x="172" y="160" width="10" height="10" rx="1"/>
+        <path d="M172 178h22"/>
+      </svg>`;
+    }
+
+    /* =========================================================================
+       3. IMAGE ASSET CACHE (SVG Data URLs -> HTMLImageElement for Canvas Export)
+       ========================================================================= */
+    const iconImgCache = new Map();
+    const watermarkCache = new Map();
+    let avatarImg = null;
+
+    function svgToDataUrl(svgString) {
+      return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svgString);
+    }
+
+    function loadImageFromSvg(svgString) {
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => resolve(img);
+        img.onerror = () => resolve(null);
+        img.src = svgToDataUrl(svgString);
+      });
+    }
+
+    async function preloadAllAssets() {
+      const theme = THEMES[currentBiz];
+      const names = [
+        "whatsappPhone", "cameraSlip", "plateScan", "ocrScan", "qrScan",
+        "reviewStar", "chatChaos", "rupeeWait", "tapApprove", "wrenchGarage",
+        "repairPhone", "packageBox"
+      ];
+      const jobs = [];
+      for (const n of names) {
+        const keyColor = `${currentBiz}:c:${n}`;
+        if (!iconImgCache.has(keyColor)) {
+          jobs.push(loadImageFromSvg(buildIconSvg(n, "#1A1F1C", false, theme)).then((img) => iconImgCache.set(keyColor, img)));
+        }
+        const keyWhite = `${currentBiz}:w:${n}`;
+        if (!iconImgCache.has(keyWhite)) {
+          jobs.push(loadImageFromSvg(buildIconSvg(n, "#FFFFFF", true, theme)).then((img) => iconImgCache.set(keyWhite, img)));
+        }
+      }
+      if (!watermarkCache.has(currentBiz)) {
+        jobs.push(loadImageFromSvg(buildWatermarkSvg(theme.primary)).then((img) => watermarkCache.set(currentBiz, img)));
+      }
+      if (!avatarImg && DEFAULT_AVATAR_DATA_URL.startsWith("data:image/")) {
+        jobs.push(new Promise((resolve) => {
+          const im = new Image();
+          im.onload = () => { avatarImg = im; resolve(); };
+          im.onerror = () => resolve();
+          im.src = DEFAULT_AVATAR_DATA_URL;
+        }));
+      }
+      await Promise.all(jobs);
+    }
+
+    /* =========================================================================
+       4. TIMELINE & EASING ENGINE
+       ========================================================================= */
+    const WIPE_MS = 700;
+    const WIPE_HALF_MS = 350;
+
+    function clamp(v, min, max) {
+      return Math.max(min, Math.min(max, v));
+    }
+
+    function easeOutCubic(t) {
+      const x = clamp(t, 0, 1);
+      return 1 - Math.pow(1 - x, 3);
+    }
+
+    function easeOutBack(t) {
+      const x = clamp(t, 0, 1);
+      const c1 = 1.70158;
+      const c3 = c1 + 1;
+      return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2);
+    }
+
+    function getTotalDurationMs() {
+      return PROJECT.slides.reduce((acc, s) => acc + Math.max(1000, Number(s.durationMs) || 4000), 0);
+    }
+
+    function getSlideStartTimes() {
+      const starts = [];
+      let cur = 0;
+      for (const s of PROJECT.slides) {
+        starts.push(cur);
+        cur += Math.max(1000, Number(s.durationMs) || 4000);
+      }
+      return starts;
+    }
+
+    function getTimelineState(timeMs) {
+      const slides = PROJECT.slides;
+      const totalMs = getTotalDurationMs();
+      const t = clamp(timeMs, 0, totalMs);
+      let acc = 0;
+      let idx = slides.length - 1;
+      for (let i = 0; i < slides.length; i++) {
+        const dur = Math.max(1000, Number(slides[i].durationMs) || 4000);
+        if (t < acc + dur || i === slides.length - 1) {
+          idx = i;
+          break;
+        }
+        acc += dur;
+      }
+
+      const slide = slides[idx];
+      const slideDur = Math.max(1000, Number(slide.durationMs) || 4000);
+      const slideElapsed = clamp(t - acc, 0, slideDur);
+      const prevSlide = idx > 0 ? slides[idx - 1] : null;
+      const hasSectionWipe = Boolean(prevSlide && prevSlide.section !== slide.section);
+      const inWipe = hasSectionWipe && slideElapsed < WIPE_MS;
+
+      let displaySlide = slide;
+      let displayIndex = idx;
+      let contentElapsed = slideElapsed;
+      if (inWipe) {
+        if (slideElapsed < WIPE_HALF_MS) {
+          displaySlide = prevSlide;
+          displayIndex = idx - 1;
+          contentElapsed = Math.max(1000, Number(prevSlide.durationMs) || 4000) - 10;
+        } else {
+          contentElapsed = slideElapsed - WIPE_HALF_MS;
+        }
+      }
+
+      return {
+        globalTimeMs: t,
+        totalDurationMs: totalMs,
+        overallProgress: totalMs > 0 ? t / totalMs : 0,
+        logicalIndex: idx,
+        displayIndex,
+        displaySlide,
+        contentElapsedMs: contentElapsed,
+        displayDurationMs: Math.max(1000, Number(displaySlide.durationMs) || 4000),
+        inWipe,
+        wipeProgress: inWipe ? slideElapsed / WIPE_MS : 0,
+        wipeTargetSlide: slide
+      };
+    }
+
+    /* =========================================================================
+       5. DOM STAGE RENDERER
+       ========================================================================= */
+    const stageEl = document.getElementById("stage");
+    const stageFrameWrapEl = document.getElementById("stageFrameWrap");
+    const previewPaneEl = document.getElementById("previewPane");
+    const watermarkEl = document.getElementById("stageWatermark");
+    const topProgressFillEl = document.getElementById("topProgressFill");
+    const brandTextEl = document.getElementById("brandText");
+    const brandSubtagEl = document.getElementById("brandSubtag");
+    const brandAvatarEl = document.getElementById("brandAvatar");
+    const segHeaderPillEl = document.getElementById("segHeaderPill");
+    if (brandAvatarEl && DEFAULT_AVATAR_DATA_URL.startsWith("data:image/")) {
+      brandAvatarEl.src = DEFAULT_AVATAR_DATA_URL;
+    }
+    const slideLayerEl = document.getElementById("slideLayer");
+    const subtitlePillEl = document.getElementById("subtitlePill");
+    const wipeOverlayEl = document.getElementById("wipeOverlay");
+    const wipeIconWrapEl = document.getElementById("wipeIconWrap");
+
+    let lastDomSlideKey = "";
+
+    function applyThemeCss(bizId) {
+      const t = THEMES[bizId] || THEMES.tailor;
+      const r = document.documentElement.style;
+      r.setProperty("--theme-primary", t.primary);
+      r.setProperty("--theme-bright", t.bright);
+      r.setProperty("--theme-soft", t.soft);
+      r.setProperty("--theme-highlight", t.highlight);
+      r.setProperty("--stage-top", t.stageTop);
+      r.setProperty("--stage-bottom", t.stageBot);
+      r.setProperty("--bg-studio", t.studioBg);
+      r.setProperty("--bg-panel", t.studioPanel);
+      r.setProperty("--bg-panel-2", t.studioPanel2);
+      watermarkEl.style.backgroundImage = `url("${svgToDataUrl(buildWatermarkSvg(t.primary))}")`;
+      segHeaderPillEl.textContent = `${t.icon} ${t.label}`;
+      document.querySelectorAll("[data-biz]").forEach((btn) =>
+        btn.classList.toggle("active", btn.dataset.biz === bizId)
+      );
+    }
+
+    function fitStageToViewport() {
+      const rect = previewPaneEl.getBoundingClientRect();
+      const isClean = document.body.classList.contains("clean-mode");
+      const availW = Math.max(240, rect.width - (isClean ? 0 : 36));
+      const availH = Math.max(360, rect.height - (isClean ? 0 : 54));
+      const scale = Math.min(availW / 1080, availH / 1920);
+      const w = Math.round(1080 * scale);
+      const h = Math.round(1920 * scale);
+      stageFrameWrapEl.style.width = `${w}px`;
+      stageFrameWrapEl.style.height = `${h}px`;
+      stageEl.style.transform = `scale(${scale})`;
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function buildSlideDomHtml(slide) {
+      const theme = THEMES[currentBiz];
+
+      if (slide.type === "hook") {
+        const lines = String(slide.headline || "").split("\n");
+        const headlineHtml = lines
+          .map((line, i) => (i === 0 ? `<span class="accent">${escapeHtml(line)}</span>` : escapeHtml(line)))
+          .join("<br/>");
+        const iconsHtml = (slide.icons || []).slice(0, 3).map((ic, idx) => `
+          <div class="ui-card hook-icon-card ${idx === 1 ? "center" : ""}" data-anim="card" data-idx="${idx}">
+            <div class="bob-icon" data-bob="${idx}">${buildIconSvg(ic.name, "#1A1F1C", false, theme)}</div>
+            <div class="hook-icon-label">${escapeHtml(ic.label)}</div>
+          </div>
+        `).join("");
+        return `
+          <div class="pill-badge" data-anim="badge">${escapeHtml(slide.badge)}</div>
+          <h1 class="hook-title" data-anim="head">${headlineHtml}</h1>
+          <p class="hook-sub" data-anim="sub">${escapeHtml(slide.subtext)}</p>
+          <div class="hook-cluster">
+            <div class="theme-halo"></div>
+            ${iconsHtml}
+          </div>
+        `;
+      }
+
+      if (slide.type === "problem") {
+        const cardsHtml = (slide.cards || []).map((c, idx) => `
+          <div class="ui-card problem-card" data-anim="card" data-idx="${idx}">
+            <div class="icon-box ${escapeHtml(c.tone || "red")}">
+              <div class="bob-icon" data-bob="${idx}" style="width:92px;height:92px;">${buildIconSvg(c.icon, "#1A1F1C", false, theme)}</div>
+            </div>
+            <div class="card-copy">
+              <div class="card-head-row">
+                <div class="card-title">${escapeHtml(c.title)}</div>
+                <span class="tag-pill ${escapeHtml(c.tone || "red")}">${escapeHtml(c.tag)}</span>
+              </div>
+              <div class="card-desc">${escapeHtml(c.desc)}</div>
+            </div>
+          </div>
+        `).join("");
+        return `
+          <div class="pill-badge" data-anim="badge" style="background:#B91C1C;">${escapeHtml(slide.badge)}</div>
+          <h2 class="section-title-lg" data-anim="head">${escapeHtml(slide.headline)}</h2>
+          <div class="problem-stack">${cardsHtml}</div>
+        `;
+      }
+
+      if (slide.type === "step") {
+        const stepNum = Number(slide.stepNumber || 1);
+        const totalSteps = Math.max(1, PROJECT.slides.filter((s) => ["step", "wa_step2", "wa_step3"].includes(s.type)).length);
+        const segs = Array.from({ length: totalSteps }, (_, i) => `<div class="step-seg ${i < stepNum ? "filled" : ""}"></div>`).join("");
+        const cardsHtml = (slide.cards || []).slice(0, 3).map((c, idx) => `
+          <div class="ui-card notif-card" data-anim="card" data-idx="${idx}">
+            <div class="notif-icon icon-box ${escapeHtml(c.tone || "theme")}">
+              <div class="bob-icon" data-bob="${idx}" style="width:74px;height:74px;">${buildIconSvg(c.icon, "#1A1F1C", false, theme)}</div>
+            </div>
+            <div class="card-copy">
+              <div class="card-head-row">
+                <div class="notif-title">${escapeHtml(c.title)}</div>
+                <span class="tag-pill ${escapeHtml(c.tone || "theme")}">${escapeHtml(c.tag)}</span>
+              </div>
+              <div class="notif-sub">${escapeHtml(c.desc)}</div>
+            </div>
+          </div>
+        `).join("");
+        return `
+          <div class="pill-badge" data-anim="badge">${escapeHtml(slide.badge)}</div>
+          <div class="step-segments" data-anim="head">${segs}</div>
+          <h2 class="step-subhead" data-anim="sub">${escapeHtml(slide.subheadline)}</h2>
+          <div class="step-cards">${cardsHtml}</div>
+        `;
+      }
+
+      if (slide.type === "wa_step2") {
+        const stepNum = Number(slide.stepNumber || 2);
+        const totalSteps = Math.max(1, PROJECT.slides.filter((s) => ["step", "wa_step2", "wa_step3"].includes(s.type)).length);
+        const segs = Array.from({ length: totalSteps }, (_, i) => `<div class="step-seg ${i < stepNum ? "filled" : ""}"></div>`).join("");
+        const codeBlock = theme.isPlate
+          ? `<div class="wa-plate-strip">
+               <div style="display:flex;align-items:center;gap:12px;">
+                 <span style="background:#1D4ED8;color:#fff;font-size:20px;font-weight:900;padding:4px 10px;border-radius:6px;">IND</span>
+                 <span style="font-size:32px;font-weight:900;letter-spacing:0.8px;">${escapeHtml(PROJECT.sampleCode)}</span>
+               </div>
+               <span style="font-size:32px;">📸</span>
+             </div>`
+          : `<div class="wa-code-strip">
+               <div>
+                 <div style="font-size:20px;font-weight:700;color:#92400E;">${escapeHtml(theme.codeLabel)}</div>
+                 <div style="font-size:34px;font-weight:900;color:#111827;">${escapeHtml(PROJECT.sampleCode)}</div>
+               </div>
+               <span style="font-size:34px;">📸</span>
+             </div>`;
+        return `
+          <div class="pill-badge" data-anim="badge">${escapeHtml(slide.badge)}</div>
+          <div class="step-segments" data-anim="head">${segs}</div>
+          <h2 class="step-subhead" data-anim="sub">${escapeHtml(slide.subheadline)}</h2>
+          <div class="wa-stage-phone" data-anim="card" data-idx="0">
+            <div class="wa-stage-top">
+              <div class="wa-stage-user">
+                <div class="wa-stage-av">N</div>
+                <div>
+                  <div style="font-size:28px;font-weight:800;">${escapeHtml(CONFIG.brandName)} Bot</div>
+                  <div style="font-size:20px;color:#BBF7D0;">● स्टाफ WhatsApp • नंबर सेव की ज़रूरत नहीं</div>
+                </div>
+              </div>
+              <span style="font-size:20px;font-weight:800;background:rgba(255,255,255,0.16);padding:8px 16px;border-radius:999px;color:#FEF08A;">1-टैप अपडेट</span>
+            </div>
+            <div class="wa-stage-chat">
+              <div class="wa-msg-card out" data-anim="card" data-idx="1">
+                ${codeBlock}
+                <div style="font-weight:700;color:#1F2937;">${escapeHtml(slide.promptText)}</div>
+              </div>
+              <div class="wa-msg-card in" data-anim="card" data-idx="2">
+                <div>ऑर्डर <b>${escapeHtml(PROJECT.sampleCode)}</b> अभी <b>IN PROGRESS</b> है:</div>
+                <div class="wa-btn-grid">
+                  <div class="wa-sim-btn active-tap">✅ Completed 👆</div>
+                </div>
+              </div>
+              <div class="wa-msg-card in" data-anim="card" data-idx="3">
+                <span style="font-weight:800;color:#15803D;">✅ पूरा हुआ!</span> कोई कॉल नहीं — <b>${escapeHtml(slide.custName)}</b> को सीधे WhatsApp पर तैयार का अलर्ट भेजा गया।
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      if (slide.type === "wa_step3") {
+        const stepNum = Number(slide.stepNumber || 3);
+        const totalSteps = Math.max(1, PROJECT.slides.filter((s) => ["step", "wa_step2", "wa_step3"].includes(s.type)).length);
+        const segs = Array.from({ length: totalSteps }, (_, i) => `<div class="step-seg ${i < stepNum ? "filled" : ""}"></div>`).join("");
+        return `
+          <div class="pill-badge" data-anim="badge">${escapeHtml(slide.badge)}</div>
+          <div class="step-segments" data-anim="head">${segs}</div>
+          <h2 class="step-subhead" data-anim="sub">${escapeHtml(slide.subheadline)}</h2>
+          <div class="wa-stage-phone" data-anim="card" data-idx="0">
+            <div class="wa-stage-top">
+              <div class="wa-stage-user">
+                <div class="wa-stage-av">N</div>
+                <div>
+                  <div style="font-size:28px;font-weight:800;">${escapeHtml(CONFIG.brandName)} • Official</div>
+                  <div style="font-size:20px;color:#BBF7D0;">✓ Verified Business Utility</div>
+                </div>
+              </div>
+              <span style="font-size:20px;font-weight:800;background:rgba(255,255,255,0.16);padding:8px 16px;border-radius:999px;color:#FEF08A;">${escapeHtml(slide.custName)} का फोन</span>
+            </div>
+            <div class="wa-stage-chat">
+              <div class="wa-msg-card in" data-anim="card" data-idx="1" style="max-width:96%;">
+                <div style="font-weight:800;color:#075E54;margin-bottom:8px;">📦 ऑर्डर तैयार है!</div>
+                <div>नमस्कार <b>${escapeHtml(slide.custName)}</b>, ${escapeHtml(slide.readyMessage)}</div>
+                <div style="font-size:23px;color:#4B5563;margin-top:10px;">📞 संपर्क: ${escapeHtml(PROJECT.sampleShopPhone)}</div>
+                <div style="font-size:20px;color:#9CA3AF;margin-top:6px;">Automated order update via ${escapeHtml(CONFIG.brandName)}</div>
+                <div class="wa-review-pill">⭐ दुकान को रेट करें (Rate the Shop) 👆</div>
+              </div>
+              <div class="wa-google-card" data-anim="card" data-idx="2">
+                <div>
+                  <div style="font-size:27px;font-weight:800;color:#111827;">${escapeHtml(PROJECT.shopName)}</div>
+                  <div style="font-size:25px;color:#F59E0B;margin-top:4px;">⭐ <span style="font-size:22px;color:#4B5563;font-weight:700;">1-टैप Google Maps रिव्यू लिंक!</span></div>
+                </div>
+                <span style="background:#16A34A;color:#fff;font-size:22px;font-weight:800;padding:10px 18px;border-radius:12px;">भेजा गया ✓</span>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      if (slide.type === "pricing") {
+        const tiers = slide.tiers || [];
+        const activeTierIdx = getActivePricingTierIndex(slide, 9999, false);
+        const activeTier = tiers[activeTierIdx] || tiers[0] || {};
+        const tiersHtml = tiers.map((t, idx) => `
+          <div class="mini-tier ${idx === activeTierIdx ? "featured" : ""}" data-anim="card" data-idx="${idx}" data-tier-idx="${idx}">
+            <span class="tier-tap-badge">👆</span>
+            <div class="mini-tier-name">${escapeHtml(t.name)}</div>
+            <div class="mini-tier-price">${escapeHtml(t.price)}</div>
+            <div class="mini-tier-alerts">${escapeHtml(t.alerts)}</div>
+          </div>
+        `).join("");
+        const feats = activeTier.features || [];
+        const checksHtml = feats.map((f) => `
+          <div class="check-row">
+            <span class="check-circle">✓</span>
+            <span>${escapeHtml(f)}</span>
+          </div>
+        `).join("");
+        return `
+          <div class="pill-badge" data-anim="badge">${escapeHtml(slide.badge)}</div>
+          <h2 class="section-title-lg" data-anim="head">${escapeHtml(slide.headline)}</h2>
+          <div class="pricing-tiers-strip">${tiersHtml}</div>
+          <div class="ui-card pricing-featured-card" data-anim="card" data-idx="3" id="pricingDetailCard">
+            <div class="pricing-top-row">
+              <div>
+                <div class="tag-pill theme" id="pricingDetailTitle" style="margin-bottom:14px;">${escapeHtml(activeTier.detailTitle || "")}</div>
+                <div class="pricing-big-price" id="pricingDetailPrice">${escapeHtml(activeTier.price || "")}</div>
+                <div class="pricing-per" id="pricingDetailSub">${escapeHtml(activeTier.detailSub || "")}</div>
+              </div>
+              <div class="bob-icon" data-bob="0" style="width:128px;height:128px;flex-shrink:0;">
+                ${buildIconSvg("packageBox", "#1A1F1C", false, theme)}
+              </div>
+            </div>
+            <div class="check-list" id="pricingDetailChecks">${checksHtml}</div>
+          </div>
+        `;
+      }
+
+      // CTA Outro
+      const offeringsHtml = (slide.offerings || []).slice(0, 3).map((o, idx) => `
+        <div class="offer-card" data-anim="card" data-idx="${idx}">
+          <span class="offer-pill">${escapeHtml(o.tag)}</span>
+          <div class="offer-title">${escapeHtml(o.title)}</div>
+          <div class="offer-desc">${escapeHtml(o.desc)}</div>
+        </div>
+      `).join("");
+      return `
+        <div class="pill-badge ghost-white" data-anim="badge">${escapeHtml(slide.badge)}</div>
+        <h2 class="cta-headline" data-anim="head">${escapeHtml(slide.headline)}</h2>
+        <p class="cta-sub" data-anim="sub">${escapeHtml(slide.subtext)}</p>
+        <div class="cta-offerings">${offeringsHtml}</div>
+        <div class="cta-actions">
+          <div class="cta-btn-solid" data-anim="card" data-idx="3">${escapeHtml(slide.primaryBtn)}</div>
+          <div class="cta-or" data-anim="card" data-idx="4">OR</div>
+          <div class="cta-btn-outline" data-anim="card" data-idx="5">${escapeHtml(slide.secondaryBtn)}</div>
+        </div>
+      `;
+    }
+
+    let manualPricingTierIdx = null;
+
+    function getActivePricingTierIndex(slide, contentElapsedMs, forExport = false) {
+      const tiers = slide.tiers || [];
+      if (tiers.length === 0) return 0;
+      if (!forExport && !isPlaying && !isRecording && manualPricingTierIdx !== null) {
+        return clamp(manualPricingTierIdx, 0, tiers.length - 1);
+      }
+      const dur = Math.max(1500, Number(slide.durationMs) || 4500) - WIPE_HALF_MS;
+      const p = clamp(contentElapsedMs / Math.max(1000, dur), 0, 0.999);
+      if (tiers.length === 3) {
+        // Give the entry ₹99 pack extra dwell time before stepping through ₹249 and ₹499
+        if (p < 0.50) return 0;
+        if (p < 0.78) return 1;
+        return 2;
+      }
+      return Math.min(tiers.length - 1, Math.floor(p * tiers.length));
+    }
+
+    function updatePricingDomSelection(slide, tierIdx) {
+      const tiers = slide.tiers || [];
+      const activeTier = tiers[tierIdx] || tiers[0];
+      if (!activeTier) return;
+      slideLayerEl.querySelectorAll(".mini-tier").forEach((el, i) => {
+        el.classList.toggle("featured", i === tierIdx);
+      });
+      const tEl = document.getElementById("pricingDetailTitle");
+      const pEl = document.getElementById("pricingDetailPrice");
+      const sEl = document.getElementById("pricingDetailSub");
+      const cEl = document.getElementById("pricingDetailChecks");
+      if (tEl) tEl.textContent = activeTier.detailTitle || "";
+      if (pEl) pEl.textContent = activeTier.price || "";
+      if (sEl) sEl.textContent = activeTier.detailSub || "";
+      if (cEl) {
+        const feats = activeTier.features || [];
+        cEl.innerHTML = feats.map((f) => `
+          <div class="check-row">
+            <span class="check-circle">✓</span>
+            <span>${escapeHtml(f)}</span>
+          </div>
+        `).join("");
+      }
+    }
+
+    function renderDomAtTime(timeMs) {
+      const st = getTimelineState(timeMs);
+      const theme = THEMES[currentBiz];
+      brandTextEl.textContent = CONFIG.creatorHandle || "@coredevsushant";
+      brandSubtagEl.textContent = `${CONFIG.brandName} • ${CONFIG.city}`;
+      segHeaderPillEl.textContent = `${theme.icon} ${theme.label}`;
+      topProgressFillEl.style.width = `${(st.overallProgress * 100).toFixed(2)}%`;
+
+      const slide = st.displaySlide;
+      const slideKey = `${currentBiz}:${st.displayIndex}:${slide.id}:${JSON.stringify(slide).length}`;
+      if (slideKey !== lastDomSlideKey) {
+        slideLayerEl.innerHTML = buildSlideDomHtml(slide);
+        if (slide.type === "pricing") {
+          slideLayerEl.querySelectorAll(".mini-tier").forEach((el) => {
+            el.addEventListener("click", () => {
+              manualPricingTierIdx = Number(el.dataset.tierIdx || 0);
+              updatePricingDomSelection(slide, manualPricingTierIdx);
+            });
+          });
+        }
+        const words = String(slide.subtitle || "").trim().split(/\s+/).filter(Boolean);
+        subtitlePillEl.innerHTML = words.map((w, i) => `<span class="subtitle-word" data-w="${i}">${escapeHtml(w)}</span>`).join(" ");
+        lastDomSlideKey = slideKey;
+      }
+
+      if (slide.type === "pricing") {
+        const activeTierIdx = getActivePricingTierIndex(slide, st.contentElapsedMs, false);
+        updatePricingDomSelection(slide, activeTierIdx);
+      }
+
+      const ce = st.contentElapsedMs;
+      const badge = slideLayerEl.querySelector('[data-anim="badge"]');
+      if (badge) {
+        const p = easeOutCubic(ce / 260);
+        badge.style.opacity = p;
+        badge.style.transform = `translateY(${(1 - p) * -28}px)`;
+      }
+      const head = slideLayerEl.querySelector('[data-anim="head"]');
+      if (head) {
+        const p = easeOutCubic((ce - 70) / 300);
+        head.style.opacity = p;
+        head.style.transform = `translateY(${(1 - p) * 20}px)`;
+      }
+      const sub = slideLayerEl.querySelector('[data-anim="sub"]');
+      if (sub) {
+        const p = easeOutCubic((ce - 130) / 300);
+        sub.style.opacity = p;
+        sub.style.transform = `translateY(${(1 - p) * 16}px)`;
+      }
+
+      slideLayerEl.querySelectorAll('[data-anim="card"]').forEach((el) => {
+        const i = Number(el.dataset.idx || 0);
+        const start = 180 + i * 160;
+        const p = easeOutBack((ce - start) / 380);
+        const ty = (1 - p) * 18;
+        const sc = 0.96 + p * 0.04;
+        el.style.opacity = clamp((ce - start) / 220, 0, 1);
+        if (el.classList.contains("center")) {
+          el.style.transform = `translateY(${ty - 30}px) scale(${sc * 1.08})`;
+        } else {
+          el.style.transform = `translateY(${ty}px) scale(${sc})`;
+        }
+      });
+
+      slideLayerEl.querySelectorAll(".bob-icon").forEach((el) => {
+        const phase = Number(el.dataset.bob || 0) * 1.3;
+        const deg = Math.sin((st.globalTimeMs / 1000) * 2.4 + phase) * 2.0;
+        const dy = Math.cos((st.globalTimeMs / 1000) * 2.4 + phase) * 3.5;
+        el.style.transform = `translateY(${dy.toFixed(2)}px) rotate(${deg.toFixed(2)}deg)`;
+      });
+
+      const wordEls = subtitlePillEl.querySelectorAll(".subtitle-word");
+      if (wordEls.length > 0) {
+        const activeDur = st.displayDurationMs * 0.86;
+        const prog = clamp(ce / Math.max(400, activeDur), 0, 1);
+        const activeIdx = Math.min(wordEls.length - 1, Math.floor(prog * wordEls.length));
+        wordEls.forEach((el, wi) => {
+          el.classList.toggle("active", wi === activeIdx);
+          el.classList.toggle("spoken", wi < activeIdx);
+        });
+      }
+
+      if (st.inWipe) {
+        wipeOverlayEl.style.display = "flex";
+        const wp = st.wipeProgress;
+        const s0 = wp < 0.5 ? -0.35 : -0.35 + ((wp - 0.5) * 2) * 2.55;
+        const s1 = wp < 0.5 ? -0.35 + (wp * 2) * 2.55 : 2.35;
+        const pts = clipBandPolygon(s0, s1, 100, 100);
+        wipeOverlayEl.style.clipPath = `polygon(${pts.map(([x, y]) => `${x.toFixed(1)}% ${y.toFixed(1)}%`).join(", ")})`;
+
+        const iconName = st.wipeTargetSlide.wipeIcon || "whatsappPhone";
+        const label = st.wipeTargetSlide.wipeLabel || "";
+        const bounce = wp < 0.5 ? easeOutBack(wp / 0.42) : 1 - Math.max(0, (wp - 0.65) / 0.35) * 0.15;
+        wipeIconWrapEl.innerHTML = `<div style="width:170px;height:170px;transform:scale(${bounce.toFixed(3)})">${buildIconSvg(iconName, "#FFFFFF", true, theme)}</div><div>${escapeHtml(label)}</div>`;
+      } else {
+        wipeOverlayEl.style.display = "none";
+      }
+
+      updatePlaybackChrome(st);
+    }
+
+    function clipBandPolygon(s0, s1, W, H) {
+      let poly = [[0, 0], [W, 0], [W, H], [0, H]];
+      const clipHalfPlane = (pts, fn) => {
+        const out = [];
+        for (let i = 0; i < pts.length; i++) {
+          const a = pts[i];
+          const b = pts[(i + 1) % pts.length];
+          const va = fn(a);
+          const vb = fn(b);
+          if (va >= 0) out.push(a);
+          if ((va >= 0) !== (vb >= 0)) {
+            const t = va / (va - vb);
+            out.push([a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1])]);
+          }
+        }
+        return out;
+      };
+      const val = (p) => p[0] / W + (1 - p[1] / H);
+      poly = clipHalfPlane(poly, (p) => val(p) - s0);
+      poly = clipHalfPlane(poly, (p) => s1 - val(p));
+      return poly.length >= 3 ? poly : [[0, 0], [0, 0], [0, 0]];
+    }
+
+    /* =========================================================================
+       6. 1080x1920 CANVAS 2D RENDERER (For PNG & WebM Video Export)
+       ========================================================================= */
+    const FONT_STACK = "'Plus Jakarta Sans', 'Noto Sans Devanagari', 'Nirmala UI', system-ui, -apple-system, 'Segoe UI', sans-serif";
+
+    function roundRectPath(ctx, x, y, w, h, r) {
+      const rr = Math.min(r, w / 2, h / 2);
+      ctx.beginPath();
+      ctx.moveTo(x + rr, y);
+      ctx.arcTo(x + w, y, x + w, y + h, rr);
+      ctx.arcTo(x + w, y + h, x, y + h, rr);
+      ctx.arcTo(x, y + h, x, y, rr);
+      ctx.arcTo(x, y, x + w, y, rr);
+      ctx.closePath();
+    }
+
+    function drawCard(ctx, x, y, w, h, r = 22, bg = "#FFFFFF", borderColor = "rgba(26,31,28,0.06)", borderW = 2) {
+      ctx.save();
+      ctx.shadowColor = "rgba(26, 31, 28, 0.08)";
+      ctx.shadowBlur = 28;
+      ctx.shadowOffsetY = 10;
+      roundRectPath(ctx, x, y, w, h, r);
+      ctx.fillStyle = bg;
+      ctx.fill();
+      ctx.restore();
+
+      if (borderW > 0) {
+        ctx.save();
+        roundRectPath(ctx, x, y, w, h, r);
+        ctx.strokeStyle = borderColor;
+        ctx.lineWidth = borderW;
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+
+    function drawPill(ctx, cx, cy, text, bg, fg, fontSize = 27, padX = 34, padY = 15, borderColor = null) {
+      ctx.save();
+      ctx.font = `800 ${fontSize}px ${FONT_STACK}`;
+      const m = ctx.measureText(text);
+      const w = m.width + padX * 2;
+      const h = fontSize + padY * 2;
+      const x = cx - w / 2;
+      const y = cy - h / 2;
+      ctx.shadowColor = "rgba(26,31,28,0.12)";
+      ctx.shadowBlur = 22;
+      ctx.shadowOffsetY = 8;
+      roundRectPath(ctx, x, y, w, h, h / 2);
+      ctx.fillStyle = bg;
+      ctx.fill();
+      ctx.restore();
+
+      if (borderColor) {
+        ctx.save();
+        roundRectPath(ctx, x, y, w, h, h / 2);
+        ctx.strokeStyle = borderColor;
+        ctx.lineWidth = 3;
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      ctx.save();
+      ctx.font = `800 ${fontSize}px ${FONT_STACK}`;
+      ctx.fillStyle = fg;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(text, cx, cy + 1);
+      ctx.restore();
+    }
+
+    function drawTagPill(ctx, rightX, cy, text, tone, theme, alignLeft = false) {
+      const palette = {
+        red: ["#FEE2E2", "#B91C1C"],
+        amber: ["#FEF3C7", "#B45309"],
+        theme: [theme.soft, theme.primary],
+        emerald: ["#D1FAE5", "#047857"],
+        blue: ["#DBEAFE", "#1D4ED8"]
+      }[tone] || [theme.soft, theme.primary];
+      ctx.save();
+      ctx.font = `800 20px ${FONT_STACK}`;
+      const label = String(text || "");
+      const tw = ctx.measureText(label).width;
+      const w = tw + 34;
+      const h = 38;
+      const x = alignLeft ? rightX : rightX - w;
+      roundRectPath(ctx, x, cy - h / 2, w, h, 19);
+      ctx.fillStyle = palette[0];
+      ctx.fill();
+      ctx.fillStyle = palette[1];
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(label, x + w / 2, cy + 1);
+      ctx.restore();
+    }
+
+    function wrapLines(ctx, text, maxWidth) {
+      const words = String(text || "").split(/\s+/);
+      const lines = [];
+      let line = "";
+      for (const w of words) {
+        const test = line ? line + " " + w : w;
+        if (ctx.measureText(test).width > maxWidth && line) {
+          lines.push(line);
+          line = w;
+        } else {
+          line = test;
+        }
+      }
+      if (line) lines.push(line);
+      return lines;
+    }
+
+    function drawCachedIcon(ctx, name, cx, cy, size, bobPhase = 0, globalTimeMs = 0, monochromeWhite = false) {
+      const img = iconImgCache.get(`${currentBiz}:${monochromeWhite ? "w" : "c"}:${name}`);
+      if (!img) return;
+      const deg = Math.sin((globalTimeMs / 1000) * 2.4 + bobPhase) * 2.0;
+      const dy = Math.cos((globalTimeMs / 1000) * 2.4 + phaseVal(bobPhase)) * 3.5;
+      ctx.save();
+      ctx.translate(cx, cy + dy);
+      ctx.rotate((deg * Math.PI) / 180);
+      ctx.drawImage(img, -size / 2, -size / 2, size, size);
+      ctx.restore();
+    }
+
+    function phaseVal(p) { return p; }
+
+    function renderFrameToCanvas(ctx, timeMs, staticSubtitleAllBright = false) {
+      const W = 1080;
+      const H = 1920;
+      const theme = THEMES[currentBiz];
+      const st = getTimelineState(timeMs);
+      const slide = st.displaySlide;
+      const ce = st.contentElapsedMs;
+      const centerX = W / 2;
+
+      // 1. Theme-tinted light gradient background
+      const grad = ctx.createLinearGradient(0, 0, 0, H);
+      grad.addColorStop(0, theme.stageTop);
+      grad.addColorStop(1, theme.stageBot);
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, W, H);
+
+      // 2. Subtle 6% watermark + Top-Left Stylish Corner Accent Background (All Pages)
+      const wmImg = watermarkCache.get(currentBiz);
+      if (wmImg) {
+        ctx.save();
+        ctx.globalAlpha = 0.06;
+        const pat = ctx.createPattern(wmImg, "repeat");
+        if (pat) {
+          ctx.fillStyle = pat;
+          ctx.fillRect(0, 0, W, H);
+        }
+        ctx.restore();
+      }
+      {
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(640, 0);
+        ctx.quadraticCurveTo(560, 170, 0, 210);
+        ctx.closePath();
+        const cornerGrad = ctx.createLinearGradient(0, 0, 580, 200);
+        cornerGrad.addColorStop(0, theme.primary + "40");
+        cornerGrad.addColorStop(0.6, theme.bright + "22");
+        cornerGrad.addColorStop(1, "rgba(255,255,255,0)");
+        ctx.fillStyle = cornerGrad;
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.moveTo(0, 145);
+        ctx.quadraticCurveTo(330, 145, 390, 0);
+        ctx.strokeStyle = theme.primary + "3D";
+        ctx.lineWidth = 3;
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      const cardAnim = (idx) => {
+        const start = 180 + idx * 160;
+        const p = easeOutBack((ce - start) / 380);
+        const alpha = clamp((ce - start) / 220, 0, 1);
+        return { ty: (1 - p) * 18, sc: 0.96 + p * 0.04, alpha };
+      };
+
+      const badgeP = easeOutCubic(ce / 260);
+      const headP = easeOutCubic((ce - 70) / 300);
+      const subP = easeOutCubic((ce - 130) / 300);
+
+      if (slide.type === "hook") {
+        ctx.save();
+        ctx.globalAlpha = badgeP;
+        ctx.translate(0, (1 - badgeP) * -28);
+        drawPill(ctx, centerX, 340, slide.badge, theme.primary, "#FFFFFF", 27, 34, 15);
+        ctx.restore();
+
+        ctx.save();
+        ctx.globalAlpha = headP;
+        ctx.translate(0, (1 - headP) * 20);
+        const lines = String(slide.headline || "").split("\n");
+        ctx.font = `800 64px ${FONT_STACK}`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        lines.forEach((line, li) => {
+          ctx.fillStyle = li === 0 ? theme.primary : "#1A1F1C";
+          ctx.fillText(line, centerX, 468 + li * 82);
+        });
+        ctx.restore();
+
+        ctx.save();
+        ctx.globalAlpha = subP;
+        ctx.translate(0, (1 - subP) * 16);
+        ctx.font = `600 34px ${FONT_STACK}`;
+        ctx.fillStyle = "#4B5563";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        const sLines = wrapLines(ctx, slide.subtext, 860);
+        sLines.forEach((sl, si) => ctx.fillText(sl, centerX, 668 + si * 46));
+        ctx.restore();
+
+        const icons = (slide.icons || []).slice(0, 3);
+        const xs = [252, 540, 828];
+        icons.forEach((ic, idx) => {
+          const a = cardAnim(idx);
+          const isCenter = idx === 1;
+          const cw = 256;
+          const ch = 266;
+          const cyBase = isCenter ? 995 : 1025;
+          ctx.save();
+          ctx.globalAlpha = a.alpha;
+          ctx.translate(xs[idx], cyBase + a.ty);
+          ctx.scale(a.sc * (isCenter ? 1.08 : 1), a.sc * (isCenter ? 1.08 : 1));
+          drawCard(ctx, -cw / 2, -ch / 2, cw, ch, 22, "#FFFFFF", isCenter ? theme.primary : "rgba(26,31,28,0.06)", isCenter ? 3 : 2);
+          drawCachedIcon(ctx, ic.name, 0, -24, 132, idx * 1.3, st.globalTimeMs);
+          ctx.font = `800 26px ${FONT_STACK}`;
+          ctx.fillStyle = "#1A1F1C";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(ic.label, 0, 86);
+          ctx.restore();
+        });
+      } else if (slide.type === "problem") {
+        ctx.save();
+        ctx.globalAlpha = badgeP;
+        ctx.translate(0, (1 - badgeP) * -28);
+        drawPill(ctx, centerX, 340, slide.badge, "#B91C1C", "#FFFFFF", 27, 34, 15);
+        ctx.restore();
+
+        ctx.save();
+        ctx.globalAlpha = headP;
+        ctx.translate(0, (1 - headP) * 20);
+        ctx.font = `800 58px ${FONT_STACK}`;
+        ctx.fillStyle = "#1A1F1C";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        const pHeadLines = wrapLines(ctx, slide.headline, 920);
+        pHeadLines.forEach((hl, hi) => ctx.fillText(hl, centerX, (pHeadLines.length > 1 ? 426 : 444) + hi * 68));
+        ctx.restore();
+
+        (slide.cards || []).slice(0, 2).forEach((c, idx) => {
+          const a = cardAnim(idx);
+          const cw = 944;
+          const ch = 310;
+          const cy = 690 + idx * 345;
+          ctx.save();
+          ctx.globalAlpha = a.alpha;
+          ctx.translate(centerX, cy + a.ty);
+          ctx.scale(a.sc, a.sc);
+          drawCard(ctx, -cw / 2, -ch / 2, cw, ch, 22);
+          roundRectPath(ctx, -cw / 2 + 38, -67, 134, 134, 22);
+          ctx.fillStyle = c.tone === "amber" ? "#FFFBEB" : "#FEF2F2";
+          ctx.fill();
+          drawCachedIcon(ctx, c.icon, -cw / 2 + 105, 0, 92, idx * 1.3, st.globalTimeMs);
+
+          const textX = -cw / 2 + 204;
+          ctx.font = `800 35px ${FONT_STACK}`;
+          ctx.fillStyle = "#1A1F1C";
+          ctx.textAlign = "left";
+          ctx.textBaseline = "middle";
+          const tLines = wrapLines(ctx, c.title, 500);
+          tLines.forEach((tl, ti) => ctx.fillText(tl, textX, -76 + ti * 42));
+          drawTagPill(ctx, cw / 2 - 38, -76, c.tag, c.tone || "red", theme);
+
+          ctx.font = `600 26px ${FONT_STACK}`;
+          ctx.fillStyle = "#4B5563";
+          const dLines = wrapLines(ctx, c.desc, 690);
+          const dStartY = tLines.length > 1 ? 20 : -2;
+          dLines.forEach((dl, di) => ctx.fillText(dl, textX, dStartY + di * 38));
+          ctx.restore();
+        });
+      } else if (slide.type === "step") {
+        ctx.save();
+        ctx.globalAlpha = badgeP;
+        ctx.translate(0, (1 - badgeP) * -28);
+        drawPill(ctx, centerX, 275, slide.badge, theme.primary, "#FFFFFF", 27, 34, 15);
+        ctx.restore();
+
+        ctx.save();
+        ctx.globalAlpha = headP;
+        ctx.translate(0, (1 - headP) * 20);
+        const totalSteps = Math.max(1, PROJECT.slides.filter((s) => ["step", "wa_step2", "wa_step3"].includes(s.type)).length);
+        const totalSegW = 660;
+        const gap = 14;
+        const segW = (totalSegW - gap * (totalSteps - 1)) / totalSteps;
+        const startX = centerX - totalSegW / 2;
+        for (let i = 0; i < totalSteps; i++) {
+          roundRectPath(ctx, startX + i * (segW + gap), 344, segW, 14, 7);
+          ctx.fillStyle = i < Number(slide.stepNumber || 1) ? theme.primary : "rgba(26,31,28,0.14)";
+          ctx.fill();
+        }
+        ctx.restore();
+
+        ctx.save();
+        ctx.globalAlpha = subP;
+        ctx.translate(0, (1 - subP) * 16);
+        ctx.font = `800 50px ${FONT_STACK}`;
+        ctx.fillStyle = "#1A1F1C";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        const hLines = wrapLines(ctx, slide.subheadline, 940);
+        hLines.forEach((hl, hi) => ctx.fillText(hl, centerX, 425 + hi * 58));
+        ctx.restore();
+
+        const toneBg = { theme: theme.soft, emerald: "#ECFDF5", blue: "#EFF6FF", amber: "#FFFBEB", red: "#FEF2F2" };
+        (slide.cards || []).slice(0, 3).forEach((c, idx) => {
+          const a = cardAnim(idx);
+          const cw = 944;
+          const ch = 228;
+          const cy = 655 + idx * 256;
+          ctx.save();
+          ctx.globalAlpha = a.alpha;
+          ctx.translate(centerX, cy + a.ty);
+          ctx.scale(a.sc, a.sc);
+          drawCard(ctx, -cw / 2, -ch / 2, cw, ch, 22);
+
+          roundRectPath(ctx, -cw / 2 + 34, -53, 106, 106, 20);
+          ctx.fillStyle = toneBg[c.tone] || theme.soft;
+          ctx.fill();
+          drawCachedIcon(ctx, c.icon, -cw / 2 + 87, 0, 74, idx * 1.3, st.globalTimeMs);
+
+          const tx = -cw / 2 + 166;
+          ctx.font = `800 32px ${FONT_STACK}`;
+          ctx.fillStyle = "#1A1F1C";
+          ctx.textAlign = "left";
+          ctx.textBaseline = "middle";
+          const tLines = wrapLines(ctx, c.title, 530);
+          tLines.forEach((tl, ti) => ctx.fillText(tl, tx, -44 + ti * 38));
+          drawTagPill(ctx, cw / 2 - 34, -44, c.tag, c.tone || "theme", theme);
+
+          ctx.font = `600 25px ${FONT_STACK}`;
+          ctx.fillStyle = "#4B5563";
+          const dLines = wrapLines(ctx, c.desc, 720);
+          const dY = tLines.length > 1 ? 36 : 16;
+          dLines.forEach((dl, di) => ctx.fillText(dl, tx, dY + di * 33));
+          ctx.restore();
+        });
+      } else if (slide.type === "wa_step2" || slide.type === "wa_step3") {
+        const stepN = Number(slide.stepNumber || (slide.type === "wa_step2" ? 2 : 3));
+        const totalSteps = Math.max(1, PROJECT.slides.filter((s) => ["step", "wa_step2", "wa_step3"].includes(s.type)).length);
+        ctx.save();
+        ctx.globalAlpha = badgeP;
+        ctx.translate(0, (1 - badgeP) * -28);
+        drawPill(ctx, centerX, 275, slide.badge, theme.primary, "#FFFFFF", 27, 34, 15);
+        ctx.restore();
+
+        ctx.save();
+        ctx.globalAlpha = headP;
+        const totalSegW = 660;
+        const gap = 14;
+        const segW = (totalSegW - gap * (totalSteps - 1)) / totalSteps;
+        const startX = centerX - totalSegW / 2;
+        for (let i = 0; i < totalSteps; i++) {
+          roundRectPath(ctx, startX + i * (segW + gap), 344, segW, 14, 7);
+          ctx.fillStyle = i < stepN ? theme.primary : "rgba(26,31,28,0.14)";
+          ctx.fill();
+        }
+        ctx.restore();
+
+        ctx.save();
+        ctx.globalAlpha = subP;
+        ctx.font = `800 50px ${FONT_STACK}`;
+        ctx.fillStyle = "#1A1F1C";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(slide.subheadline, centerX, 425);
+        ctx.restore();
+
+        // WhatsApp Phone Card on Canvas
+        const pw = 920;
+        const ph = 770;
+        const px = centerX - pw / 2;
+        const py = 515;
+        const pa = cardAnim(0);
+        ctx.save();
+        ctx.globalAlpha = pa.alpha;
+        ctx.translate(centerX, py + ph / 2 + pa.ty);
+        ctx.scale(pa.sc, pa.sc);
+        drawCard(ctx, -pw / 2, -ph / 2, pw, ph, 28, "#EFEAE2", "rgba(26,31,28,0.12)", 4);
+
+        // WA Top Bar
+        ctx.save();
+        roundRectPath(ctx, -pw / 2, -ph / 2, pw, ph, 28);
+        ctx.clip();
+        ctx.fillStyle = "#075E54";
+        ctx.fillRect(-pw / 2, -ph / 2, pw, 106);
+
+        ctx.beginPath();
+        ctx.arc(-pw / 2 + 58, -ph / 2 + 53, 30, 0, Math.PI * 2);
+        ctx.fillStyle = "#25D366";
+        ctx.fill();
+        ctx.font = `800 30px ${FONT_STACK}`;
+        ctx.fillStyle = "#052E16";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText("N", -pw / 2 + 58, -ph / 2 + 54);
+
+        ctx.textAlign = "left";
+        ctx.fillStyle = "#FFFFFF";
+        ctx.font = `800 28px ${FONT_STACK}`;
+        ctx.fillText(slide.type === "wa_step2" ? `${CONFIG.brandName} Bot` : `${CONFIG.brandName} • Official`, -pw / 2 + 104, -ph / 2 + 38);
+        ctx.fillStyle = "#BBF7D0";
+        ctx.font = `600 20px ${FONT_STACK}`;
+        ctx.fillText(slide.type === "wa_step2" ? "● स्टाफ WhatsApp • नंबर सेव की ज़रूरत नहीं" : "✓ Verified Business Utility", -pw / 2 + 104, -ph / 2 + 72);
+
+        if (slide.type === "wa_step2") {
+          const a1 = cardAnim(1);
+          ctx.save();
+          ctx.globalAlpha = a1.alpha;
+          drawCard(ctx, -pw / 2 + 170, -ph / 2 + 138, 710, 175, 20, "#D9FDD3", "rgba(0,0,0,0.06)", 1);
+          drawCard(ctx, -pw / 2 + 196, -ph / 2 + 158, 658, 86, 12, theme.isPlate ? "#FFFFFF" : "#FFFBEB", theme.isPlate ? "#1E293B" : "#D97706", 2.5);
+          ctx.font = `800 34px ${FONT_STACK}`;
+          ctx.fillStyle = "#111827";
+          ctx.fillText(`${theme.isPlate ? "IND  " : `${theme.codeLabel}: `}${PROJECT.sampleCode}`, -pw / 2 + 220, -ph / 2 + 202);
+          ctx.font = `700 26px ${FONT_STACK}`;
+          ctx.fillStyle = "#1F2937";
+          ctx.fillText(slide.promptText, -pw / 2 + 198, -ph / 2 + 278);
+          ctx.restore();
+
+          const a2 = cardAnim(2);
+          ctx.save();
+          ctx.globalAlpha = a2.alpha;
+          drawCard(ctx, -pw / 2 + 40, -ph / 2 + 345, 730, 185, 20, "#FFFFFF", "rgba(0,0,0,0.06)", 1);
+          ctx.font = `700 28px ${FONT_STACK}`;
+          ctx.fillStyle = "#111827";
+          ctx.fillText(`ऑर्डर ${PROJECT.sampleCode} अभी IN PROGRESS है:`, -pw / 2 + 68, -ph / 2 + 392);
+          drawCard(ctx, -pw / 2 + 68, -ph / 2 + 430, 672, 72, 14, "#16A34A", "#16A34A", 2);
+          ctx.font = `800 26px ${FONT_STACK}`;
+          ctx.fillStyle = "#FFFFFF";
+          ctx.textAlign = "center";
+          ctx.fillText("✅ Completed 👆", -pw / 2 + 404, -ph / 2 + 467);
+          ctx.restore();
+
+          const a3 = cardAnim(3);
+          ctx.save();
+          ctx.globalAlpha = a3.alpha;
+          drawCard(ctx, -pw / 2 + 40, -ph / 2 + 560, 810, 130, 20, "#FFFFFF", "rgba(0,0,0,0.06)", 1);
+          ctx.textAlign = "left";
+          ctx.font = `700 25px ${FONT_STACK}`;
+          ctx.fillStyle = "#15803D";
+          ctx.fillText(`✅ पूरा हुआ! कोई कॉल नहीं — ${slide.custName} को सीधे WhatsApp अलर्ट भेजा गया।`, -pw / 2 + 64, -ph / 2 + 625);
+          ctx.restore();
+        } else {
+          const a1 = cardAnim(1);
+          ctx.save();
+          ctx.globalAlpha = a1.alpha;
+          drawCard(ctx, -pw / 2 + 40, -ph / 2 + 145, 840, 390, 20, "#FFFFFF", "rgba(0,0,0,0.06)", 1);
+          ctx.textAlign = "left";
+          ctx.font = `800 30px ${FONT_STACK}`;
+          ctx.fillStyle = "#075E54";
+          ctx.fillText("📦 ऑर्डर तैयार है!", -pw / 2 + 72, -ph / 2 + 192);
+          ctx.font = `600 28px ${FONT_STACK}`;
+          ctx.fillStyle = "#111827";
+          const mLines = wrapLines(ctx, `नमस्कार ${slide.custName}, ${slide.readyMessage}`, 770);
+          mLines.forEach((ml, mi) => ctx.fillText(ml, -pw / 2 + 72, -ph / 2 + 244 + mi * 40));
+          ctx.font = `600 23px ${FONT_STACK}`;
+          ctx.fillStyle = "#4B5563";
+          ctx.fillText(`📞 संपर्क: ${PROJECT.sampleShopPhone}`, -pw / 2 + 72, -ph / 2 + 372);
+          ctx.font = `600 20px ${FONT_STACK}`;
+          ctx.fillStyle = "#9CA3AF";
+          ctx.fillText(`Automated order update via ${CONFIG.brandName}`, -pw / 2 + 72, -ph / 2 + 408);
+
+          drawCard(ctx, -pw / 2 + 72, -ph / 2 + 436, 776, 72, 14, "#FEF3C7", "#F59E0B", 2.5);
+          ctx.font = `800 27px ${FONT_STACK}`;
+          ctx.fillStyle = "#92400E";
+          ctx.textAlign = "center";
+          ctx.fillText("⭐ दुकान को रेट करें (Rate the Shop) 👆", 0, -ph / 2 + 473);
+          ctx.restore();
+
+          const a2 = cardAnim(2);
+          ctx.save();
+          ctx.globalAlpha = a2.alpha;
+          drawCard(ctx, -pw / 2 + 40, -ph / 2 + 575, 840, 140, 18, "#FFFFFF", "#FBBF24", 3);
+          ctx.textAlign = "left";
+          ctx.font = `800 28px ${FONT_STACK}`;
+          ctx.fillStyle = "#111827";
+          ctx.fillText(PROJECT.shopName, -pw / 2 + 72, -ph / 2 + 622);
+          ctx.font = `700 24px ${FONT_STACK}`;
+          ctx.fillStyle = "#4B5563";
+          ctx.fillText("⭐  1-टैप Google Maps रिव्यू लिंक!", -pw / 2 + 72, -ph / 2 + 670);
+          ctx.restore();
+        }
+        ctx.restore();
+        ctx.restore();
+      } else if (slide.type === "pricing") {
+        ctx.save();
+        ctx.globalAlpha = badgeP;
+        ctx.translate(0, (1 - badgeP) * -28);
+        drawPill(ctx, centerX, 275, slide.badge, theme.primary, "#FFFFFF", 27, 34, 15);
+        ctx.restore();
+
+        ctx.save();
+        ctx.globalAlpha = headP;
+        ctx.font = `800 62px ${FONT_STACK}`;
+        ctx.fillStyle = "#1A1F1C";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(slide.headline, centerX, 376);
+        ctx.restore();
+
+        const tiers = (slide.tiers || []).slice(0, 3);
+        const activeTierIdx = getActivePricingTierIndex(slide, ce, true);
+        const activeTier = tiers[activeTierIdx] || tiers[0] || {};
+        const tw = 302;
+        const th = 178;
+        tiers.forEach((t, idx) => {
+          const a = cardAnim(idx);
+          const isSel = idx === activeTierIdx;
+          const tx = 188 + idx * 321;
+          ctx.save();
+          ctx.globalAlpha = a.alpha;
+          ctx.translate(tx + 31, (isSel ? 542 : 548) + a.ty);
+          ctx.scale(a.sc, a.sc);
+          drawCard(ctx, -tw / 2, -th / 2, tw, th, 20, isSel ? theme.soft : "#FFFFFF", isSel ? theme.primary : "rgba(26,31,28,0.06)", isSel ? 3.5 : 2);
+          if (isSel) {
+            ctx.font = `700 26px ${FONT_STACK}`;
+            ctx.textAlign = "right";
+            ctx.textBaseline = "top";
+            ctx.fillText("👆", tw / 2 - 14, -th / 2 + 12);
+          }
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.font = `800 23px ${FONT_STACK}`;
+          ctx.fillStyle = "#4B5563";
+          ctx.fillText(t.name, 0, -48);
+          ctx.font = `800 46px ${FONT_STACK}`;
+          ctx.fillStyle = isSel ? theme.primary : "#1A1F1C";
+          ctx.fillText(t.price, 0, 4);
+          ctx.font = `700 23px ${FONT_STACK}`;
+          ctx.fillStyle = "#4B5563";
+          ctx.fillText(t.alerts, 0, 52);
+          ctx.restore();
+        });
+
+        const fa = cardAnim(3);
+        const fcw = 944;
+        const fch = 640;
+        ctx.save();
+        ctx.globalAlpha = fa.alpha;
+        ctx.translate(centerX, 1002 + fa.ty);
+        ctx.scale(fa.sc, fa.sc);
+        drawCard(ctx, -fcw / 2, -fch / 2, fcw, fch, 22);
+        ctx.save();
+        roundRectPath(ctx, -fcw / 2, -fch / 2, fcw, fch, 22);
+        ctx.clip();
+        ctx.fillStyle = theme.primary;
+        ctx.fillRect(-fcw / 2, -fch / 2, fcw, 12);
+        ctx.restore();
+
+        drawTagPill(ctx, -fcw / 2 + 44, -fch / 2 + 76, activeTier.detailTitle || "", "theme", theme, true);
+        ctx.font = `800 82px ${FONT_STACK}`;
+        ctx.fillStyle = theme.primary;
+        ctx.textAlign = "left";
+        ctx.textBaseline = "middle";
+        ctx.fillText(activeTier.price || "", -fcw / 2 + 44, -fch / 2 + 166);
+        ctx.font = `700 27px ${FONT_STACK}`;
+        ctx.fillStyle = "#4B5563";
+        ctx.fillText(activeTier.detailSub || "", -fcw / 2 + 44, -fch / 2 + 236);
+        drawCachedIcon(ctx, "packageBox", fcw / 2 - 115, -fch / 2 + 148, 128, 0, st.globalTimeMs);
+
+        (activeTier.features || []).slice(0, 4).forEach((feat, fi) => {
+          const ry = -fch / 2 + 324 + fi * 74;
+          ctx.beginPath();
+          ctx.arc(-fcw / 2 + 66, ry, 22, 0, Math.PI * 2);
+          ctx.fillStyle = theme.soft;
+          ctx.fill();
+          ctx.font = `800 24px ${FONT_STACK}`;
+          ctx.fillStyle = theme.primary;
+          ctx.textAlign = "center";
+          ctx.fillText("✓", -fcw / 2 + 66, ry + 1);
+          ctx.font = `700 29px ${FONT_STACK}`;
+          ctx.fillStyle = "#1A1F1C";
+          ctx.textAlign = "left";
+          ctx.fillText(feat, -fcw / 2 + 108, ry + 1);
+        });
+        ctx.restore();
+      } else if (slide.type === "cta") {
+        ctx.save();
+        ctx.globalAlpha = badgeP;
+        drawPill(ctx, centerX, 275, slide.badge, "#FFFFFF", theme.primary, 27, 34, 14, theme.primary);
+        ctx.restore();
+
+        ctx.save();
+        ctx.globalAlpha = headP;
+        ctx.font = `800 62px ${FONT_STACK}`;
+        ctx.fillStyle = "#1A1F1C";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        String(slide.headline || "").split("\n").forEach((line, li) => ctx.fillText(line, centerX, 392 + li * 76));
+        ctx.restore();
+
+        ctx.save();
+        ctx.globalAlpha = subP;
+        ctx.font = `600 29px ${FONT_STACK}`;
+        ctx.fillStyle = "#4B5563";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(slide.subtext, centerX, 540);
+        ctx.restore();
+
+        const offerings = (slide.offerings || []).slice(0, 3);
+        const ow = 304;
+        const oh = 196;
+        offerings.forEach((o, idx) => {
+          const oa = cardAnim(idx);
+          const ox = 219 + idx * 321;
+          ctx.save();
+          ctx.globalAlpha = oa.alpha;
+          ctx.translate(ox, 690 + oa.ty);
+          ctx.scale(oa.sc, oa.sc);
+          drawCard(ctx, -ow / 2, -oh / 2, ow, oh, 20, "#FFFFFF", theme.primary, 2);
+          drawPill(ctx, 0, -54, o.tag, theme.soft, theme.primary, 19, 16, 6);
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.font = `800 25px ${FONT_STACK}`;
+          ctx.fillStyle = "#1A1F1C";
+          ctx.fillText(o.title, 0, 4);
+          ctx.font = `600 20px ${FONT_STACK}`;
+          ctx.fillStyle = "#4B5563";
+          wrapLines(ctx, o.desc, 260).forEach((ol, oli) => ctx.fillText(ol, 0, 46 + oli * 25));
+          ctx.restore();
+        });
+
+        const bw = 820;
+        const a0 = cardAnim(3);
+        ctx.save();
+        ctx.globalAlpha = a0.alpha;
+        ctx.translate(centerX, 905 + a0.ty);
+        ctx.scale(a0.sc, a0.sc);
+        drawCard(ctx, -bw / 2, -54, bw, 108, 22, theme.primary, theme.primary, 0);
+        ctx.font = `800 38px ${FONT_STACK}`;
+        ctx.fillStyle = "#FFFFFF";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(slide.primaryBtn, 0, 2);
+        ctx.restore();
+
+        const a1 = cardAnim(4);
+        ctx.save();
+        ctx.globalAlpha = a1.alpha;
+        ctx.translate(centerX, 1015 + a1.ty);
+        ctx.strokeStyle = "rgba(26,31,28,0.16)";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(-bw / 2, 0); ctx.lineTo(-55, 0);
+        ctx.moveTo(55, 0); ctx.lineTo(bw / 2, 0);
+        ctx.stroke();
+        ctx.font = `800 24px ${FONT_STACK}`;
+        ctx.fillStyle = "#4B5563";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText("OR", 0, 1);
+        ctx.restore();
+
+        const a2 = cardAnim(5);
+        ctx.save();
+        ctx.globalAlpha = a2.alpha;
+        ctx.translate(centerX, 1125 + a2.ty);
+        ctx.scale(a2.sc, a2.sc);
+        drawCard(ctx, -bw / 2, -50, bw, 100, 22, "#FFFFFF", theme.primary, 4);
+        ctx.font = `800 33px ${FONT_STACK}`;
+        ctx.fillStyle = theme.primary;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(slide.secondaryBtn, 0, 2);
+        ctx.restore();
+      }
+
+      // 4. Persistent Top-Left Stylish Creator Pill (@coredevsushant + Avatar) & Top-Right Segment Pill (All Pages)
+      {
+        const handleLabel = CONFIG.creatorHandle || "@coredevsushant";
+        const subLabel = `${CONFIG.brandName} • ${CONFIG.city}`;
+        ctx.save();
+        ctx.font = `800 27px ${FONT_STACK}`;
+        const w1 = ctx.measureText(handleLabel).width;
+        ctx.font = `700 18px ${FONT_STACK}`;
+        const w2 = ctx.measureText(subLabel).width;
+        const textW = Math.max(w1, w2);
+        const avSize = 62;
+        const pillW = 10 + avSize + 14 + textW + 26;
+        const pillH = 82;
+        const pillX = 38;
+        const pillY = 26;
+
+        const pillGrad = ctx.createLinearGradient(pillX, pillY, pillX + pillW, pillY + pillH);
+        pillGrad.addColorStop(0, "#161B18");
+        pillGrad.addColorStop(1, theme.primary);
+        drawCard(ctx, pillX, pillY, pillW, pillH, pillH / 2, pillGrad, theme.highlight, 2.5);
+
+        const cx = pillX + 10 + avSize / 2;
+        const cy = pillY + pillH / 2;
+        if (avatarImg) {
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(cx, cy, avSize / 2, 0, Math.PI * 2);
+          ctx.closePath();
+          ctx.fillStyle = "#FFFFFF";
+          ctx.fill();
+          ctx.clip();
+          ctx.drawImage(avatarImg, cx - avSize / 2, cy - avSize / 2, avSize, avSize);
+          ctx.restore();
+        } else {
+          ctx.beginPath();
+          ctx.arc(cx, cy, avSize / 2, 0, Math.PI * 2);
+          ctx.fillStyle = "#FBBF24";
+          ctx.fill();
+        }
+        ctx.beginPath();
+        ctx.arc(cx, cy, avSize / 2, 0, Math.PI * 2);
+        ctx.strokeStyle = "#FBBF24";
+        ctx.lineWidth = 3;
+        ctx.stroke();
+
+        const tx = pillX + 10 + avSize + 14;
+        ctx.textAlign = "left";
+        ctx.textBaseline = "middle";
+        ctx.font = `800 27px ${FONT_STACK}`;
+        ctx.fillStyle = "#FFFFFF";
+        ctx.fillText(handleLabel, tx, pillY + 29);
+        ctx.font = `700 18px ${FONT_STACK}`;
+        ctx.fillStyle = theme.highlight;
+        ctx.fillText(subLabel, tx, pillY + 56);
+
+        // Top-right segment pill
+        const segTxt = `${theme.icon} ${theme.label}`;
+        ctx.font = `800 22px ${FONT_STACK}`;
+        const sw = ctx.measureText(segTxt).width + 44;
+        const sh = 54;
+        const sx = W - 38 - sw;
+        const sy = 34;
+        drawCard(ctx, sx, sy, sw, sh, sh / 2, "rgba(255,255,255,0.94)", theme.primary, 2);
+        ctx.fillStyle = theme.primary;
+        ctx.textAlign = "center";
+        ctx.fillText(segTxt, sx + sw / 2, sy + sh / 2 + 1);
+        ctx.restore();
+      }
+
+      // 5. Bottom Safe-Zone Word-by-Word Subtitle Pill
+      const words = String(slide.subtitle || "").trim().split(/\s+/).filter(Boolean);
+      if (words.length > 0) {
+        ctx.save();
+        ctx.font = `700 35px ${FONT_STACK}`;
+        const maxTextW = 870;
+        const lines = [];
+        let curLine = [];
+        let curW = 0;
+        const spaceW = 13;
+        words.forEach((w, wi) => {
+          const ww = ctx.measureText(w).width;
+          if (curW + (curLine.length ? spaceW : 0) + ww > maxTextW && curLine.length) {
+            lines.push(curLine);
+            curLine = [{ text: w, idx: wi, w: ww }];
+            curW = ww;
+          } else {
+            curLine.push({ text: w, idx: wi, w: ww });
+            curW += (curLine.length > 1 ? spaceW : 0) + ww;
+          }
+        });
+        if (curLine.length) lines.push(curLine);
+
+        const lineH = 50;
+        const pillW = Math.min(950, Math.max(...lines.map((l) => l.reduce((a, b) => a + b.w, 0) + (l.length - 1) * spaceW)) + 76);
+        const pillH = lines.length * lineH + 44;
+        const pillBottom = H - 295;
+        const pillTop = pillBottom - pillH;
+
+        drawCard(ctx, centerX - pillW / 2, pillTop, pillW, pillH, 26, "#1A1F1C", "#1A1F1C", 0);
+        const activeDur = st.displayDurationMs * 0.86;
+        const prog = clamp(ce / Math.max(400, activeDur), 0, 1);
+        const activeIdx = Math.min(words.length - 1, Math.floor(prog * words.length));
+
+        ctx.textAlign = "left";
+        ctx.textBaseline = "middle";
+        lines.forEach((lineWords, li) => {
+          const totalLineW = lineWords.reduce((a, b) => a + b.w, 0) + (lineWords.length - 1) * spaceW;
+          let x = centerX - totalLineW / 2;
+          const y = pillTop + 24 + li * lineH + lineH / 2;
+          lineWords.forEach((item) => {
+            const isActive = !staticSubtitleAllBright && item.idx === activeIdx;
+            const isSpoken = staticSubtitleAllBright || item.idx < activeIdx;
+            ctx.font = `${isActive ? 800 : 700} 35px ${FONT_STACK}`;
+            ctx.fillStyle = isActive ? theme.highlight : isSpoken ? "#F1F5F9" : "rgba(255,255,255,0.78)";
+            ctx.fillText(item.text, x, y);
+            x += item.w + spaceW;
+          });
+        });
+        ctx.restore();
+      }
+
+      // 6. Snappy 0.7s Diagonal Section Wipe
+      if (st.inWipe) {
+        const wp = st.wipeProgress;
+        const s0 = wp < 0.5 ? -0.35 : -0.35 + ((wp - 0.5) * 2) * 2.55;
+        const s1 = wp < 0.5 ? -0.35 + (wp * 2) * 2.55 : 2.35;
+        const poly = clipBandPolygon(s0, s1, W, H);
+        ctx.save();
+        ctx.beginPath();
+        poly.forEach(([px, py], pi) => (pi === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py)));
+        ctx.closePath();
+        ctx.fillStyle = theme.primary;
+        ctx.fill();
+        ctx.clip();
+
+        const bounce = wp < 0.5 ? easeOutBack(wp / 0.42) : 1 - Math.max(0, (wp - 0.65) / 0.35) * 0.15;
+        const img = iconImgCache.get(`${currentBiz}:w:${st.wipeTargetSlide.wipeIcon || "whatsappPhone"}`);
+        if (img) {
+          const sz = 180 * bounce;
+          ctx.drawImage(img, centerX - sz / 2, H / 2 - sz / 2 - 30, sz, sz);
+        }
+        if (st.wipeTargetSlide.wipeLabel) {
+          ctx.font = `800 38px ${FONT_STACK}`;
+          ctx.fillStyle = "#FFFFFF";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(st.wipeTargetSlide.wipeLabel, centerX, H / 2 + 95);
+        }
+        ctx.restore();
+      }
+
+      // 7. Top 7px Theme Progress Bar
+      ctx.fillStyle = "rgba(0,0,0,0.1)";
+      ctx.fillRect(0, 0, W, 7);
+      ctx.fillStyle = theme.primary;
+      ctx.fillRect(0, 0, W * st.overallProgress, 7);
+    }
+
+    /* =========================================================================
+       7. PLAYBACK, TTS, PNG & WEBM VIDEO RECORDING CONTROLLER
+       ========================================================================= */
+    const btnPlayPause = document.getElementById("btnPlayPause");
+    const btnRestart = document.getElementById("btnRestart");
+    const btnPrev = document.getElementById("btnPrev");
+    const btnNext = document.getElementById("btnNext");
+    const scrubber = document.getElementById("scrubber");
+    const slidePillsEl = document.getElementById("slidePills");
+    const playTimeLabel = document.getElementById("playTimeLabel");
+    const metaTimeEl = document.getElementById("metaTime");
+    const metaSlideEl = document.getElementById("metaSlide");
+    const toggleTtsEl = document.getElementById("toggleTts");
+
+    const btnDownloadCurrentPng = document.getElementById("btnDownloadCurrentPng");
+    const btnDownloadAllPngs = document.getElementById("btnDownloadAllPngs");
+    const btnRecordVideo = document.getElementById("btnRecordVideo");
+    const audioInput = document.getElementById("audioInput");
+    const btnAddAudio = document.getElementById("btnAddAudio");
+    const btnClearAudio = document.getElementById("btnClearAudio");
+    const btnSyncToAudio = document.getElementById("btnSyncToAudio");
+    const volumeSlider = document.getElementById("volumeSlider");
+    const speedSlider = document.getElementById("speedSlider");
+    const speedLabel = document.getElementById("speedLabel");
+    const audioStatus = document.getElementById("audioStatus");
+    const selectFps = document.getElementById("selectFps");
+    const exportStatus = document.getElementById("exportStatus");
+    const exportCanvas = document.getElementById("exportCanvas");
+
+    const customDrawerToggle = document.getElementById("customDrawerToggle");
+    const customDrawerBody = document.getElementById("customDrawerBody");
+    const customDrawerArrow = document.getElementById("customDrawerArrow");
+
+    const drawerToggle = document.getElementById("drawerToggle");
+    const drawerBody = document.getElementById("drawerBody");
+    const drawerArrow = document.getElementById("drawerArrow");
+    const jsonEditor = document.getElementById("jsonEditor");
+    const btnApplyJson = document.getElementById("btnApplyJson");
+    const btnResetJson = document.getElementById("btnResetJson");
+    const jsonStatus = document.getElementById("jsonStatus");
+
+    const scriptDrawerToggle = document.getElementById("scriptDrawerToggle");
+    const scriptDrawerBody = document.getElementById("scriptDrawerBody");
+    const scriptDrawerArrow = document.getElementById("scriptDrawerArrow");
+    const selectScriptMode = document.getElementById("selectScriptMode");
+    const scriptOutput = document.getElementById("scriptOutput");
+    const btnCopyScript = document.getElementById("btnCopyScript");
+    const btnDownloadScript = document.getElementById("btnDownloadScript");
+    const scriptStatus = document.getElementById("scriptStatus");
+
+    let currentTimeMs = 0;
+    let isPlaying = false;
+    let isRecording = false;
+    let hasStartedOnce = false;
+    let playbackSpeed = 1.0;
+    let audioVolume = 1.0;
+    let activeAudioDurationSec = 0;
+    let rafId = null;
+    let lastTickPerf = 0;
+    let lastSpokenSlideIdx = -1;
+    let uploadedAudioUrl = null;
+    let uploadedAudioName = "";
+    const previewAudio = new Audio();
+    previewAudio.preload = "auto";
+    previewAudio.preservesPitch = true;
+
+    function switchBusiness(bizId) {
+      if (!THEMES[bizId]) return;
+      pausePlayback();
+      currentBiz = bizId;
+      PROJECT = buildProjectForBiz(bizId);
+      lastDomSlideKey = "";
+      manualPricingTierIdx = null;
+      applyThemeCss(bizId);
+      syncCustomInputsFromTheme();
+      syncJsonEditorFromProject();
+      rebuildSlidePills();
+      syncScriptOutput();
+      preloadAllAssets();
+      const idx = getTimelineState(currentTimeMs).logicalIndex;
+      seekTo(getSlideStartTimes()[idx] + getSettledOffsetForSlide(idx));
+    }
+
+    function syncCustomInputsFromTheme() {
+      const t = THEMES[currentBiz];
+      document.getElementById("inpBrand").value = CONFIG.brandName;
+      document.getElementById("inpHandle").value = CONFIG.creatorHandle;
+      document.getElementById("inpContactName").value = CONFIG.contactName;
+      document.getElementById("inpPhone").value = CONFIG.contactPhone;
+      document.getElementById("inpCity").value = CONFIG.city;
+      document.getElementById("inpShopName").placeholder = t.defaultShop;
+      document.getElementById("inpSampleCode").placeholder = t.defaultCode;
+    }
+
+    function applyPlaybackSpeed(newSpeed) {
+      playbackSpeed = clamp(Number(newSpeed) || 1.0, 0.5, 2.0);
+      speedSlider.value = String(playbackSpeed);
+      speedLabel.textContent = `${playbackSpeed.toFixed(2)}×`;
+      previewAudio.playbackRate = playbackSpeed;
+      document.querySelectorAll(".speed-preset").forEach((btn) => {
+        btn.classList.toggle("active", Math.abs(Number(btn.dataset.speed) - playbackSpeed) < 0.02);
+      });
+      updatePlaybackChrome(getTimelineState(currentTimeMs));
+    }
+
+    function setActiveAudio(url, label) {
+      if (uploadedAudioUrl && uploadedAudioUrl.startsWith("blob:")) {
+        URL.revokeObjectURL(uploadedAudioUrl);
+      }
+      uploadedAudioUrl = url || null;
+      uploadedAudioName = label || "";
+      activeAudioDurationSec = 0;
+      previewAudio.pause();
+      if (uploadedAudioUrl) {
+        previewAudio.src = uploadedAudioUrl;
+        previewAudio.playbackRate = playbackSpeed;
+        previewAudio.volume = audioVolume;
+        btnClearAudio.style.display = "inline-block";
+        btnSyncToAudio.disabled = true;
+        audioStatus.textContent = `Active: ${label} (loading...)`;
+      } else {
+        previewAudio.removeAttribute("src");
+        btnClearAudio.style.display = "none";
+        btnSyncToAudio.disabled = true;
+        audioStatus.textContent = "Optional: attach .mp3/.wav voiceover to mux into 1080×1920 video";
+      }
+    }
+
+    previewAudio.addEventListener("loadedmetadata", () => {
+      if (Number.isFinite(previewAudio.duration) && previewAudio.duration > 0) {
+        activeAudioDurationSec = previewAudio.duration;
+        btnSyncToAudio.disabled = false;
+        audioStatus.textContent = `Active: ${uploadedAudioName} (${activeAudioDurationSec.toFixed(1)}s • muxes into video)`;
+      }
+    });
+
+    function syncPreviewAudioPosition(ms) {
+      if (!uploadedAudioUrl || toggleTtsEl.checked) return;
+      const targetSec = Math.max(0, ms / 1000);
+      if (Number.isFinite(previewAudio.duration) && targetSec >= previewAudio.duration) {
+        previewAudio.pause();
+        return;
+      }
+      if (Math.abs((previewAudio.currentTime || 0) - targetSec) > 0.18) {
+        try { previewAudio.currentTime = targetSec; } catch (_) {}
+      }
+    }
+
+    function getSettledOffsetForSlide(idx) {
+      const slide = PROJECT.slides[idx];
+      const dur = Math.max(1000, Number(slide?.durationMs) || 4000);
+      const prev = idx > 0 ? PROJECT.slides[idx - 1] : null;
+      const hasWipe = Boolean(prev && prev.section !== slide.section);
+      const minAfterAnims = (hasWipe ? WIPE_MS : 0) + 780;
+      return Math.min(dur - 80, Math.max(minAfterAnims, Math.round(dur * 0.68)));
+    }
+
+    function formatSec(ms) {
+      const s = ms / 1000;
+      const mins = Math.floor(s / 60);
+      const rem = (s % 60).toFixed(1).padStart(4, "0");
+      return `${String(mins).padStart(2, "0")}:${rem}`;
+    }
+
+    function rebuildSlidePills() {
+      const starts = getSlideStartTimes();
+      slidePillsEl.innerHTML = PROJECT.slides.map((s, i) =>
+        `<button class="slide-pill" data-idx="${i}" data-start="${starts[i]}">${i + 1}. ${escapeHtml(s.id)}</button>`
+      ).join("");
+      slidePillsEl.querySelectorAll(".slide-pill").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const i = Number(btn.dataset.idx);
+          const offset = isPlaying ? 0 : getSettledOffsetForSlide(i);
+          seekTo(Number(btn.dataset.start) + offset);
+        });
+      });
+      scrubber.max = String(getTotalDurationMs());
+    }
+
+    function updatePlaybackChrome(st) {
+      const total = st.totalDurationMs;
+      scrubber.value = String(Math.round(st.globalTimeMs));
+      const spdTag = Math.abs(playbackSpeed - 1) > 0.02 ? ` (${playbackSpeed.toFixed(2)}×)` : "";
+      playTimeLabel.textContent = `${(st.globalTimeMs / 1000).toFixed(1)}s / ${(total / 1000).toFixed(1)}s${spdTag}`;
+      metaTimeEl.textContent = `${formatSec(st.globalTimeMs)} / ${formatSec(total)}`;
+      metaSlideEl.textContent = `Slide ${st.logicalIndex + 1} / ${PROJECT.slides.length}`;
+      slidePillsEl.querySelectorAll(".slide-pill").forEach((el, i) => {
+        el.classList.toggle("active", i === st.logicalIndex);
+      });
+    }
+
+    function speakSlideIfEnabled(idx) {
+      if (!toggleTtsEl.checked || !("speechSynthesis" in window)) return;
+      if (idx === lastSpokenSlideIdx) return;
+      lastSpokenSlideIdx = idx;
+      window.speechSynthesis.cancel();
+      const slide = PROJECT.slides[idx];
+      if (!slide || !slide.subtitle) return;
+      const utt = new SpeechSynthesisUtterance(toTtsFriendlyText(slide.subtitle));
+      const voices = window.speechSynthesis.getVoices();
+      const preferred = voices.find((v) => /hi-IN/i.test(v.lang)) || voices.find((v) => /en-IN/i.test(v.lang));
+      if (preferred) utt.voice = preferred;
+      utt.lang = "hi-IN";
+      utt.rate = clamp(1.04 * playbackSpeed, 0.5, 2.0);
+      window.speechSynthesis.speak(utt);
+    }
+
+    function stopTts() {
+      lastSpokenSlideIdx = -1;
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+    }
+
+    function seekTo(ms) {
+      manualPricingTierIdx = null;
+      currentTimeMs = clamp(ms, 0, getTotalDurationMs());
+      lastSpokenSlideIdx = -1;
+      renderDomAtTime(currentTimeMs);
+      syncPreviewAudioPosition(currentTimeMs);
+      if (isPlaying) speakSlideIfEnabled(getTimelineState(currentTimeMs).logicalIndex);
+    }
+
+    function tick(now) {
+      if (!isPlaying) return;
+      const dt = now - lastTickPerf;
+      lastTickPerf = now;
+      currentTimeMs += dt * playbackSpeed;
+      const total = getTotalDurationMs();
+      if (currentTimeMs >= total) {
+        currentTimeMs = total;
+        renderDomAtTime(currentTimeMs);
+        pausePlayback();
+        return;
+      }
+      renderDomAtTime(currentTimeMs);
+      speakSlideIfEnabled(getTimelineState(currentTimeMs).logicalIndex);
+      rafId = requestAnimationFrame(tick);
+    }
+
+    function startPlayback() {
+      if (!hasStartedOnce || currentTimeMs >= getTotalDurationMs() - 20) currentTimeMs = 0;
+      hasStartedOnce = true;
+      isPlaying = true;
+      btnPlayPause.textContent = "❚❚ Pause";
+      lastTickPerf = performance.now();
+      if (uploadedAudioUrl && !toggleTtsEl.checked) {
+        previewAudio.playbackRate = playbackSpeed;
+        previewAudio.volume = audioVolume;
+        syncPreviewAudioPosition(currentTimeMs);
+        previewAudio.play().catch(() => {});
+      } else {
+        speakSlideIfEnabled(getTimelineState(currentTimeMs).logicalIndex);
+      }
+      rafId = requestAnimationFrame(tick);
+    }
+
+    function pausePlayback() {
+      isPlaying = false;
+      btnPlayPause.textContent = "▶ Play";
+      if (rafId) cancelAnimationFrame(rafId);
+      rafId = null;
+      previewAudio.pause();
+      stopTts();
+    }
+
+    document.getElementById("bizGrid").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-biz]");
+      if (btn && !isRecording) switchBusiness(btn.dataset.biz);
+    });
+
+    btnPlayPause.addEventListener("click", () => {
+      if (isRecording) return;
+      if (isPlaying) pausePlayback();
+      else startPlayback();
+    });
+
+    btnRestart.addEventListener("click", () => {
+      if (isRecording) return;
+      hasStartedOnce = true;
+      seekTo(0);
+      startPlayback();
+    });
+
+    btnPrev.addEventListener("click", () => {
+      if (isRecording) return;
+      hasStartedOnce = true;
+      const starts = getSlideStartTimes();
+      const targetIdx = Math.max(0, getTimelineState(currentTimeMs).logicalIndex - 1);
+      seekTo(starts[targetIdx] + (isPlaying ? 0 : getSettledOffsetForSlide(targetIdx)));
+    });
+
+    btnNext.addEventListener("click", () => {
+      if (isRecording) return;
+      hasStartedOnce = true;
+      const starts = getSlideStartTimes();
+      const targetIdx = Math.min(PROJECT.slides.length - 1, getTimelineState(currentTimeMs).logicalIndex + 1);
+      seekTo(starts[targetIdx] + (isPlaying ? 0 : getSettledOffsetForSlide(targetIdx)));
+    });
+
+    scrubber.addEventListener("input", (e) => {
+      if (isRecording) return;
+      hasStartedOnce = true;
+      pausePlayback();
+      seekTo(Number(e.target.value));
+    });
+
+    toggleTtsEl.addEventListener("change", () => {
+      if (!toggleTtsEl.checked) {
+        stopTts();
+        if (isPlaying && uploadedAudioUrl) {
+          syncPreviewAudioPosition(currentTimeMs);
+          previewAudio.play().catch(() => {});
+        }
+      } else {
+        previewAudio.pause();
+        if (isPlaying) speakSlideIfEnabled(getTimelineState(currentTimeMs).logicalIndex);
+      }
+    });
+
+    document.getElementById("btnOpenClean").addEventListener("click", () => {
+      window.open(`${window.location.pathname}?biz=${encodeURIComponent(currentBiz)}&clean=1`, "_blank", "width=560,height=980");
+    });
+
+    /* ---------- PNG Exports (1080x1920) ---------- */
+    function downloadBlob(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+    }
+
+    async function exportSlidePng(slideIndex) {
+      await document.fonts.ready;
+      await preloadAllAssets();
+      const starts = getSlideStartTimes();
+      const slide = PROJECT.slides[slideIndex];
+      const dur = Math.max(1000, Number(slide.durationMs) || 4000);
+      const settledOffset = Math.min(dur - 80, Math.max(WIPE_MS + 900, dur * 0.72));
+      const ctx = exportCanvas.getContext("2d");
+      renderFrameToCanvas(ctx, starts[slideIndex] + settledOffset, true);
+
+      return new Promise((resolve) => {
+        exportCanvas.toBlob((blob) => {
+          const num = String(slideIndex + 1).padStart(2, "0");
+          const safeId = String(slide.id || "slide").replace(/[^a-z0-9_-]/gi, "_");
+          downloadBlob(blob, `notifier-${currentBiz}-slide-${num}-${safeId}.png`);
+          resolve();
+        }, "image/png");
+      });
+    }
+
+    btnDownloadCurrentPng.addEventListener("click", async () => {
+      exportStatus.className = "status-line";
+      exportStatus.textContent = "Rendering current slide at 1080×1920...";
+      const idx = getTimelineState(currentTimeMs).logicalIndex;
+      await exportSlidePng(idx);
+      exportStatus.textContent = `Downloaded slide ${idx + 1} (1080×1920 PNG).`;
+    });
+
+    btnDownloadAllPngs.addEventListener("click", async () => {
+      btnDownloadAllPngs.disabled = true;
+      exportStatus.className = "status-line";
+      for (let i = 0; i < PROJECT.slides.length; i++) {
+        exportStatus.textContent = `Exporting PNG ${i + 1} / ${PROJECT.slides.length}...`;
+        await exportSlidePng(i);
+        await new Promise((r) => setTimeout(r, 260));
+      }
+      exportStatus.textContent = `Exported all ${PROJECT.slides.length} slides (1080×1920 PNGs).`;
+      btnDownloadAllPngs.disabled = false;
+    });
+
+    /* ---------- Audio Upload, Sync & Video Export ---------- */
+    speedSlider.addEventListener("input", (e) => applyPlaybackSpeed(e.target.value));
+    document.querySelectorAll(".speed-preset").forEach((btn) => {
+      btn.addEventListener("click", () => applyPlaybackSpeed(btn.dataset.speed));
+    });
+    volumeSlider.addEventListener("input", (e) => {
+      audioVolume = clamp(Number(e.target.value), 0, 1);
+      previewAudio.volume = audioVolume;
+    });
+    btnAddAudio.addEventListener("click", () => audioInput.click());
+    audioInput.addEventListener("change", () => {
+      const file = audioInput.files && audioInput.files[0];
+      if (file) setActiveAudio(URL.createObjectURL(file), file.name);
+    });
+    btnClearAudio.addEventListener("click", () => {
+      audioInput.value = "";
+      setActiveAudio(null, "");
+    });
+    btnSyncToAudio.addEventListener("click", () => {
+      if (!activeAudioDurationSec || activeAudioDurationSec <= 0) return;
+      const targetTotalMs = Math.max(PROJECT.slides.length * 1000, Math.round(activeAudioDurationSec * 1000));
+      const ratio = targetTotalMs / getTotalDurationMs();
+      let acc = 0;
+      PROJECT.slides.forEach((s, idx) => {
+        if (idx === PROJECT.slides.length - 1) s.durationMs = Math.max(1000, targetTotalMs - acc);
+        else {
+          s.durationMs = Math.max(1000, Math.round((Number(s.durationMs) || 4000) * ratio / 50) * 50);
+          acc += s.durationMs;
+        }
+      });
+      syncJsonEditorFromProject();
+      rebuildSlidePills();
+      syncScriptOutput();
+      seekTo(isPlaying ? 0 : getSettledOffsetForSlide(0));
+      exportStatus.className = "status-line";
+      exportStatus.textContent = `Synced ${PROJECT.slides.length} slides to ${(targetTotalMs / 1000).toFixed(1)}s audio.`;
+    });
+
+    function pickSupportedWebmMime(withAudio) {
+      const candidates = withAudio
+        ? ["video/webm;codecs=vp9,opus", "video/webm;codecs=vp8,opus", "video/webm;codecs=vp9", "video/webm"]
+        : ["video/webm;codecs=vp9", "video/webm;codecs=vp8", "video/webm"];
+      return candidates.find((m) => MediaRecorder.isTypeSupported(m)) || "video/webm";
+    }
+
+    btnRecordVideo.addEventListener("click", async () => {
+      if (isRecording) return;
+      if (typeof MediaRecorder === "undefined" || !exportCanvas.captureStream) {
+        exportStatus.className = "status-line error";
+        exportStatus.textContent = "MediaRecorder / canvas.captureStream() not supported.";
+        return;
+      }
+      pausePlayback();
+      isRecording = true;
+      btnRecordVideo.disabled = true;
+      btnPlayPause.disabled = true;
+      exportStatus.className = "status-line";
+      exportStatus.textContent = "Preparing 1080×1920 assets & recording...";
+
+      await document.fonts.ready;
+      await preloadAllAssets();
+
+      const fps = Number(selectFps.value) || 30;
+      const totalMs = getTotalDurationMs();
+      const ctx = exportCanvas.getContext("2d");
+      renderFrameToCanvas(ctx, 0);
+      renderDomAtTime(0);
+
+      const canvasStream = exportCanvas.captureStream(fps);
+      let combinedStream = canvasStream;
+      let audioCtx = null;
+      let audioEl = null;
+
+      if (uploadedAudioUrl) {
+        try {
+          audioEl = new Audio(uploadedAudioUrl);
+          audioEl.crossOrigin = "anonymous";
+          audioEl.playbackRate = playbackSpeed;
+          audioEl.preservesPitch = true;
+          audioEl.volume = audioVolume;
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          const source = audioCtx.createMediaElementSource(audioEl);
+          const dest = audioCtx.createMediaStreamDestination();
+          source.connect(dest);
+          source.connect(audioCtx.destination);
+          combinedStream = new MediaStream([...canvasStream.getVideoTracks(), ...dest.stream.getAudioTracks()]);
+        } catch (err) {
+          audioEl = null;
+        }
+      }
+
+      const mimeType = pickSupportedWebmMime(Boolean(audioEl));
+      const chunks = [];
+      const recorder = new MediaRecorder(combinedStream, { mimeType, videoBitsPerSecond: 6_500_000 });
+      recorder.ondataavailable = (ev) => { if (ev.data && ev.data.size > 0) chunks.push(ev.data); };
+      recorder.onstop = () => {
+        if (audioEl) { audioEl.pause(); audioEl.currentTime = 0; }
+        if (audioCtx) audioCtx.close().catch(() => {});
+        const blob = new Blob(chunks, { type: mimeType });
+        downloadBlob(blob, `notifier-${currentBiz}-hindi-reel-1080x1920.webm`);
+        isRecording = false;
+        btnRecordVideo.disabled = false;
+        btnPlayPause.disabled = false;
+        exportStatus.className = "status-line";
+        exportStatus.textContent = `Downloaded (${(blob.size / (1024 * 1024)).toFixed(2)} MB .webm)!`;
+      };
+
+      recorder.start(250);
+      if (audioEl) await audioEl.play().catch(() => {});
+
+      const startPerf = performance.now();
+      const stepFrame = () => {
+        const elapsed = (performance.now() - startPerf) * playbackSpeed;
+        const clamped = Math.min(elapsed, totalMs);
+        currentTimeMs = clamped;
+        renderFrameToCanvas(ctx, clamped);
+        renderDomAtTime(clamped);
+        const pct = Math.round((clamped / totalMs) * 100);
+        exportStatus.textContent = `Recording .webm (${fps}fps): ${pct}% (${(clamped / 1000).toFixed(1)}s / ${(totalMs / 1000).toFixed(1)}s)`;
+        if (elapsed < totalMs) requestAnimationFrame(stepFrame);
+        else setTimeout(() => { if (recorder.state !== "inactive") recorder.stop(); }, 180);
+      };
+      requestAnimationFrame(stepFrame);
+    });
+
+    /* ---------- Quick Edit, Script & JSON Drawers ---------- */
+    customDrawerToggle.addEventListener("click", () => {
+      const open = customDrawerBody.classList.toggle("open");
+      customDrawerArrow.textContent = open ? "▲ Close" : "▼ Open";
+    });
+    scriptDrawerToggle.addEventListener("click", () => {
+      const open = scriptDrawerBody.classList.toggle("open");
+      scriptDrawerArrow.textContent = open ? "▲ Close" : "▼ Open";
+    });
+    drawerToggle.addEventListener("click", () => {
+      const open = drawerBody.classList.toggle("open");
+      drawerArrow.textContent = open ? "▲ Close" : "▼ Open";
+    });
+
+    [["inpBrand", "brandName"], ["inpHandle", "creatorHandle"], ["inpContactName", "contactName"], ["inpPhone", "contactPhone"], ["inpCity", "city"], ["inpShopName", "shopName"], ["inpSampleCode", "sampleCode"]].forEach(([id, key]) => {
+      document.getElementById(id).addEventListener("input", (e) => {
+        CONFIG[key] = e.target.value;
+        PROJECT = buildProjectForBiz(currentBiz);
+        lastDomSlideKey = "";
+        syncJsonEditorFromProject();
+        syncScriptOutput();
+        renderDomAtTime(currentTimeMs);
+      });
+    });
+
+    function toTtsFriendlyText(line) {
+      return String(line || "")
+        .replace(/₹\s*(\d+)/g, "$1 रुपये")
+        .replace(/1-टैप/g, "एक टैप")
+        .replace(/1st/gi, "पहली")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function generateVoiceoverScriptText() {
+      const mode = selectScriptMode.value;
+      const starts = getSlideStartTimes();
+      return PROJECT.slides.map((s, i) => {
+        const raw = String(s.subtitle || "").trim();
+        if (mode === "tts") return toTtsFriendlyText(raw);
+        if (mode === "timed") {
+          const t0 = formatSec(starts[i]);
+          const t1 = formatSec(starts[i] + (Number(s.durationMs) || 4000));
+          return `[${t0} - ${t1}] Slide ${i + 1} (${s.id}): ${raw}`;
+        }
+        return raw;
+      }).join("\n\n");
+    }
+
+    function syncScriptOutput() { scriptOutput.value = generateVoiceoverScriptText(); }
+    selectScriptMode.addEventListener("change", syncScriptOutput);
+
+    btnCopyScript.addEventListener("click", async () => {
+      try { await navigator.clipboard.writeText(scriptOutput.value); } catch (_) { scriptOutput.select(); document.execCommand("copy"); }
+      scriptStatus.textContent = "Copied Hindi voiceover script!";
+    });
+
+    btnDownloadScript.addEventListener("click", () => {
+      downloadBlob(new Blob([scriptOutput.value + "\n"], { type: "text/plain;charset=utf-8" }), `notifier-${currentBiz}-hindi-script.txt`);
+      scriptStatus.textContent = `Downloaded notifier-${currentBiz}-hindi-script.txt`;
+    });
+
+    function syncJsonEditorFromProject() {
+      jsonEditor.value = JSON.stringify(PROJECT, null, 2);
+    }
+
+    btnApplyJson.addEventListener("click", () => {
+      try {
+        const parsed = JSON.parse(jsonEditor.value);
+        if (!parsed || !Array.isArray(parsed.slides) || parsed.slides.length === 0) throw new Error("Missing slides array.");
+        PROJECT = parsed;
+        lastDomSlideKey = "";
+        rebuildSlidePills();
+        syncScriptOutput();
+        seekTo(0);
+        jsonStatus.className = "status-line";
+        jsonStatus.textContent = `Applied ${PROJECT.slides.length} slides.`;
+      } catch (err) {
+        jsonStatus.className = "status-line error";
+        jsonStatus.textContent = `Invalid JSON: ${err.message}`;
+      }
+    });
+
+    btnResetJson.addEventListener("click", () => {
+      PROJECT = buildProjectForBiz(currentBiz);
+      lastDomSlideKey = "";
+      syncJsonEditorFromProject();
+      rebuildSlidePills();
+      syncScriptOutput();
+      seekTo(0);
+      jsonStatus.className = "status-line";
+      jsonStatus.textContent = "Reset to default Hindi script.";
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") return;
+      if (e.code === "Space") { e.preventDefault(); if (isPlaying) pausePlayback(); else startPlayback(); }
+      else if (e.code === "ArrowRight") btnNext.click();
+      else if (e.code === "ArrowLeft") btnPrev.click();
+      else if (e.key.toLowerCase() === "r") btnRestart.click();
+    });
+
+    /* ---------- Init ---------- */
+    (function init() {
+      const params = new URLSearchParams(window.location.search);
+      const qBiz = params.get("biz");
+      const qSlide = params.get("slide");
+      if (qBiz && THEMES[qBiz]) currentBiz = qBiz;
+      if (params.get("clean") === "1") document.body.classList.add("clean-mode");
+
+      PROJECT = buildProjectForBiz(currentBiz);
+      applyThemeCss(currentBiz);
+      syncCustomInputsFromTheme();
+      syncJsonEditorFromProject();
+      rebuildSlidePills();
+      syncScriptOutput();
+      window.addEventListener("resize", fitStageToViewport);
+      fitStageToViewport();
+      preloadAllAssets();
+
+      const slideIdx = qSlide !== null && !Number.isNaN(Number(qSlide)) ? clamp(Number(qSlide), 0, PROJECT.slides.length - 1) : 0;
+      const starts = getSlideStartTimes();
+      currentTimeMs = starts[slideIdx] + getSettledOffsetForSlide(slideIdx);
+      renderDomAtTime(currentTimeMs);
+
+      if (params.get("clean") === "1" && params.get("pause") !== "1") {
+        currentTimeMs = 0;
+        startPlayback();
+      }
+    })();
+  </script>
+</body>
+</html>
