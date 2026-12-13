@@ -1,0 +1,2834 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Notifier — 2D Cel-Shaded Cartoon Explainer &amp; PNG/WebM Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Noto+Sans+Devanagari:wght@700;800;900&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --bg-studio: #11131a;
+      --bg-panel: #191d27;
+      --bg-panel-2: #222836;
+      --border-studio: rgba(255, 255, 255, 0.12);
+      --theme-primary: #9D174D;
+      --theme-bright: #DB2777;
+      --theme-soft: #FCE7F3;
+      --theme-highlight: #F9A8D4;
+      --brand-orange: #F26522;
+      --wood: #D98245;
+      --wood-hi: #E89B5E;
+      --wood-sh: #B8652E;
+      --cream: #E8DFD1;
+      --gold: #FFD23F;
+      --green: #3B9A6E;
+      --red: #D94E34;
+      --navy: #141824;
+      --ink: #1C1410;
+      --font-main: "Baloo 2", "Noto Sans Devanagari", sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      height: 100%;
+      background: var(--bg-studio);
+      color: #f8fafc;
+      font-family: var(--font-main);
+      overflow: hidden;
+    }
+
+    /* ---------------- Studio Shell (Controls Outside 9:16 Stage) ---------------- */
+    .studio {
+      display: grid;
+      grid-template-columns: 1fr 445px;
+      height: 100vh;
+      width: 100vw;
+    }
+
+    @media (max-width: 1080px) {
+      html, body { overflow: auto; }
+      .studio { grid-template-columns: 1fr; grid-template-rows: auto auto; height: auto; }
+    }
+
+    .preview-pane {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px 20px 12px;
+      background:
+        radial-gradient(circle at 20% 20%, color-mix(in srgb, var(--theme-primary) 26%, transparent), transparent 46%),
+        radial-gradient(circle at 80% 80%, rgba(255, 210, 63, 0.10), transparent 46%),
+        var(--bg-studio);
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .stage-frame-wrap {
+      position: relative;
+      border-radius: 24px;
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.65), 0 0 0 2px rgba(255, 255, 255, 0.12);
+      overflow: hidden;
+      background: var(--cream);
+      flex-shrink: 0;
+    }
+
+    /* Exact 9:16 Logical Stage (1080x1920, NO progress bar inside frame) */
+    #stage {
+      width: 1080px;
+      height: 1920px;
+      position: relative;
+      overflow: hidden;
+      transform-origin: top left;
+      background: var(--cream);
+      font-family: var(--font-main);
+      color: var(--ink);
+      user-select: none;
+    }
+
+    .stage-bg-layer,
+    .stage-center-layer,
+    .stage-char-layer,
+    .stage-top-layer,
+    .stage-sub-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .stage-bg-layer { z-index: 1; transform-origin: center center; }
+    .stage-center-layer { z-index: 2; }
+    .stage-char-layer { z-index: 3; }
+    .stage-top-layer { z-index: 5; }
+    .stage-sub-layer { z-index: 6; }
+
+    /* Top-Left Stylish Corner Ribbon & Glow (Refer reel-html-generator) */
+    .stage-topleft-bg {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 680px;
+      height: 240px;
+      pointer-events: none;
+      z-index: 4;
+      overflow: hidden;
+    }
+
+    .stage-topleft-bg::before {
+      content: "";
+      position: absolute;
+      top: -95px;
+      left: -80px;
+      width: 640px;
+      height: 250px;
+      border-radius: 0 0 220px 0;
+      background: linear-gradient(125deg, color-mix(in srgb, var(--theme-primary) 34%, transparent) 0%, color-mix(in srgb, var(--theme-bright) 18%, transparent) 60%, transparent 100%);
+      transform: rotate(-4deg);
+    }
+
+    .stage-topleft-bg::after {
+      content: "";
+      position: absolute;
+      top: -55px;
+      left: -55px;
+      width: 390px;
+      height: 185px;
+      border-radius: 0 0 180px 0;
+      border-right: 4px solid color-mix(in srgb, var(--theme-primary) 32%, transparent);
+      border-bottom: 4px solid color-mix(in srgb, var(--theme-primary) 32%, transparent);
+      background: linear-gradient(135deg, color-mix(in srgb, var(--theme-highlight) 26%, transparent) 0%, transparent 75%);
+    }
+
+    /* Top-Left Stylish Creator Pill (@coredevsushant + Uploaded Avatar) */
+    .brand-header {
+      position: absolute;
+      top: 26px;
+      left: 36px;
+      z-index: 25;
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      padding: 8px 26px 8px 10px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #161b18 0%, color-mix(in srgb, var(--theme-primary) 65%, #161b18) 100%);
+      border: 3px solid color-mix(in srgb, var(--theme-highlight) 75%, #ffffff);
+      box-shadow: 0 10px 26px rgba(26, 31, 28, 0.28);
+      white-space: nowrap;
+    }
+
+    .brand-avatar {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 3px solid #FBBF24;
+      background: #ffffff;
+      flex-shrink: 0;
+      display: block;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.32);
+    }
+
+    .brand-meta {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.12;
+    }
+
+    .brand-handle {
+      font-size: 28px;
+      font-weight: 800;
+      color: #ffffff;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-subtag {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--theme-highlight);
+      margin-top: 2px;
+    }
+
+    /* Top-Right Segment Badge Pill */
+    .seg-header-pill {
+      position: absolute;
+      top: 34px;
+      right: 36px;
+      z-index: 25;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 24px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.96);
+      border: 4px solid #1C1410;
+      box-shadow: 0 6px 0 #1C1410;
+      font-size: 24px;
+      font-weight: 900;
+      color: var(--theme-primary);
+      white-space: nowrap;
+    }
+
+    .scene-header-wrap {
+      position: absolute;
+      top: 152px;
+      left: 48px;
+      right: 48px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 19;
+    }
+
+    .scene-header-wrap.align-left {
+      justify-content: flex-start;
+      left: 56px;
+    }
+
+    .top-banner-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      background: var(--theme-primary);
+      color: #FFFFFF;
+      border: 5px solid #1C1410;
+      border-radius: 999px;
+      padding: 15px 38px;
+      font-size: 42px;
+      font-weight: 900;
+      line-height: 1.15;
+      box-shadow: 0 8px 0 #1C1410;
+    }
+
+    .yellow-display-header {
+      font-size: 72px;
+      font-weight: 900;
+      color: #FFD23F;
+      line-height: 1.12;
+      -webkit-text-stroke: 7px #1C1410;
+      paint-order: stroke fill;
+      text-shadow: 0 7px 0 #1C1410;
+      letter-spacing: 0.01em;
+    }
+
+    /* Exact Bottom Subtitle Style (No opaque box, 56px + 6px black stroke) */
+    .subtitle-container {
+      position: absolute;
+      left: 54px;
+      right: 54px;
+      bottom: 150px;
+      text-align: center;
+      z-index: 30;
+      line-height: 1.28;
+    }
+
+    .sub-word {
+      display: inline-block;
+      margin: 0 8px;
+      font-size: 56px;
+      font-weight: 900;
+      color: #FFFFFF;
+      -webkit-text-stroke: 6px #111111;
+      paint-order: stroke fill;
+      text-shadow: 0 6px 0 #111111;
+      transform-origin: center bottom;
+      transition: transform 110ms ease, color 110ms ease;
+    }
+
+    .sub-word.active {
+      color: #FFD23F;
+      transform: scale(1.08);
+    }
+
+    /* Section Wipe Overlay */
+    .wipe-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 40;
+      background: var(--theme-primary);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    .wipe-label {
+      font-size: 54px;
+      font-weight: 900;
+      color: #FFFFFF;
+      -webkit-text-stroke: 5px #1C1410;
+      paint-order: stroke fill;
+      text-shadow: 0 6px 0 #1C1410;
+    }
+
+    /* ---------------- Motion Animations ---------------- */
+    @keyframes springPop {
+      0% { opacity: 0; transform: scale(0.65) translateY(28px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    @keyframes cleanPop {
+      0% { opacity: 0; transform: translateY(18px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes slideUpChar {
+      0% { opacity: 0; transform: translateY(120px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes slideInRight {
+      0% { opacity: 0; transform: translateX(180px); }
+      100% { opacity: 1; transform: translateX(0); }
+    }
+
+    @keyframes charIdleBob {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-10px); }
+    }
+
+    @keyframes gentlePulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.045); }
+    }
+
+    @keyframes clickRing {
+      0% { transform: scale(0.75); opacity: 0.95; }
+      100% { transform: scale(1.7); opacity: 0; }
+    }
+
+    .anim-spring { animation: springPop 480ms cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+    body.motion-minimal .anim-spring { animation: cleanPop 320ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+    .anim-char-up { animation: slideUpChar 460ms cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+    .anim-char-right { animation: slideInRight 500ms cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+    .anim-pulse { animation: gentlePulse 1.5s ease-in-out infinite; }
+    .char-bob-wrap { will-change: transform; }
+    body.char-bob-on .char-bob-wrap { animation: charIdleBob 2.2s ease-in-out infinite; }
+
+    /* ---------------- Center Focal Zone Components ---------------- */
+    .phone-mockup-wrap { position: absolute; left: 225px; top: 420px; width: 630px; }
+    .phone-mockup {
+      width: 630px;
+      transform: rotate(-4deg);
+      background: #1C1410;
+      border-radius: 56px;
+      padding: 20px;
+      box-shadow: 0 26px 50px rgba(0, 0, 0, 0.35);
+      border: 5px solid #1C1410;
+    }
+
+    .phone-screen { background: #FFFFFF; border-radius: 40px; overflow: hidden; border: 4px solid #1C1410; }
+    .phone-notch { width: 190px; height: 24px; background: #1C1410; border-radius: 0 0 18px 18px; margin: 0 auto 10px; }
+    .phone-header {
+      background: var(--theme-primary);
+      color: #FFFFFF;
+      padding: 18px 26px;
+      font-size: 30px;
+      font-weight: 800;
+      border-bottom: 4px solid #1C1410;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .phone-body { padding: 24px; display: flex; flex-direction: column; gap: 18px; background: #FFFDF9; }
+    .ui-box-card { background: #F5EFE6; border: 4px solid #1C1410; border-radius: 22px; padding: 18px 22px; }
+
+    .strip-3-pills {
+      position: absolute;
+      top: 315px;
+      left: 44px;
+      right: 44px;
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+    }
+
+    .green-step-pill {
+      background: #3B9A6E;
+      color: #FFFFFF;
+      border: 4px solid #1C1410;
+      border-radius: 999px;
+      padding: 12px 26px;
+      font-size: 32px;
+      font-weight: 800;
+      box-shadow: 0 6px 0 #1C1410;
+    }
+
+    .monitor-unit { position: absolute; left: 44px; top: 445px; width: 640px; }
+    .monitor-screen-frame {
+      background: #1C1410;
+      border-radius: 28px;
+      padding: 16px;
+      border: 5px solid #1C1410;
+      box-shadow: 0 18px 36px rgba(0, 0, 0, 0.25);
+    }
+    .monitor-inner { background: #FFFFFF; border-radius: 16px; overflow: hidden; border: 3px solid #1C1410; }
+    .monitor-stand { width: 110px; height: 58px; background: #475569; border: 5px solid #1C1410; border-top: none; margin: 0 auto; }
+    .monitor-base { width: 240px; height: 24px; background: #334155; border: 5px solid #1C1410; border-radius: 12px; margin: 0 auto; }
+
+    .teaser-card-wrap { position: absolute; left: 95px; top: 365px; width: 890px; height: 520px; }
+    .teaser-card {
+      width: 890px;
+      height: 520px;
+      background: #1E2436;
+      border: 7px solid #FFD23F;
+      border-radius: 36px;
+      box-shadow: 0 22px 48px rgba(0, 0, 0, 0.5);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 24px;
+      position: relative;
+    }
+
+    .teaser-stamp-wrap { position: absolute; top: 328px; right: 54px; z-index: 12; }
+    .teaser-stamp {
+      transform: rotate(10deg);
+      background: #D94E34;
+      color: #FFD23F;
+      border: 5px solid #1C1410;
+      border-radius: 18px;
+      padding: 10px 24px;
+      font-size: 38px;
+      font-weight: 900;
+      box-shadow: 0 6px 0 #1C1410;
+    }
+
+    .shop-4-row { position: absolute; left: 44px; right: 44px; top: 935px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+    .mini-shop-card {
+      background: #FFFFFF;
+      border: 5px solid #1C1410;
+      border-radius: 24px;
+      padding: 16px 10px 18px;
+      text-align: center;
+      box-shadow: 0 8px 0 #1C1410;
+      position: relative;
+    }
+    .mini-check-badge {
+      position: absolute;
+      top: -16px;
+      right: -12px;
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      background: #3B9A6E;
+      color: #FFFFFF;
+      border: 4px solid #1C1410;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      font-weight: 900;
+    }
+
+    /* ---------------- Right Sidebar Studio Controls ---------------- */
+    .preview-meta { margin-top: 10px; display: flex; gap: 16px; align-items: center; font-size: 13px; font-weight: 700; color: #cbd5e1; }
+    .controls-pane {
+      background: var(--bg-panel);
+      border-left: 1px solid var(--border-studio);
+      padding: 14px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .studio-header { display: flex; align-items: center; justify-content: space-between; padding-bottom: 8px; border-bottom: 1px solid var(--border-studio); }
+    .studio-title { font-size: 17px; font-weight: 800; color: #FFFFFF; }
+    .studio-badge { background: var(--theme-primary); color: #FFFFFF; padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 800; }
+
+    .panel-box {
+      background: var(--bg-panel-2);
+      border: 1px solid var(--border-studio);
+      border-radius: 14px;
+      padding: 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .panel-label {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #cbd5e1;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .biz-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+    .biz-btn {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 9px;
+      font-size: 12px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      color: #f1f5f9;
+      text-align: left;
+    }
+    .biz-btn.full-span { grid-column: span 2; }
+    .biz-btn.active { background: var(--theme-primary); border-color: var(--theme-highlight); color: #FFFFFF; }
+    .biz-swatch { width: 11px; height: 11px; border-radius: 50%; flex-shrink: 0; }
+
+    .btn-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .btn-row-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .btn-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+
+    button {
+      font-family: var(--font-main);
+      border: none;
+      cursor: pointer;
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #f8fafc;
+      background: rgba(255, 255, 255, 0.1);
+      transition: background 140ms ease, transform 80ms ease;
+    }
+    button:hover:not(:disabled) { background: rgba(255, 255, 255, 0.18); }
+    button:active:not(:disabled) { transform: scale(0.98); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    button.primary { background: var(--theme-primary); color: #FFFFFF; }
+    button.primary:hover:not(:disabled) { background: var(--theme-bright); }
+    button.gold-btn { background: var(--gold); color: #1C1410; }
+    button.gold-btn:hover:not(:disabled) { background: #ffe066; }
+
+    .slide-pills { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+    .slide-pill { padding: 5px 4px; font-size: 11.5px; border-radius: 8px; background: rgba(255, 255, 255, 0.07); color: #e2e8f0; text-align: center; }
+    .slide-pill.active { background: var(--theme-primary); color: #FFFFFF; }
+
+    .motion-pill { padding: 6px 6px; font-size: 11.5px; border-radius: 8px; background: rgba(255, 255, 255, 0.07); color: #e2e8f0; text-align: center; }
+    .motion-pill.active { background: var(--theme-primary); color: #FFFFFF; box-shadow: 0 0 0 1px var(--theme-highlight); }
+
+    .toggle-row { display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: #e2e8f0; font-weight: 700; }
+
+    input[type="range"] { width: 100%; accent-color: var(--gold); cursor: pointer; }
+    select { background: rgba(0, 0, 0, 0.4); color: #fff; border: 1px solid rgba(255, 255, 255, 0.18); border-radius: 7px; padding: 4px 8px; font-size: 12px; font-family: inherit; }
+
+    .drawer-header { display: flex; justify-content: space-between; align-items: center; cursor: pointer; user-select: none; }
+    .drawer-body { display: none; flex-direction: column; gap: 8px; }
+    .drawer-body.open { display: flex; }
+
+    textarea.json-editor {
+      width: 100%;
+      min-height: 185px;
+      resize: vertical;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(0, 0, 0, 0.45);
+      color: #e2e8f0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11.5px;
+      line-height: 1.45;
+      padding: 9px;
+    }
+
+    .status-line { font-size: 11.5px; color: var(--gold); min-height: 15px; }
+    .status-line.error { color: #fca5a5; }
+
+    /* Clean recording / screenshot mode (?clean=1) */
+    body.clean-mode { background: #000000; }
+    body.clean-mode .studio { grid-template-columns: 1fr; }
+    body.clean-mode .controls-pane, body.clean-mode .preview-meta { display: none !important; }
+    body.clean-mode .preview-pane { padding: 0; background: #000000; height: 100vh; }
+    body.clean-mode .stage-frame-wrap { border-radius: 0; box-shadow: none; }
+  </style>
+</head>
+<body class="char-bob-on">
+  <div class="studio">
+    <!-- LEFT: 9:16 Stage Preview (No Playback/Export Buttons Inside Stage) -->
+    <main class="preview-pane" id="previewPane">
+      <div class="stage-frame-wrap" id="stageFrameWrap">
+        <div id="stage">
+          <div class="stage-bg-layer" id="stageBgLayer"></div>
+          <div class="stage-topleft-bg"></div>
+
+          <!-- Top-Left Stylish Creator Pill (@coredevsushant + Avatar) -->
+          <div class="brand-header" id="brandHeader">
+            <img class="brand-avatar" id="brandAvatar" alt="@coredevsushant" />
+            <div class="brand-meta">
+              <span class="brand-handle" id="brandHandleText">@coredevsushant</span>
+              <span class="brand-subtag" id="brandSubtagText">Notifier • Pune</span>
+            </div>
+          </div>
+
+          <!-- Top-Right Business Segment Badge -->
+          <div class="seg-header-pill" id="segHeaderPill">✂️ टेलर / बुटीक</div>
+
+          <div class="stage-center-layer" id="stageCenterLayer"></div>
+          <div class="stage-char-layer" id="stageCharLayer"></div>
+          <div class="stage-top-layer" id="stageTopLayer"></div>
+          <div class="stage-sub-layer" id="stageSubLayer"></div>
+
+          <div class="wipe-overlay" id="wipeOverlay">
+            <div class="wipe-label" id="wipeLabel"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="preview-meta">
+        <span>1080 × 1920 (9:16)</span>
+        <span id="metaTime">00:00.0 / 00:26.5</span>
+        <span id="metaSlide">Scene 1 / 8</span>
+        <button id="btnOpenClean" style="padding:4px 10px; font-size:12px;">Clean View (?clean=1)</button>
+      </div>
+    </main>
+
+    <!-- RIGHT: Studio Control Panel -->
+    <aside class="controls-pane">
+      <div class="studio-header">
+        <div>
+          <div class="studio-title">Notifier 2D Cartoon Studio</div>
+          <div style="font-size:11.5px; color:#94a3b8;">Per-Business Mascot Style + Motion + CloneVoice</div>
+        </div>
+        <span class="studio-badge">1080×1920</span>
+      </div>
+
+      <!-- 0. Business Segment & Separate Character Style Switcher -->
+      <section class="panel-box">
+        <div class="panel-label">
+          <span>दुकान व कैरेक्टर स्टाइल (Business Character)</span>
+        </div>
+        <div class="biz-grid" id="bizGrid">
+          <button class="biz-btn active" data-biz="tailor">
+            <span class="biz-swatch" style="background:#DB2777;"></span>✂️ टेलर / बुटीक (Plum)
+          </button>
+          <button class="biz-btn" data-biz="car_wash">
+            <span class="biz-swatch" style="background:#0284C7;"></span>🚿 कार/बाइक वॉश (Blue)
+          </button>
+          <button class="biz-btn" data-biz="laundry">
+            <span class="biz-swatch" style="background:#0D9488;"></span>👔 ड्राई क्लीनर्स (Teal)
+          </button>
+          <button class="biz-btn" data-biz="garage">
+            <span class="biz-swatch" style="background:#EA580C;"></span>🔧 गैराज (Burnt Orange)
+          </button>
+          <button class="biz-btn full-span" data-biz="repair">
+            <span class="biz-swatch" style="background:#7C3AED;"></span>📱 मोबाइल व रिपेयर शॉप (Electric Violet)
+          </button>
+        </div>
+        <div id="charStyleTag" style="font-size:11.5px; color:var(--theme-highlight); font-weight:700;">Character: Master Tailor (Inch Tape + Scissor Badge)</div>
+      </section>
+
+      <!-- 1. Motion Options -->
+      <section class="panel-box">
+        <div class="panel-label">
+          <span>Motion Options (DOM + Canvas Sync)</span>
+          <span id="speedLabel" style="color:var(--gold);">1.00×</span>
+        </div>
+        <div class="btn-row-3" id="motionPresetRow">
+          <button class="motion-pill active" data-preset="snappy">⚡ Snappy Cartoon</button>
+          <button class="motion-pill" data-preset="dynamic">🎬 Dynamic Wipe</button>
+          <button class="motion-pill" data-preset="minimal">✨ Clean Minimal</button>
+        </div>
+        <div class="btn-row-3">
+          <label class="toggle-row" style="font-size:11px; gap:4px; justify-content:flex-start;">
+            <input type="checkbox" id="chkWipe" /> <span>Wipe</span>
+          </label>
+          <label class="toggle-row" style="font-size:11px; gap:4px; justify-content:flex-start;">
+            <input type="checkbox" id="chkBounce" checked /> <span>Char Bob</span>
+          </label>
+          <label class="toggle-row" style="font-size:11px; gap:4px; justify-content:flex-start;">
+            <input type="checkbox" id="chkCamera" checked /> <span>Cam Zoom</span>
+          </label>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr auto; gap:8px; align-items:center;">
+          <input type="range" id="speedSlider" min="0.5" max="2.0" step="0.05" value="1.0" />
+          <div style="display:flex; gap:4px;">
+            <button class="slide-pill speed-preset" data-speed="0.75">0.75×</button>
+            <button class="slide-pill speed-preset active" data-speed="1">1×</button>
+            <button class="slide-pill speed-preset" data-speed="1.25">1.25×</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. Playback Controls -->
+      <section class="panel-box">
+        <div class="panel-label">
+          <span>Playback</span>
+          <span id="playTimeLabel" style="color:var(--gold);">0.0s / 26.5s</span>
+        </div>
+        <div class="btn-row">
+          <button class="primary" id="btnPlayPause">▶ Play</button>
+          <button id="btnRestart">↺ Restart</button>
+          <button id="btnPrev">◀ Prev</button>
+          <button id="btnNext">Next ▶</button>
+        </div>
+        <input type="range" id="scrubber" min="0" max="26500" value="0" step="20" />
+        <div class="slide-pills" id="slidePills"></div>
+      </section>
+
+      <!-- 3. Image & Video Export -->
+      <section class="panel-box">
+        <div class="panel-label">
+          <span>PNG &amp; .webm Export (1080×1920)</span>
+          <select id="selectFps">
+            <option value="30" selected>30 fps</option>
+            <option value="60">60 fps</option>
+          </select>
+        </div>
+        <div class="btn-row-2">
+          <button id="btnDownloadCurrentPng">⬇ Current PNG</button>
+          <button id="btnDownloadAllPngs">⬇ All 8 PNGs</button>
+        </div>
+        <input type="file" id="audioInput" accept=".mp3,.wav,.m4a,.ogg,audio/*" style="display:none;" />
+        <div style="display:flex; gap:6px;">
+          <button id="btnAddAudio" style="flex:1;">🎙️ Upload Voiceover (.mp3/.wav)</button>
+          <button id="btnClearAudio" style="display:none; padding:8px 12px;">✕</button>
+        </div>
+        <div id="audioStatus" style="font-size:11px; color:#94a3b8;">Optional: attach CloneVoice .mp3/.wav to mux into .webm</div>
+        <button id="btnSyncAudio" disabled style="font-size:11.5px; padding:7px;">⇄ Sync 8 Scenes to Audio Duration</button>
+        <button class="gold-btn" id="btnRecordVideo">● Record Full Video (.webm)</button>
+        <div class="status-line" id="exportStatus"></div>
+      </section>
+
+      <!-- 4. CloneVoice Hindi Script Drawer -->
+      <section class="panel-box">
+        <div class="drawer-header" id="voiceDrawerToggle">
+          <span class="panel-label" style="margin:0;">🎙️ CloneVoice हिंदी स्क्रिप्ट (Audio Script)</span>
+          <span id="voiceDrawerArrow" style="font-size:12px; color:var(--gold);">▼ Open</span>
+        </div>
+        <div class="drawer-body" id="voiceDrawerBody">
+          <label class="toggle-row" style="font-size:11.5px;">
+            <span>Script Mode:</span>
+            <select id="selectScriptMode">
+              <option value="clonevoice" selected>CloneVoice Ready (Nukta + Clean)</option>
+              <option value="subtitles">Exact On-Screen Subtitles</option>
+              <option value="timed">Timed Cue Sheet</option>
+            </select>
+          </label>
+          <textarea class="json-editor" id="voiceScriptOutput" readonly style="min-height:150px; font-family:var(--font-main); font-size:12px;"></textarea>
+          <div class="btn-row-2">
+            <button class="primary" id="btnCopyVoiceScript">📋 Copy for CloneVoice</button>
+            <button id="btnDownloadVoiceScript">⬇ Download .txt</button>
+          </div>
+          <div class="status-line" id="voiceScriptStatus"></div>
+        </div>
+      </section>
+
+      <!-- 5. Live Script & Content JSON Editor -->
+      <section class="panel-box">
+        <div class="drawer-header" id="scriptDrawerToggle">
+          <span class="panel-label" style="margin:0;">✏️ Live Script &amp; Content Editor (JSON)</span>
+          <span id="scriptDrawerArrow" style="font-size:12px; color:var(--gold);">▼ Open</span>
+        </div>
+        <div class="drawer-body" id="scriptDrawerBody">
+          <textarea class="json-editor" id="jsonEditor" spellcheck="false"></textarea>
+          <div class="btn-row-2">
+            <button class="primary" id="btnApplyJson">Apply Changes</button>
+            <button id="btnResetJson">Reset Default</button>
+          </div>
+          <div class="status-line" id="jsonStatus"></div>
+        </div>
+      </section>
+    </aside>
+  </div>
+
+  <!-- Hidden 1080x1920 Canvas for Crisp PNG & 30/60fps WebM Export -->
+  <canvas id="exportCanvas" width="1080" height="1920" style="display:none;"></canvas>
+
+  <script>
+    /* =========================================================================
+       1. EMBEDDED CREATOR AVATAR + 5 BUSINESS CHARACTER THEMES
+       ========================================================================= */
+    const CREATOR_AVATAR_DATA_URL = "data:image/jpeg;base64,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";
+
+    const CONFIG = {
+      brandName: "Notifier",
+      creatorHandle: "@coredevsushant",
+      city: "Pune",
+      contactPhone: "+91 82083 07417",
+      ctaKeyword: "DEMO"
+    };
+
+    const THEMES = {
+      tailor: {
+        id: "tailor",
+        icon: "✂️",
+        label: "टेलर / बुटीक",
+        charStyleTitle: "Boutique Tailor Didi (जुड़ा बन + इंच टेप + बुटीक सेटअप)",
+        primary: "#9D174D",
+        bright: "#DB2777",
+        soft: "#FCE7F3",
+        highlight: "#F9A8D4",
+        shopTitle: "टेलर • बुटीक शॉप",
+        sampleShop: "गुरु क्रिएशन्स बुटीक",
+        sampleOrder: "बिल #171",
+        sampleCustomer: "Priya Ji",
+        sampleMeta: "1 फोटो (AI OCR)",
+        samplePrice: "₹0.65 / अलर्ट",
+        shops4: ["गुरु टेलर्स", "क्रिएटिव बुटीक", "रॉयल स्टिच", "फ़ैशन टेलर"],
+        chalkItems: [["ब्लाउज़", "₹350"], ["सूट सिलाई", "₹600"], ["लहंगा", "₹900"], ["पिको / फ़ॉल", "₹80"]],
+        hookQuote: "भैया मेरे कपड़े सिले क्या?",
+        hookBanner: "हर टेलर दुकान की परेशानी",
+        cloneVoiceScenes: [
+          "क्या आपके कस्टमर भी दिन भर फ़ोन करके पूछते हैं, मेरे कपड़े तैयार हैं क्या?",
+          "आज मार्केट की चार टेलर दुकानों पे नोटिफ़ायर वॉट्सऐप क्यू आर लगा दिया!",
+          "कस्टमर आता है, पहली बार बस काउंटर पर क्यू आर स्कैन करता है।",
+          "बिल की फ़ोटो, क्यू आर स्कैन और भाषा चुनना, सब सिर्फ़ वॉट्सऐप पर।",
+          "न नंबर सेव करना, न कॉल की झंझट! एक बटन दबाते ही कम्प्लीट अलर्ट!",
+          "पर सोचो, कस्टमर समय पर आए और आपका गूगल रिव्यू भी अपने आप बढ़े?",
+          "अगला नया फ़ीचर भी सबसे पहले उन्हीं दुकानों को मिलेगा, जिनके पास क्यू आर लगा है।",
+          "अपनी टेलर दुकान पर फ़्री डेमो चाहिए? अभी कमेंट में लिखो, डेमो!"
+        ]
+      },
+      car_wash: {
+        id: "car_wash",
+        icon: "🚿",
+        label: "कार / बाइक वॉश",
+        charStyleTitle: "Wash Bay Specialist (ब्लू कैप + फ़ोम एप्रन)",
+        primary: "#0369A1",
+        bright: "#0284C7",
+        soft: "#E0F2FE",
+        highlight: "#7DD3FC",
+        shopTitle: "कार • बाइक वॉशिंग",
+        sampleShop: "शाइन ऑटो वॉश",
+        sampleOrder: "MH12AB1234",
+        sampleCustomer: "Rahul Ji",
+        sampleMeta: "नंबर प्लेट (AI OCR)",
+        samplePrice: "₹0.65 / अलर्ट",
+        shops4: ["शाइन वॉश", "स्पीड फ़ोम", "क्लीन राइड", "ऑटो स्पा"],
+        chalkItems: [["बाइक वॉश", "₹100"], ["कार वॉश", "₹300"], ["फ़ोम वॉश", "₹450"], ["डिटेलिंग", "₹999"]],
+        hookQuote: "भैया मेरी गाड़ी धुल गई क्या?",
+        hookBanner: "हर वॉशिंग बे की परेशानी",
+        cloneVoiceScenes: [
+          "क्या गीले हाथों से रजिस्टर में नंबर ढूंढते ढूंढते आपका काम रुकता है?",
+          "आज मार्केट के चार वॉशिंग सेंटर पे नोटिफ़ायर वॉट्सऐप क्यू आर लगा दिया!",
+          "कस्टमर गाड़ी छोड़ता है और पहली बार बस क्यू आर स्कैन करता है।",
+          "नंबर प्लेट की फ़ोटो, क्यू आर स्कैन और भाषा, सब सिर्फ़ वॉट्सऐप पर।",
+          "न नंबर सेव करना, न बार बार फ़ोन! एक बटन से गाड़ी तैयार का अलर्ट!",
+          "पर सोचो, ग्राहक तुरंत गाड़ी ले जाए और गूगल रिव्यू भी बढ़े?",
+          "अगला नया फ़ीचर भी सबसे पहले उन्हीं वॉशिंग सेंटर को मिलेगा, जिनके पास क्यू आर लगा है।",
+          "अपने वॉशिंग सेंटर पर फ़्री डेमो चाहिए? अभी कमेंट में लिखो, डेमो!"
+        ]
+      },
+      laundry: {
+        id: "laundry",
+        icon: "👔",
+        label: "ड्राई क्लीनर्स",
+        charStyleTitle: "Dry Clean Owner (टील वेस्ट + हैंगर बैज)",
+        primary: "#0F766E",
+        bright: "#0D9488",
+        soft: "#CCFBF1",
+        highlight: "#5EEAD4",
+        shopTitle: "ड्राई क्लीनर्स • लॉन्ड्री",
+        sampleShop: "फ़्रेशप्रेस ड्राई क्लीन",
+        sampleOrder: "बिल #104",
+        sampleCustomer: "Sneha Ji",
+        sampleMeta: "टैग स्लिप (AI OCR)",
+        samplePrice: "₹0.65 / अलर्ट",
+        shops4: ["फ़्रेशप्रेस", "स्टीम क्लीन", "रॉयल लॉन्ड्री", "ब्राइट प्रेस"],
+        chalkItems: [["शर्ट प्रेस", "₹25"], ["साड़ी क्लीन", "₹220"], ["सूट ड्राई", "₹300"], ["कंबल वॉश", "₹250"]],
+        hookQuote: "मेरे सूट की ड्राई क्लीनिंग हुई?",
+        hookBanner: "हर लॉन्ड्री दुकान की परेशानी",
+        cloneVoiceScenes: [
+          "क्या तैयार कपड़े रैक में पड़े रहते हैं और कस्टमर बार बार फ़ोन करते हैं?",
+          "आज मार्केट की चार ड्राई क्लीन दुकानों पे नोटिफ़ायर क्यू आर लगा दिया!",
+          "कस्टमर आता है, पहली बार बस टैग या बिल पर क्यू आर स्कैन करता है।",
+          "बिल फ़ोटो, क्यू आर स्कैन और पसंदीदा भाषा, सब वॉट्सऐप पर।",
+          "न नंबर सेव करना, न कॉल का झंझट! एक क्लिक में कम्प्लीट नोटिफिकेशन!",
+          "पर सोचो, कस्टमर समय पर आए और आपका गूगल रिव्यू भी बढ़े?",
+          "अगला नया फ़ीचर भी सबसे पहले उन्हीं दुकानों को मिलेगा, जिनके पास क्यू आर लगा है।",
+          "अपनी लॉन्ड्री दुकान पर फ़्री डेमो चाहिए? अभी कमेंट में लिखो, डेमो!"
+        ]
+      },
+      garage: {
+        id: "garage",
+        icon: "🔧",
+        label: "बाइक / कार गैराज",
+        charStyleTitle: "Master Mechanic (ओवरऑल्स + हेडबैंड + रिंच)",
+        primary: "#C2410C",
+        bright: "#EA580C",
+        soft: "#FFEDD5",
+        highlight: "#FDBA74",
+        shopTitle: "ऑटो गैराज • सर्विस",
+        sampleShop: "ओम साईं ऑटो गैराज",
+        sampleOrder: "MH12XY4567",
+        sampleCustomer: "Amit Ji",
+        sampleMeta: "गाड़ी प्लेट (AI OCR)",
+        samplePrice: "₹0.65 / अलर्ट",
+        shops4: ["ओम साईं गैराज", "गुरु ऑटो", "स्पीड केयर", "गणेश मोटर्स"],
+        chalkItems: [["बाइक सर्विस", "₹350"], ["ऑयल चेंज", "₹280"], ["ब्रेक चेक", "₹150"], ["फुल ट्यून", "₹600"]],
+        hookQuote: "मेरी बाइक सर्विस हो गई क्या?",
+        hookBanner: "हर गैराज वर्कशॉप की परेशानी",
+        cloneVoiceScenes: [
+          "सर्विसिंग के बीच ग्रीस लगे हाथों से बार बार फ़ोन उठाना बंद करो!",
+          "आज मार्केट के चार ऑटो गैराज पे नोटिफ़ायर वॉट्सऐप क्यू आर लगा दिया!",
+          "ग्राहक बाइक छोड़ता है और पहली बार बस क्यू आर स्कैन करता है।",
+          "नंबर प्लेट फ़ोटो, क्यू आर चेक इन और भाषा, सब सिर्फ़ वॉट्सऐप पर।",
+          "न नंबर सेव करना, न कॉल की टेंशन! एक टैप में सर्विस तैयार का अलर्ट!",
+          "पर सोचो, ग्राहक समय पर गाड़ी ले जाए और गूगल रिव्यू भी अपने आप बढ़े?",
+          "अगला नया फ़ीचर भी सबसे पहले उन्हीं गैराज को मिलेगा, जिनके पास क्यू आर लगा है।",
+          "अपने गैराज पर फ़्री डेमो चाहिए? अभी कमेंट में लिखो, डेमो!"
+        ]
+      },
+      repair: {
+        id: "repair",
+        icon: "📱",
+        label: "मोबाइल व रिपेयर",
+        charStyleTitle: "Tech Repair Engineer (मैग्निफ़ायर लूप + स्क्रूड्राइवर)",
+        primary: "#6D28D9",
+        bright: "#7C3AED",
+        soft: "#EDE9FE",
+        highlight: "#C4B5FD",
+        shopTitle: "मोबाइल • रिपेयर लैब",
+        sampleShop: "क्विकफ़िक्स रिपेयर",
+        sampleOrder: "जॉब #301",
+        sampleCustomer: "Rohan Ji",
+        sampleMeta: "जॉब स्लिप (AI OCR)",
+        samplePrice: "₹0.65 / अलर्ट",
+        shops4: ["क्विकफ़िक्स", "टेक केयर", "मोबाइल लैब", "फ़ास्ट रिपेयर"],
+        chalkItems: [["स्क्रीन चेंज", "₹999"], ["बैटरी चेंज", "₹650"], ["चार्जिंग जैक", "₹350"], ["सॉफ़्टवेयर", "₹250"]],
+        hookQuote: "भैया मेरा फ़ोन ठीक हुआ क्या?",
+        hookBanner: "हर रिपेयर शॉप की परेशानी",
+        cloneVoiceScenes: [
+          "क्या मोबाइल रिपेयर करते समय कस्टमर के कॉल्स से आपका ध्यान भटकता है?",
+          "आज मार्केट की चार रिपेयर दुकानों पे नोटिफ़ायर वॉट्सऐप क्यू आर लगा दिया!",
+          "कस्टमर फ़ोन जमा करता है और पहली बार बस क्यू आर स्कैन करता है।",
+          "जॉब स्लिप फ़ोटो, क्यू आर स्कैन और भाषा, सब सिर्फ़ वॉट्सऐप पर।",
+          "न नंबर सेव करना, न कॉल करना! एक बटन दबाते ही फ़ोन तैयार का अलर्ट!",
+          "पर सोचो, कस्टमर तुरंत आए और आपका गूगल रिव्यू भी बढ़े?",
+          "अगला नया फ़ीचर भी सबसे पहले उन्हीं शॉप्स को मिलेगा, जिनके पास क्यू आर लगा है।",
+          "अपनी रिपेयर शॉप पर फ़्री डेमो चाहिए? अभी कमेंट में लिखो, डेमो!"
+        ]
+      }
+    };
+
+    function buildScenesForBiz(bizId) {
+      const t = THEMES[bizId] || THEMES.tailor;
+      return [
+        { id: 1, key: "hook", label: "1. Hook", durationMs: 3000, headerType: "pill", headerText: t.hookBanner, subtitle: "क्योंकि हर दुकान की एक ही परेशानी है", cloneVoice: t.cloneVoiceScenes[0] },
+        { id: 2, key: "multi_shop", label: "2. 4 Shops", durationMs: 3000, headerType: "yellow_left", headerText: "QR", subtitle: "आज मार्केट की चार दुकानों पे Notifier QR लगा दिया", cloneVoice: t.cloneVoiceScenes[1] },
+        { id: 3, key: "customer_enter", label: "3. Scan", durationMs: 3000, headerType: "pill", headerText: "1st टाइम सिर्फ QR स्कैन", subtitle: "ग्राहक आता है, बस QR स्कैन करता है", cloneVoice: t.cloneVoiceScenes[2] },
+        { id: 4, key: "mobile_flow", label: "4. WhatsApp", durationMs: 3500, headerType: "pills_3", pills: ["Photo ✓", "QR Scan ✓", "भाषा चुनें ✓"], subtitle: "फ़ोटो, QR चेक-इन और भाषा — सब WhatsApp पे।", cloneVoice: t.cloneVoiceScenes[3] },
+        { id: 5, key: "desktop_dashboard", label: "5. 1-Tap", durationMs: 3500, headerType: "dual_callout", bannerText: "सीधा WhatsApp अलर्ट 📲", badgeText: "नंबर सेव ❌", subtitle: "न नंबर सेव, न कॉल की झंझट — सीधा WhatsApp पे!", cloneVoice: t.cloneVoiceScenes[4] },
+        { id: 6, key: "future_vision", label: "6. Vision", durationMs: 3500, headerType: "yellow_left", headerText: "पर सोचो...", subtitle: "पर सोचो, ग्राहक समय पे आए और Google Review भी बढ़े?", cloneVoice: t.cloneVoiceScenes[5] },
+        { id: 7, key: "teaser_lock", label: "7. Teaser", durationMs: 3500, headerType: "yellow_center", headerText: "अगला धमाका 💥", cardTitle: "Online Pay + Auto Alert", stampText: "पहले किसको? 👀", subtitle: "अगला धमाका — और सबसे पहले उन्हें मिलेगा, जिनके पास QR लगा है।", cloneVoice: t.cloneVoiceScenes[6] },
+        { id: 8, key: "outro_cta", label: "8. CTA", durationMs: 3500, headerType: "yellow_center", headerText: "FREE डेमो चाहिए?", ctaText: `कमेंट करो "${CONFIG.ctaKeyword}"`, dmText: "📩 50 Free Alerts — मैं खुद सेटअप करूँगा", handleText: `${CONFIG.creatorHandle} • ${CONFIG.contactPhone}`, subtitle: `अपनी दुकान पे FREE डेमो चाहिए? अभी कमेंट करो ${CONFIG.ctaKeyword}!`, cloneVoice: t.cloneVoiceScenes[7] }
+      ];
+    }
+
+    let currentBiz = "tailor";
+    let SCENES = buildScenesForBiz(currentBiz);
+    const WIPE_MS = 620;
+
+    const MOTION_STATE = {
+      preset: "snappy",
+      enableWipe: false,
+      enableCharBob: true,
+      enableCameraZoom: true,
+      speed: 1.0
+    };
+
+    /* =========================================================================
+       2. SEPARATE BUSINESS CHARACTER STYLES & SHOP PROPS (2D CEL-SHADED)
+       ========================================================================= */
+    function escapeXml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function svgShopBackground(blurred, bizId) {
+      const t = THEMES[bizId] || THEMES.tailor;
+      const blurFilter = blurred ? 'filter="url(#shopBlur)"' : "";
+      const chalkRows = t.chalkItems.map(([item, price], idx) =>
+        `<text x="655" y="${655 + idx * 75}">${escapeXml(item)}</text><text x="955" y="${655 + idx * 75}" text-anchor="end">${escapeXml(price)}</text>`
+      ).join("");
+
+      const wallBgMap = {
+        tailor: "#FDF2F8",
+        car_wash: "#E0F2FE",
+        laundry: "#ECFEFF",
+        garage: "#EFECE6",
+        repair: "#F3EFFE"
+      };
+      const counterMap = {
+        tailor: { body: "#D98245", top: "#E89B5E", shadow: "#B8652E" },
+        car_wash: { body: "#0284C7", top: "#38BDF8", shadow: "#0369A1" },
+        laundry: { body: "#0F766E", top: "#2DD4BF", shadow: "#115E59" },
+        garage: { body: "#475569", top: "#94A3B8", shadow: "#334155" },
+        repair: { body: "#312E81", top: "#8B5CF6", shadow: "#1E1B4B" }
+      };
+      const wallBg = wallBgMap[bizId] || "#E8DFD1";
+      const cnt = counterMap[bizId] || counterMap.tailor;
+
+      let wallPattern = "";
+      let leftPropSvg = "";
+      let topAccent = "";
+
+      if (bizId === "tailor") {
+        wallPattern = `
+          <g stroke="#FBCFE8" stroke-width="4" opacity="0.7">
+            <line x1="135" y1="0" x2="135" y2="1280"/><line x1="270" y1="0" x2="270" y2="1280"/>
+            <line x1="405" y1="0" x2="405" y2="1280"/><line x1="540" y1="0" x2="540" y2="1280"/>
+            <line x1="675" y1="0" x2="675" y2="1280"/><line x1="810" y1="0" x2="810" y2="1280"/>
+            <line x1="945" y1="0" x2="945" y2="1280"/>
+          </g>`;
+        leftPropSvg = `
+          <!-- Boutique Mannequin + Fabric Rolls -->
+          <rect x="64" y="455" width="320" height="26" rx="8" fill="#D98245" stroke="#1C1410" stroke-width="5"/>
+          <rect x="88" y="395" width="76" height="60" rx="12" fill="#EC4899" stroke="#1C1410" stroke-width="5"/>
+          <rect x="176" y="395" width="76" height="60" rx="12" fill="#F59E0B" stroke="#1C1410" stroke-width="5"/>
+          <rect x="264" y="395" width="76" height="60" rx="12" fill="#10B981" stroke="#1C1410" stroke-width="5"/>
+          <!-- Dressmaker Mannequin -->
+          <line x1="210" y1="880" x2="210" y2="1080" stroke="#1C1410" stroke-width="10" stroke-linecap="round"/>
+          <path d="M165 1080 L255 1080" stroke="#1C1410" stroke-width="10" stroke-linecap="round"/>
+          <path d="M158 635 Q210 610 262 635 L244 745 L284 890 H136 L176 745 Z" fill="#DB2777" stroke="#1C1410" stroke-width="6" stroke-linejoin="round"/>
+          <rect x="195" y="592" width="30" height="30" rx="8" fill="#1C1410"/>`;
+      } else if (bizId === "car_wash") {
+        wallPattern = `
+          <!-- Glossy Ceramic Wash-Bay Tiles -->
+          <g stroke="#BAE6FD" stroke-width="4">
+            <line x1="0" y1="360" x2="1080" y2="360"/><line x1="0" y1="540" x2="1080" y2="540"/>
+            <line x1="0" y1="720" x2="1080" y2="720"/><line x1="0" y1="900" x2="1080" y2="900"/>
+            <line x1="180" y1="240" x2="180" y2="1280"/><line x1="360" y1="240" x2="360" y2="1280"/>
+            <line x1="540" y1="240" x2="540" y2="1280"/><line x1="720" y1="240" x2="720" y2="1280"/>
+            <line x1="900" y1="240" x2="900" y2="1280"/>
+          </g>`;
+        leftPropSvg = `
+          <!-- Soapy Car Silhouette + Foam Bubbles + Shampoo Bottles -->
+          <g transform="translate(55, 580)">
+            <path d="M40 245 L75 160 Q95 125 145 125 H295 Q345 125 365 160 L400 245 Z" fill="#0284C7" stroke="#1C1410" stroke-width="6" stroke-linejoin="round"/>
+            <rect x="20" y="235" width="400" height="105" rx="28" fill="#38BDF8" stroke="#1C1410" stroke-width="6"/>
+            <rect x="95" y="150" width="250" height="68" rx="14" fill="#E0F2FE" stroke="#1C1410" stroke-width="5"/>
+            <circle cx="95" cy="340" r="42" fill="#1C1410"/><circle cx="95" cy="340" r="18" fill="#CBD5E1"/>
+            <circle cx="345" cy="340" r="42" fill="#1C1410"/><circle cx="345" cy="340" r="18" fill="#CBD5E1"/>
+            <!-- Foam Bubbles -->
+            <circle cx="145" cy="115" r="28" fill="#FFFFFF" stroke="#0284C7" stroke-width="4"/>
+            <circle cx="190" cy="105" r="36" fill="#FFFFFF" stroke="#0284C7" stroke-width="4"/>
+            <circle cx="240" cy="118" r="24" fill="#FFFFFF" stroke="#0284C7" stroke-width="4"/>
+            <circle cx="68" cy="225" r="22" fill="#FFFFFF" stroke="#0284C7" stroke-width="4"/>
+          </g>`;
+      } else if (bizId === "laundry") {
+        wallPattern = `
+          <g stroke="#99F6E4" stroke-width="4" opacity="0.6">
+            <line x1="180" y1="0" x2="180" y2="1280"/><line x1="360" y1="0" x2="360" y2="1280"/>
+            <line x1="540" y1="0" x2="540" y2="1280"/><line x1="720" y1="0" x2="720" y2="1280"/>
+            <line x1="900" y1="0" x2="900" y2="1280"/>
+          </g>`;
+        leftPropSvg = `
+          <!-- Overhead Garment Rack + Hanging Pressed Shirts & Sarees -->
+          <line x1="60" y1="520" x2="495" y2="520" stroke="#1C1410" stroke-width="10" stroke-linecap="round"/>
+          <line x1="95" y1="450" x2="95" y2="520" stroke="#1C1410" stroke-width="8"/>
+          <line x1="460" y1="450" x2="460" y2="520" stroke="#1C1410" stroke-width="8"/>
+          <!-- Hanger 1: Teal Shirt -->
+          <path d="M135 545 L100 580 H120 V720 H190 V580 H210 L175 545 Z" fill="#14B8A6" stroke="#1C1410" stroke-width="5" stroke-linejoin="round"/>
+          <!-- Hanger 2: Coral Coat -->
+          <path d="M265 545 L228 580 H248 V750 H322 V580 H342 L305 545 Z" fill="#F97316" stroke="#1C1410" stroke-width="5" stroke-linejoin="round"/>
+          <!-- Hanger 3: White Shirt -->
+          <path d="M395 545 L360 580 H380 V710 H450 V580 H470 L435 545 Z" fill="#FFFFFF" stroke="#1C1410" stroke-width="5" stroke-linejoin="round"/>
+          <!-- Steam Iron & Stack -->
+          <rect x="85" y="885" width="160" height="44" rx="10" fill="#FFFFFF" stroke="#1C1410" stroke-width="5"/>
+          <rect x="95" y="842" width="140" height="43" rx="10" fill="#5EEAD4" stroke="#1C1410" stroke-width="5"/>`;
+      } else if (bizId === "garage") {
+        wallPattern = `
+          <!-- Workshop Brick + Hazard Stripe -->
+          <g fill="#E2D9CE" stroke="#CFC3B4" stroke-width="3">
+            <rect x="40" y="450" width="140" height="55"/><rect x="195" y="450" width="140" height="55"/>
+            <rect x="115" y="515" width="140" height="55"/><rect x="270" y="515" width="140" height="55"/>
+          </g>
+          <rect x="0" y="1135" width="1080" height="55" fill="#FACC15" stroke="#1C1410" stroke-width="5"/>
+          <g fill="#1C1410">
+            <polygon points="40,1135 90,1135 55,1190 5,1190"/><polygon points="160,1135 210,1135 175,1190 125,1190"/>
+            <polygon points="280,1135 330,1135 295,1190 245,1190"/><polygon points="400,1135 450,1135 415,1190 365,1190"/>
+            <polygon points="520,1135 570,1135 535,1190 485,1190"/><polygon points="640,1135 690,1135 655,1190 605,1190"/>
+            <polygon points="760,1135 810,1135 775,1190 725,1190"/><polygon points="880,1135 930,1135 895,1190 845,1190"/>
+          </g>`;
+        leftPropSvg = `
+          <!-- Hanging Tool Pegboard + Tire + Oil Cans -->
+          <rect x="65" y="475" width="380" height="250" rx="16" fill="#334155" stroke="#1C1410" stroke-width="6"/>
+          <path d="M125 515 V665" stroke="#E2E8F0" stroke-width="18" stroke-linecap="round"/>
+          <circle cx="125" cy="515" r="20" fill="#E2E8F0" stroke="#1C1410" stroke-width="4"/>
+          <rect x="195" y="510" width="22" height="145" rx="6" fill="#EA580C" stroke="#1C1410" stroke-width="4"/>
+          <rect x="265" y="515" width="120" height="160" rx="14" fill="#DC2626" stroke="#1C1410" stroke-width="5"/>
+          <text x="325" y="605" text-anchor="middle" font-family="Baloo 2, sans-serif" font-size="30" font-weight="900" fill="#FFD23F">OIL</text>
+          <!-- Spare Tire -->
+          <circle cx="210" cy="960" r="115" fill="#1E293B" stroke="#1C1410" stroke-width="6"/>
+          <circle cx="210" cy="960" r="54" fill="#CBD5E1" stroke="#1C1410" stroke-width="5"/>
+          <circle cx="210" cy="960" r="18" fill="#1C1410"/>`;
+      } else if (bizId === "repair") {
+        wallPattern = `
+          <!-- Tech Circuit Grid + Glowing Violet LED Strip -->
+          <g stroke="#DDD6FE" stroke-width="4" fill="none">
+            <path d="M70 460 H240 L280 500 V680"/>
+            <circle cx="280" cy="680" r="10" fill="#8B5CF6"/>
+            <path d="M420 420 V560 L470 610 H540"/>
+            <circle cx="420" cy="420" r="10" fill="#8B5CF6"/>
+          </g>`;
+        leftPropSvg = `
+          <!-- Glass Display Cabinet + Diagnostics Screen -->
+          <rect x="68" y="485" width="380" height="440" rx="20" fill="#1E1B4B" stroke="#1C1410" stroke-width="6"/>
+          <rect x="86" y="505" width="344" height="380" rx="12" fill="#EDE9FE" stroke="#1C1410" stroke-width="4"/>
+          <!-- Glowing LED Shelf Line -->
+          <line x1="86" y1="635" x2="430" y2="635" stroke="#7C3AED" stroke-width="8"/>
+          <line x1="86" y1="765" x2="430" y2="765" stroke="#7C3AED" stroke-width="8"/>
+          <!-- Phones & Parts Boxes -->
+          <rect x="120" y="535" width="54" height="88" rx="10" fill="#1C1410"/><rect x="126" y="544" width="42" height="70" rx="6" fill="#38BDF8"/>
+          <rect x="210" y="535" width="54" height="88" rx="10" fill="#1C1410"/><rect x="216" y="544" width="42" height="70" rx="6" fill="#A78BFA"/>
+          <rect x="300" y="535" width="54" height="88" rx="10" fill="#1C1410"/><rect x="306" y="544" width="42" height="70" rx="6" fill="#34D399"/>
+          <rect x="115" y="672" width="130" height="75" rx="10" fill="#DDD6FE" stroke="#1C1410" stroke-width="4"/>
+          <rect x="265" y="672" width="130" height="75" rx="10" fill="#FDE68A" stroke="#1C1410" stroke-width="4"/>`;
+      }
+
+      return `
+        <svg width="1080" height="1920" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <filter id="shopBlur" x="-10%" y="-10%" width="120%" height="120%">
+              <feGaussianBlur stdDeviation="8" />
+              <feComponentTransfer>
+                <feFuncR type="linear" slope="0.92"/><feFuncG type="linear" slope="0.92"/><feFuncB type="linear" slope="0.92"/>
+              </feComponentTransfer>
+            </filter>
+          </defs>
+          <rect width="1080" height="1920" fill="${wallBg}"/>
+          <g ${blurFilter}>
+            <rect x="0" y="0" width="1080" height="1320" fill="${wallBg}"/>
+            ${wallPattern}
+            <rect x="0" y="1180" width="1080" height="140" fill="rgba(0,0,0,0.06)"/>
+
+            <!-- Signboard in Theme Primary -->
+            <rect x="210" y="290" width="660" height="110" rx="22" fill="${t.primary}" stroke="#1C1410" stroke-width="6"/>
+            <rect x="224" y="304" width="632" height="82" rx="14" fill="none" stroke="#FFD23F" stroke-width="4" stroke-dasharray="10 8"/>
+            <text x="540" y="362" text-anchor="middle" font-family="Baloo 2, Noto Sans Devanagari, sans-serif" font-size="46" font-weight="800" fill="#FFFFFF">${escapeXml(t.shopTitle)}</text>
+
+            ${leftPropSvg}
+
+            <!-- Chalkboard Rate List (Right) -->
+            <rect x="595" y="475" width="420" height="530" rx="18" fill="${cnt.body}" stroke="#1C1410" stroke-width="6"/>
+            <rect x="619" y="499" width="372" height="482" rx="10" fill="#263238" stroke="#1C1410" stroke-width="5"/>
+            <text x="805" y="566" text-anchor="middle" font-family="Baloo 2, Noto Sans Devanagari, sans-serif" font-size="46" font-weight="800" fill="#FFD23F">रेट लिस्ट</text>
+            <line x1="655" y1="588" x2="955" y2="588" stroke="#F5F5F5" stroke-width="4" stroke-dasharray="10 8" opacity="0.6"/>
+            <g font-family="Baloo 2, Noto Sans Devanagari, sans-serif" font-size="35" font-weight="700" fill="#F5F5F5">${chalkRows}</g>
+            <rect x="650" y="920" width="310" height="40" rx="10" fill="#3B9A6E"/>
+            <text x="805" y="949" text-anchor="middle" font-family="Baloo 2, Noto Sans Devanagari, sans-serif" font-size="24" font-weight="800" fill="#FFFFFF">WhatsApp अलर्ट उपलब्ध ✓</text>
+
+            <!-- Business-Specific Counter -->
+            <rect x="0" y="1310" width="1080" height="610" fill="${cnt.body}"/>
+            <rect x="0" y="1280" width="1080" height="48" fill="${cnt.top}" stroke="#1C1410" stroke-width="6"/>
+            <rect x="0" y="1328" width="1080" height="22" fill="${cnt.shadow}"/>
+            <g stroke="${cnt.shadow}" stroke-width="5" stroke-linecap="round">
+              <line x1="180" y1="1385" x2="180" y2="1880"/><line x1="540" y1="1385" x2="540" y2="1880"/><line x1="900" y1="1385" x2="900" y2="1880"/>
+            </g>
+          </g>
+        </svg>`;
+    }
+
+    function svgStreetBackground(bizId) {
+      const t = THEMES[bizId] || THEMES.tailor;
+      const stallColors = [t.primary, "#2E86DE", "#3B9A6E"];
+      const stallsSvg = t.shops4.slice(0, 3).map((name, idx) => {
+        const x = [42, 385, 728][idx];
+        const col = stallColors[idx];
+        return `
+        <g transform="translate(${x}, 590)">
+          <rect x="12" y="110" width="286" height="580" rx="14" fill="#FFF7EC" stroke="#1C1410" stroke-width="6"/>
+          <rect x="26" y="138" width="258" height="72" rx="12" fill="${col}" stroke="#1C1410" stroke-width="5"/>
+          <text x="155" y="185" text-anchor="middle" font-family="Baloo 2, Noto Sans Devanagari, sans-serif" font-size="29" font-weight="800" fill="#FFFFFF">${escapeXml(name)}</text>
+          <rect x="34" y="232" width="242" height="190" rx="12" fill="#263238" stroke="#1C1410" stroke-width="5"/>
+          <rect x="48" y="246" width="214" height="162" rx="8" fill="#37474F"/>
+          <rect x="115" y="346" width="80" height="96" rx="10" fill="#FFFFFF" stroke="#1C1410" stroke-width="5"/>
+          <rect x="115" y="346" width="80" height="24" rx="6" fill="${col}" stroke="#1C1410" stroke-width="4"/>
+          <rect x="135" y="382" width="16" height="16" fill="#1C1410"/><rect x="160" y="382" width="16" height="16" fill="#1C1410"/>
+          <rect x="135" y="407" width="16" height="16" fill="#1C1410"/><rect x="160" y="407" width="16" height="16" fill="${col}"/>
+          <rect x="0" y="438" width="310" height="28" rx="8" fill="#E89B5E" stroke="#1C1410" stroke-width="5"/>
+          <rect x="12" y="466" width="286" height="224" fill="#D98245" stroke="#1C1410" stroke-width="5"/>
+          <path d="M0 116 L24 30 H286 L310 116 Z" fill="${col}" stroke="#1C1410" stroke-width="6" stroke-linejoin="round"/>
+          <path d="M52 30 L42 116 H94 L98 30 Z M152 30 L150 116 H202 L198 30 Z M252 30 L256 116 H300 L282 30 Z" fill="#FFFFFF" opacity="0.92"/>
+          <path d="M0 116 L24 30 H286 L310 116 Z" fill="none" stroke="#1C1410" stroke-width="6" stroke-linejoin="round"/>
+        </g>`;
+      }).join("");
+
+      return `
+        <svg width="1080" height="1920" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg">
+          <rect width="1080" height="1920" fill="#C8DAE8"/>
+          <g fill="#FFFFFF" stroke="#1C1410" stroke-width="5" stroke-linejoin="round">
+            <path d="M120 430 Q100 375 160 365 Q195 310 265 340 Q325 320 350 375 Q405 385 385 430 Z"/>
+            <path d="M675 370 Q660 320 715 310 Q755 255 825 288 Q895 270 920 325 Q975 335 955 375 Z"/>
+          </g>
+          <rect x="0" y="1260" width="1080" height="120" fill="#CBD5E1" stroke="#1C1410" stroke-width="5"/>
+          <rect x="0" y="1380" width="1080" height="540" fill="#64748B"/>
+          <line x1="0" y1="1380" x2="1080" y2="1380" stroke="#1C1410" stroke-width="6"/>
+          <line x1="40" y1="1620" x2="1040" y2="1620" stroke="#E2E8F0" stroke-width="10" stroke-dasharray="60 45" stroke-linecap="round"/>
+          ${stallsSvg}
+        </svg>`;
+    }
+
+    function svgQRStandee(bizId) {
+      const t = THEMES[bizId] || THEMES.tailor;
+      return `
+        <svg width="380" height="470" viewBox="0 0 380 470" xmlns="http://www.w3.org/2000/svg">
+          <path d="M62 24 L334 18 Q352 18 352 38 L334 398 L62 406 Z" fill="#CBD5E1" stroke="#1C1410" stroke-width="6" stroke-linejoin="round"/>
+          <rect x="38" y="28" width="290" height="378" rx="22" fill="#FFFFFF" stroke="#1C1410" stroke-width="6"/>
+          <path d="M38 50 Q38 28 60 28 H306 Q328 28 328 50 V106 H38 Z" fill="${t.primary}" stroke="#1C1410" stroke-width="6"/>
+          <text x="183" y="83" text-anchor="middle" font-family="Baloo 2, Noto Sans Devanagari, sans-serif" font-size="40" font-weight="900" fill="#FFFFFF">Scan करो</text>
+          <g transform="translate(76, 126)">
+            <rect x="0" y="0" width="214" height="214" rx="12" fill="#FFFFFF" stroke="#1C1410" stroke-width="4"/>
+            <rect x="14" y="14" width="54" height="54" rx="6" fill="none" stroke="#1C1410" stroke-width="10"/>
+            <rect x="29" y="29" width="24" height="24" rx="3" fill="#1C1410"/>
+            <rect x="146" y="14" width="54" height="54" rx="6" fill="none" stroke="#1C1410" stroke-width="10"/>
+            <rect x="161" y="29" width="24" height="24" rx="3" fill="#1C1410"/>
+            <rect x="14" y="146" width="54" height="54" rx="6" fill="none" stroke="#1C1410" stroke-width="10"/>
+            <rect x="29" y="161" width="24" height="24" rx="3" fill="#1C1410"/>
+            <g fill="#1C1410">
+              <rect x="82" y="16" width="16" height="16"/><rect x="114" y="16" width="16" height="16"/>
+              <rect x="98" y="34" width="16" height="16"/><rect x="82" y="54" width="16" height="16"/>
+              <rect x="114" y="54" width="16" height="16"/><rect x="16" y="84" width="16" height="16"/>
+              <rect x="46" y="84" width="16" height="16"/><rect x="30" y="102" width="16" height="16"/>
+              <rect x="16" y="118" width="16" height="16"/><rect x="50" y="118" width="16" height="16"/>
+              <rect x="146" y="84" width="16" height="16"/><rect x="180" y="84" width="18" height="18"/>
+              <rect x="164" y="106" width="16" height="16"/><rect x="146" y="128" width="16" height="16"/>
+              <rect x="182" y="132" width="18" height="18"/><rect x="84" y="146" width="16" height="16"/>
+              <rect x="116" y="146" width="18" height="18"/><rect x="150" y="150" width="18" height="18"/>
+              <rect x="182" y="168" width="18" height="18"/><rect x="96" y="182" width="18" height="18"/>
+              <rect x="134" y="182" width="18" height="18"/>
+            </g>
+            <rect x="83" y="83" width="48" height="48" rx="10" fill="${t.primary}" stroke="#1C1410" stroke-width="5"/>
+            <text x="107" y="118" text-anchor="middle" font-family="Baloo 2, sans-serif" font-size="30" font-weight="900" fill="#FFFFFF">N</text>
+          </g>
+          <text x="183" y="384" text-anchor="middle" font-family="Baloo 2, Noto Sans Devanagari, sans-serif" font-size="24" font-weight="800" fill="#3B9A6E">WhatsApp ऑर्डर अलर्ट ✓</text>
+          <rect x="20" y="398" width="330" height="44" rx="12" fill="#D98245" stroke="#1C1410" stroke-width="6"/>
+          <rect x="26" y="424" width="318" height="14" rx="6" fill="#B8652E"/>
+        </svg>`;
+    }
+
+    function svgPrinter(sparkling, bizId) {
+      const t = THEMES[bizId] || THEMES.tailor;
+      const sparkles = sparkling ? `
+        <g fill="#FFD23F" stroke="#1C1410" stroke-width="3" stroke-linejoin="round">
+          <path d="M40 72 L48 48 L56 72 L80 80 L56 88 L48 112 L40 88 L16 80 Z"/>
+          <path d="M276 42 L283 22 L290 42 L310 49 L290 56 L283 76 L276 56 L256 49 Z"/>
+          <path d="M286 210 L292 194 L298 210 L314 216 L298 222 L292 238 L286 222 L270 216 Z"/>
+          <circle cx="54" cy="238" r="10"/>
+        </g>` : "";
+      return `
+        <svg width="330" height="290" viewBox="0 0 330 290" xmlns="http://www.w3.org/2000/svg">
+          <rect x="86" y="22" width="158" height="86" rx="8" fill="#FFFFFF" stroke="#1C1410" stroke-width="5"/>
+          <line x1="108" y1="48" x2="220" y2="48" stroke="#CBD5E1" stroke-width="5" stroke-linecap="round"/>
+          <line x1="108" y1="68" x2="194" y2="68" stroke="#CBD5E1" stroke-width="5" stroke-linecap="round"/>
+          <rect x="44" y="92" width="242" height="132" rx="22" fill="#263238" stroke="#1C1410" stroke-width="6"/>
+          <rect x="54" y="102" width="222" height="32" rx="12" fill="#37474F"/>
+          <circle cx="246" cy="134" r="9" fill="#3B9A6E" stroke="#1C1410" stroke-width="3"/>
+          <rect x="76" y="168" width="178" height="18" rx="6" fill="#1C1410"/>
+          <rect x="88" y="176" width="154" height="92" rx="8" fill="#FFFFFF" stroke="#1C1410" stroke-width="5"/>
+          <text x="165" y="212" text-anchor="middle" font-family="Baloo 2, sans-serif" font-size="20" font-weight="800" fill="#1C1410">${escapeXml(t.sampleOrder)}</text>
+          <rect x="110" y="226" width="110" height="24" rx="8" fill="#3B9A6E"/>
+          <text x="165" y="244" text-anchor="middle" font-family="Baloo 2, sans-serif" font-size="16" font-weight="800" fill="#FFFFFF">SENT ✓</text>
+          ${sparkles}
+        </svg>`;
+    }
+
+    /* Separate Business-Specific Character Designs (Different Faces, Hair, Glasses & Wardrobes!) */
+    function svgShopkeeper(expression, bizId = currentBiz) {
+      const styleMap = {
+        tailor:   { skin: "#B5775B", shade: "#965B42", shirt: "#9D174D", shirtShade: "#730D36", collar: "#F9A8D4", face: "femaleBun", facialHair: "bindi", glasses: "none", headgear: "bun", prop: "inchTape" },
+        car_wash: { skin: "#A5694F", shade: "#8A523B", shirt: "#0369A1", shirtShade: "#075985", collar: "#7DD3FC", face: "broad", facialHair: "goatee", glasses: "none", headgear: "capBlue", prop: "apronCyan" },
+        laundry:  { skin: "#AD7055", shade: "#8F563D", shirt: "#0F766E", shirtShade: "#115E59", collar: "#5EEAD4", face: "oval", facialHair: "mustacheSilver", glasses: "round", headgear: "partedSilver", prop: "hangerBadge" },
+        garage:   { skin: "#965B42", shade: "#7A442E", shirt: "#C2410C", shirtShade: "#9A3412", collar: "#FDBA74", face: "square", facialHair: "fullBeard", glasses: "none", headgear: "bandRed", prop: "wrenchPocket" },
+        repair:   { skin: "#B07358", shade: "#8E5840", shirt: "#6D28D9", shirtShade: "#5B21B6", collar: "#C4B5FD", face: "slim", facialHair: "none", glasses: "rect", headgear: "loupeSpiky", prop: "screwdriverPocket" }
+      };
+      const st = styleMap[bizId] || styleMap.tailor;
+
+      let brows = `<path d="M126 112 Q146 102 164 112 M198 112 Q216 102 236 112" fill="none" stroke="#1C1410" stroke-width="7" stroke-linecap="round"/>`;
+      let eyes = `
+        <circle cx="146" cy="136" r="10" fill="#1C1410"/><circle cx="149" cy="133" r="3" fill="#FFFFFF"/>
+        <circle cx="216" cy="136" r="10" fill="#1C1410"/><circle cx="219" cy="133" r="3" fill="#FFFFFF"/>`;
+      let mouth = `<path d="M158 196 Q181 214 204 196" fill="none" stroke="#1C1410" stroke-width="6" stroke-linecap="round"/>`;
+      let extraArms = "";
+
+      if (expression === "worried") {
+        brows = `<path d="M124 116 Q144 96 164 106 M198 106 Q218 96 238 116" fill="none" stroke="#1C1410" stroke-width="7" stroke-linecap="round"/>`;
+        eyes = `
+          <ellipse cx="146" cy="136" rx="13" ry="14" fill="#FFFFFF" stroke="#1C1410" stroke-width="4"/><circle cx="146" cy="138" r="6" fill="#1C1410"/>
+          <ellipse cx="216" cy="136" rx="13" ry="14" fill="#FFFFFF" stroke="#1C1410" stroke-width="4"/><circle cx="216" cy="138" r="6" fill="#1C1410"/>`;
+        mouth = `<path d="M160 202 Q171 192 181 200 Q191 208 202 198" fill="none" stroke="#1C1410" stroke-width="6" stroke-linecap="round"/>`;
+        extraArms = `<g fill="${st.skin}" stroke="#1C1410" stroke-width="6"><rect x="64" y="346" width="54" height="44" rx="18"/><rect x="244" y="346" width="54" height="44" rx="18"/></g>`;
+      } else if (expression === "relaxed") {
+        brows = `<path d="M124 108 Q146 94 166 108 M196 108 Q216 94 238 108" fill="none" stroke="#1C1410" stroke-width="7" stroke-linecap="round"/>`;
+        mouth = `<path d="M154 190 Q181 222 208 190 Z" fill="#FFFFFF" stroke="#1C1410" stroke-width="5" stroke-linejoin="round"/>`;
+        extraArms = `<ellipse cx="76" cy="378" rx="34" ry="22" fill="${st.skin}" stroke="#1C1410" stroke-width="6"/><ellipse cx="286" cy="378" rx="34" ry="22" fill="${st.skin}" stroke="#1C1410" stroke-width="6"/>`;
+      } else if (expression === "thinking") {
+        brows = `<path d="M124 114 Q146 102 166 112 M198 102 Q218 86 238 100" fill="none" stroke="#1C1410" stroke-width="7" stroke-linecap="round"/>`;
+        eyes = `
+          <ellipse cx="146" cy="136" rx="12" ry="12" fill="#FFFFFF" stroke="#1C1410" stroke-width="4"/><circle cx="141" cy="131" r="6" fill="#1C1410"/>
+          <ellipse cx="216" cy="136" rx="12" ry="12" fill="#FFFFFF" stroke="#1C1410" stroke-width="4"/><circle cx="211" cy="131" r="6" fill="#1C1410"/>`;
+        mouth = `<path d="M164 198 Q182 194 198 200" fill="none" stroke="#1C1410" stroke-width="6" stroke-linecap="round"/>`;
+        extraArms = `
+          <path d="M98 395 L138 265" stroke="${st.shirt}" stroke-width="38" stroke-linecap="round"/>
+          <path d="M132 232 Q156 218 168 236 L160 278 Q138 286 124 270 Z" fill="${st.skin}" stroke="#1C1410" stroke-width="6" stroke-linejoin="round"/>`;
+      }
+
+      let facialHairSvg = "";
+      if (st.facialHair === "fullBeard") {
+        facialHairSvg = `
+          <path d="M98 156 C98 224 138 250 181 250 C224 250 264 224 264 156 C252 174 236 178 214 176 C198 174 190 166 181 166 C172 166 164 174 148 176 C126 178 110 174 98 156 Z" fill="#1C1410"/>
+          <path d="M148 180 Q181 170 214 180 Q218 226 181 230 Q144 226 148 180 Z" fill="${st.skin}"/>`;
+      } else if (st.facialHair === "mustacheSilver") {
+        facialHairSvg = `<path d="M144 178 Q166 162 181 172 Q196 162 218 178 Q196 186 181 179 Q166 186 144 178 Z" fill="#475569" stroke="#1C1410" stroke-width="3"/>`;
+      } else if (st.facialHair === "goatee") {
+        facialHairSvg = `<path d="M158 215 Q181 248 204 215 Q192 240 181 242 Q170 240 158 215 Z" fill="#1C1410"/>`;
+      } else if (st.facialHair === "bindi") {
+        facialHairSvg = `<circle cx="181" cy="106" r="6" fill="#9D174D" stroke="#1C1410" stroke-width="2"/>`;
+      }
+
+      let hairBackSvg = "";
+      let headgearSvg = "";
+      if (st.headgear === "bun") {
+        hairBackSvg = `<circle cx="181" cy="24" r="34" fill="#1C1410"/><circle cx="181" cy="24" r="16" fill="#F9A8D4" stroke="#1C1410" stroke-width="3"/>`;
+        headgearSvg = `
+          <path d="M94 134 C88 64 128 24 181 24 C234 24 274 64 268 134 C246 84 210 74 181 92 C152 74 116 84 94 134 Z" fill="#1C1410"/>
+          <circle cx="94" cy="176" r="8" fill="#FFD23F" stroke="#1C1410" stroke-width="3"/>
+          <circle cx="268" cy="176" r="8" fill="#FFD23F" stroke="#1C1410" stroke-width="3"/>`;
+      } else if (st.headgear === "capBlue") {
+        headgearSvg = `
+          <path d="M94 128 C88 64 126 24 184 24 C242 24 274 64 268 128 C256 90 226 78 181 78 C136 78 106 92 94 128 Z" fill="#1C1410"/>
+          <path d="M88 92 C94 26 268 26 274 92 Z" fill="#0284C7" stroke="#1C1410" stroke-width="6"/>
+          <path d="M84 92 Q181 74 298 98 Q245 108 84 92 Z" fill="#38BDF8" stroke="#1C1410" stroke-width="5"/>
+          <circle cx="181" cy="58" r="14" fill="#FFFFFF" stroke="#1C1410" stroke-width="4"/>`;
+      } else if (st.headgear === "partedSilver") {
+        headgearSvg = `
+          <path d="M94 128 C88 62 128 24 184 24 C240 24 274 62 268 128 C246 82 212 72 178 78 C142 82 110 96 94 128 Z" fill="#334155"/>
+          <path d="M108 82 Q145 58 186 64" fill="none" stroke="#CBD5E1" stroke-width="7" stroke-linecap="round"/>`;
+      } else if (st.headgear === "bandRed") {
+        headgearSvg = `
+          <path d="M90 128 C84 56 126 20 184 22 C242 24 276 60 268 128 C256 90 226 78 181 78 C136 78 106 92 90 128 Z" fill="#1C1410"/>
+          <path d="M92 94 Q181 74 270 94 L270 116 Q181 96 92 116 Z" fill="#DC2626" stroke="#1C1410" stroke-width="5"/>
+          <circle cx="272" cy="105" r="10" fill="#DC2626" stroke="#1C1410" stroke-width="4"/>`;
+      } else if (st.headgear === "loupeSpiky") {
+        headgearSvg = `
+          <path d="M92 124 L106 50 L144 24 L176 42 L212 16 L236 44 L268 58 L266 124 C244 84 212 76 181 76 C144 76 112 90 92 124 Z" fill="#1C1410"/>
+          <rect x="92" y="84" width="178" height="18" rx="8" fill="#334155" stroke="#1C1410" stroke-width="4"/>
+          <circle cx="215" cy="88" r="22" fill="#C4B5FD" stroke="#1C1410" stroke-width="5"/>
+          <circle cx="215" cy="88" r="11" fill="#FFFFFF" opacity="0.8"/>`;
+      }
+
+      let glassesSvg = "";
+      if (st.glasses === "round") {
+        glassesSvg = `
+          <circle cx="146" cy="136" r="22" fill="rgba(255,255,255,0.14)" stroke="#1C1410" stroke-width="5"/>
+          <circle cx="216" cy="136" r="22" fill="rgba(255,255,255,0.14)" stroke="#1C1410" stroke-width="5"/>
+          <line x1="168" y1="136" x2="194" y2="136" stroke="#1C1410" stroke-width="5"/>`;
+      } else if (st.glasses === "rect") {
+        glassesSvg = `
+          <rect x="120" y="118" width="52" height="36" rx="8" fill="rgba(255,255,255,0.14)" stroke="#1C1410" stroke-width="5"/>
+          <rect x="190" y="118" width="52" height="36" rx="8" fill="rgba(255,255,255,0.14)" stroke="#1C1410" stroke-width="5"/>
+          <line x1="172" y1="134" x2="190" y2="134" stroke="#1C1410" stroke-width="5"/>`;
+      }
+
+      let wardrobePropSvg = "";
+      if (st.prop === "inchTape") {
+        wardrobePropSvg = `
+          <path d="M120 264 C112 315 112 365 124 406" fill="none" stroke="#FFD23F" stroke-width="20" stroke-linecap="round"/>
+          <path d="M242 264 C250 315 250 365 238 406" fill="none" stroke="#FFD23F" stroke-width="20" stroke-linecap="round"/>
+          <path d="M120 264 C112 315 112 365 124 406 M242 264 C250 315 250 365 238 406" fill="none" stroke="#1C1410" stroke-width="4" stroke-dasharray="10 10"/>`;
+      } else if (st.prop === "apronCyan") {
+        wardrobePropSvg = `
+          <rect x="116" y="302" width="130" height="106" rx="14" fill="#38BDF8" stroke="#1C1410" stroke-width="5"/>
+          <path d="M181 334 C194 352 198 368 181 378 C164 368 168 352 181 334 Z" fill="#FFFFFF" stroke="#1C1410" stroke-width="4"/>`;
+      } else if (st.prop === "hangerBadge") {
+        wardrobePropSvg = `<path d="M236 338 Q242 326 248 338 L268 352 H216 Z" fill="none" stroke="#FFD23F" stroke-width="6" stroke-linejoin="round"/>`;
+      } else if (st.prop === "wrenchPocket") {
+        wardrobePropSvg = `
+          <rect x="218" y="330" width="54" height="58" rx="8" fill="#9A3412" stroke="#1C1410" stroke-width="5"/>
+          <path d="M245 292 L245 332" stroke="#CBD5E1" stroke-width="14" stroke-linecap="round"/>
+          <circle cx="245" cy="288" r="14" fill="#CBD5E1" stroke="#1C1410" stroke-width="4"/>
+          <rect x="239" y="276" width="12" height="12" fill="#C2410C"/>`;
+      } else if (st.prop === "screwdriverPocket") {
+        wardrobePropSvg = `
+          <rect x="218" y="330" width="54" height="58" rx="8" fill="#5B21B6" stroke="#1C1410" stroke-width="5"/>
+          <rect x="237" y="294" width="16" height="36" rx="5" fill="#FFD23F" stroke="#1C1410" stroke-width="4"/>
+          <line x1="245" y1="274" x2="245" y2="294" stroke="#CBD5E1" stroke-width="6" stroke-linecap="round"/>`;
+      }
+
+      const headRx = st.face === "square" ? 54 : st.face === "slim" ? 82 : 76;
+
+      return `
+        <svg width="362" height="410" viewBox="0 0 362 410" xmlns="http://www.w3.org/2000/svg">
+          ${hairBackSvg}
+          <path d="M46 408 C48 296 104 256 181 256 C258 256 314 296 316 408 Z" fill="${st.shirt}" stroke="#1C1410" stroke-width="6" stroke-linejoin="round"/>
+          <path d="M225 266 C268 282 296 322 302 406 H314 C312 302 268 268 225 266 Z" fill="${st.shirtShade}"/>
+          <path d="M136 258 L181 312 L226 258" fill="#FFFFFF" stroke="#1C1410" stroke-width="6" stroke-linejoin="round"/>
+          <path d="M136 258 L118 292 L162 304 Z M226 258 L244 292 L200 304 Z" fill="${st.collar}" stroke="#1C1410" stroke-width="5" stroke-linejoin="round"/>
+          ${wardrobePropSvg}
+          <rect x="155" y="216" width="52" height="58" rx="18" fill="${st.shade}" stroke="#1C1410" stroke-width="6"/>
+          <ellipse cx="94" cy="148" rx="18" ry="26" fill="${st.skin}" stroke="#1C1410" stroke-width="6"/>
+          <ellipse cx="268" cy="148" rx="18" ry="26" fill="${st.shade}" stroke="#1C1410" stroke-width="6"/>
+          <rect x="98" y="48" width="166" height="196" rx="${headRx}" fill="${st.skin}" stroke="#1C1410" stroke-width="6"/>
+          <path d="M220 62 C250 86 258 140 246 186 C234 218 206 236 181 238 C218 226 238 192 238 146 C238 106 232 78 220 62 Z" fill="${st.shade}"/>
+          ${facialHairSvg}
+          ${headgearSvg}
+          <path d="M181 136 L174 164 Q181 170 190 164" fill="none" stroke="#1C1410" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+          ${brows}${eyes}${glassesSvg}${mouth}${extraArms}
+        </svg>`;
+    }
+
+    function svgPresenter(pose, bizId = currentBiz) {
+      const t = THEMES[bizId] || THEMES.tailor;
+      const qrProp = pose === "holdingQR" ? `
+        <g transform="translate(210, 198) rotate(5)">
+          <rect x="0" y="0" width="136" height="170" rx="16" fill="#FFFFFF" stroke="#1C1410" stroke-width="6"/>
+          <path d="M0 16 Q0 0 16 0 H120 Q136 0 136 16 V46 H0 Z" fill="${t.primary}" stroke="#1C1410" stroke-width="5"/>
+          <text x="68" y="32" text-anchor="middle" font-family="Baloo 2, Noto Sans Devanagari, sans-serif" font-size="22" font-weight="900" fill="#FFFFFF">Scan करो</text>
+          <rect x="24" y="58" width="88" height="88" rx="8" fill="#FFFFFF" stroke="#1C1410" stroke-width="4"/>
+          <rect x="32" y="66" width="22" height="22" fill="#1C1410"/><rect x="82" y="66" width="22" height="22" fill="#1C1410"/>
+          <rect x="32" y="114" width="22" height="22" fill="#1C1410"/><rect x="64" y="92" width="22" height="22" fill="${t.primary}"/>
+          <rect x="84" y="116" width="20" height="20" fill="#1C1410"/>
+          <rect x="-18" y="102" width="38" height="34" rx="14" fill="#A5694F" stroke="#1C1410" stroke-width="5"/>
+        </g>` : `
+        <g>
+          <path d="M276 340 L314 232" stroke="#2E86DE" stroke-width="40" stroke-linecap="round"/>
+          <circle cx="320" cy="208" r="28" fill="#A5694F" stroke="#1C1410" stroke-width="6"/>
+          <path d="M352 178 Q368 196 358 218 M366 188 Q380 202 372 220" fill="none" stroke="#FFD23F" stroke-width="6" stroke-linecap="round"/>
+        </g>`;
+
+      return `
+        <svg width="390" height="410" viewBox="0 0 390 410" xmlns="http://www.w3.org/2000/svg">
+          <path d="M40 408 C44 294 100 256 175 256 C250 256 306 294 310 408 Z" fill="#2E86DE" stroke="#1C1410" stroke-width="6" stroke-linejoin="round"/>
+          <path d="M218 266 C260 282 288 322 294 406 H308 C306 302 260 268 218 266 Z" fill="#1F63A8"/>
+          <path d="M130 258 L175 310 L220 258" fill="#FFFFFF" stroke="#1C1410" stroke-width="6" stroke-linejoin="round"/>
+          <path d="M130 258 L114 290 L156 302 Z M220 258 L236 290 L194 302 Z" fill="#54A0FF" stroke="#1C1410" stroke-width="5" stroke-linejoin="round"/>
+          <rect x="149" y="216" width="52" height="56" rx="18" fill="#8A523B" stroke="#1C1410" stroke-width="6"/>
+          <ellipse cx="90" cy="148" rx="18" ry="26" fill="#A5694F" stroke="#1C1410" stroke-width="6"/>
+          <ellipse cx="260" cy="148" rx="18" ry="26" fill="#8A523B" stroke="#1C1410" stroke-width="6"/>
+          <rect x="94" y="48" width="162" height="192" rx="74" fill="#A5694F" stroke="#1C1410" stroke-width="6"/>
+          <path d="M214 62 C244 86 250 140 238 184 C226 216 200 232 175 234 C212 222 230 188 230 144 C230 104 224 78 214 62 Z" fill="#8A523B"/>
+          <path d="M90 128 C84 62 124 22 180 22 C236 22 268 62 262 128 C246 84 212 72 175 76 C138 78 106 94 90 128 Z" fill="#1C1410"/>
+          <path d="M122 110 Q140 98 158 108 M192 108 Q210 98 228 110" fill="none" stroke="#1C1410" stroke-width="6" stroke-linecap="round"/>
+          <circle cx="140" cy="136" r="9" fill="#1C1410"/><circle cx="210" cy="136" r="9" fill="#1C1410"/>
+          <circle cx="140" cy="136" r="24" fill="rgba(255,255,255,0.16)" stroke="#1C1410" stroke-width="6"/>
+          <circle cx="210" cy="136" r="24" fill="rgba(255,255,255,0.16)" stroke="#1C1410" stroke-width="6"/>
+          <line x1="164" y1="136" x2="186" y2="136" stroke="#1C1410" stroke-width="6"/>
+          <path d="M175 138 L169 162 Q175 168 183 162" fill="none" stroke="#1C1410" stroke-width="5" stroke-linecap="round"/>
+          <path d="M148 188 Q175 220 202 188 Z" fill="#FFFFFF" stroke="#1C1410" stroke-width="5" stroke-linejoin="round"/>
+          ${qrProp}
+        </svg>`;
+    }
+
+    function svgCustomer(expression, bizId = currentBiz) {
+      const shirtMap = {
+        tailor:   { main: "#0D9488", shade: "#0F766E", hi: "#5EEAD4", style: "female" },
+        car_wash: { main: "#EAB308", shade: "#CA8A04", hi: "#FEF08A", style: "shades" },
+        laundry:  { main: "#10B981", shade: "#047857", hi: "#6EE7B7", style: "tie" },
+        garage:   { main: "#475569", shade: "#334155", hi: "#94A3B8", style: "helmet" },
+        repair:   { main: "#0EA5E9", shade: "#0369A1", hi: "#7DD3FC", style: "headphones" }
+      };
+      const c = shirtMap[bizId] || shirtMap.tailor;
+      const mouth = expression === "happy"
+        ? `<path d="M150 188 Q177 220 204 188 Z" fill="#FFFFFF" stroke="#1C1410" stroke-width="5" stroke-linejoin="round"/>`
+        : `<path d="M156 194 Q177 206 198 194" fill="none" stroke="#1C1410" stroke-width="6" stroke-linecap="round"/>`;
+      const phoneHand = expression === "happy" ? `
+        <g transform="translate(22, 238) rotate(-8)">
+          <rect x="0" y="0" width="84" height="140" rx="16" fill="#1C1410" stroke="#1C1410" stroke-width="4"/>
+          <rect x="8" y="14" width="68" height="112" rx="10" fill="#FFFFFF"/>
+          <circle cx="42" cy="70" r="22" fill="#3B9A6E"/>
+          <path d="M32 70 L39 78 L54 62" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+          <rect x="58" y="88" width="38" height="32" rx="12" fill="#A5694F" stroke="#1C1410" stroke-width="5"/>
+        </g>` : "";
+
+      const hairBack = c.style === "female"
+        ? `<path d="M84 126 C74 176 74 236 92 270 H262 C280 236 280 176 270 126 Z" fill="#1C1410" stroke="#1C1410" stroke-width="6"/>`
+        : "";
+      const hairFront = c.style === "female"
+        ? `<path d="M90 126 C88 56 128 20 177 20 C226 20 268 56 266 126 C244 82 212 72 177 88 C142 72 110 82 90 126 Z" fill="#1C1410"/><circle cx="177" cy="104" r="5" fill="#9D174D"/>`
+        : `<path d="M92 126 C88 58 128 18 186 20 C244 22 272 62 264 126 C246 78 202 68 164 78 C132 86 108 100 92 126 Z" fill="#1C1410"/>`;
+
+      let accessory = "";
+      if (c.style === "shades") {
+        accessory = `<rect x="116" y="118" width="52" height="32" rx="10" fill="#1C1410"/><rect x="186" y="118" width="52" height="32" rx="10" fill="#1C1410"/><line x1="168" y1="130" x2="186" y2="130" stroke="#1C1410" stroke-width="6"/>`;
+      } else if (c.style === "tie") {
+        accessory = `<polygon points="177,298 165,330 177,398 189,330" fill="#DC2626" stroke="#1C1410" stroke-width="4"/>`;
+      } else if (c.style === "headphones") {
+        accessory = `<path d="M122 252 Q177 288 232 252" fill="none" stroke="#1E293B" stroke-width="14" stroke-linecap="round"/><rect x="108" y="242" width="22" height="38" rx="8" fill="#6D28D9" stroke="#1C1410" stroke-width="4"/><rect x="224" y="242" width="22" height="38" rx="8" fill="#6D28D9" stroke="#1C1410" stroke-width="4"/>`;
+      } else if (expression === "entering" && c.style === "helmet") {
+        accessory = `<g transform="translate(18, 286)"><path d="M6 48 C6 14 78 14 78 48 Z" fill="#EF4444" stroke="#1C1410" stroke-width="5"/><rect x="14" y="34" width="52" height="16" rx="6" fill="#1C1410"/></g>`;
+      }
+
+      return `
+        <svg width="356" height="410" viewBox="0 0 356 410" xmlns="http://www.w3.org/2000/svg">
+          ${hairBack}
+          <path d="M44 408 C48 294 102 256 177 256 C252 256 306 294 310 408 Z" fill="${c.main}" stroke="#1C1410" stroke-width="6" stroke-linejoin="round"/>
+          <path d="M220 266 C262 282 290 322 296 406 H308 C306 302 262 268 220 266 Z" fill="${c.shade}"/>
+          <path d="M132 258 L177 310 L222 258" fill="#FFFFFF" stroke="#1C1410" stroke-width="6" stroke-linejoin="round"/>
+          <path d="M132 258 L116 290 L158 302 Z M222 258 L238 290 L196 302 Z" fill="${c.hi}" stroke="#1C1410" stroke-width="5" stroke-linejoin="round"/>
+          <rect x="151" y="216" width="52" height="56" rx="18" fill="#8A523B" stroke="#1C1410" stroke-width="6"/>
+          <ellipse cx="92" cy="148" rx="18" ry="26" fill="#A5694F" stroke="#1C1410" stroke-width="6"/>
+          <ellipse cx="262" cy="148" rx="18" ry="26" fill="#8A523B" stroke="#1C1410" stroke-width="6"/>
+          <rect x="96" y="48" width="162" height="192" rx="74" fill="#A5694F" stroke="#1C1410" stroke-width="6"/>
+          <path d="M216 62 C246 86 252 140 240 184 C228 216 202 232 177 234 C214 222 232 188 232 144 C232 104 226 78 216 62 Z" fill="#8A523B"/>
+          ${hairFront}
+          <path d="M124 112 Q142 100 160 110 M194 110 Q212 100 230 112" fill="none" stroke="#1C1410" stroke-width="6" stroke-linecap="round"/>
+          <circle cx="142" cy="136" r="10" fill="#1C1410"/><circle cx="145" cy="133" r="3" fill="#FFFFFF"/>
+          <circle cx="212" cy="136" r="10" fill="#1C1410"/><circle cx="215" cy="133" r="3" fill="#FFFFFF"/>
+          <path d="M177 136 L170 162 Q177 168 186 162" fill="none" stroke="#1C1410" stroke-width="5" stroke-linecap="round"/>
+          ${mouth}${accessory}${phoneHand}
+        </svg>`;
+    }
+
+    function svgPadlock() {
+      return `
+        <svg width="160" height="180" viewBox="0 0 160 180" xmlns="http://www.w3.org/2000/svg">
+          <path d="M44 78 V48 C44 22 116 22 116 48 V78" fill="none" stroke="#CBD5E1" stroke-width="20" stroke-linecap="round"/>
+          <path d="M44 78 V48 C44 22 116 22 116 48 V78" fill="none" stroke="#1C1410" stroke-width="6" stroke-linecap="round"/>
+          <rect x="22" y="72" width="116" height="94" rx="22" fill="#FFD23F" stroke="#1C1410" stroke-width="7"/>
+          <rect x="34" y="84" width="92" height="18" rx="9" fill="#FFF0A8" opacity="0.65"/>
+          <circle cx="80" cy="116" r="13" fill="#1C1410"/>
+          <path d="M74 122 L86 122 L89 144 L71 144 Z" fill="#1C1410"/>
+        </svg>`;
+    }
+
+    function svgMiniPhoneVision(bizId = currentBiz) {
+      const t = THEMES[bizId] || THEMES.tailor;
+      return `
+        <svg width="210" height="270" viewBox="0 0 210 270" xmlns="http://www.w3.org/2000/svg">
+          <rect x="18" y="10" width="174" height="250" rx="28" fill="#1C1410" stroke="#1C1410" stroke-width="5"/>
+          <rect x="28" y="24" width="154" height="222" rx="20" fill="#FFFFFF"/>
+          <rect x="28" y="24" width="154" height="46" rx="14" fill="#3B9A6E"/>
+          <text x="105" y="55" text-anchor="middle" font-family="Baloo 2, Noto Sans Devanagari, sans-serif" font-size="22" font-weight="800" fill="#FFFFFF">WhatsApp</text>
+          <rect x="42" y="86" width="126" height="74" rx="12" fill="#E8F5E9" stroke="#3B9A6E" stroke-width="3"/>
+          <text x="105" y="118" text-anchor="middle" font-family="Baloo 2, Noto Sans Devanagari, sans-serif" font-size="21" font-weight="800" fill="#1C1410">ऑर्डर तैयार!</text>
+          <text x="105" y="146" text-anchor="middle" font-family="Baloo 2, sans-serif" font-size="18" font-weight="800" fill="#3B9A6E">${escapeXml(t.sampleOrder)} ✓</text>
+          <rect x="44" y="178" width="122" height="48" rx="24" fill="#FFD23F" stroke="#1C1410" stroke-width="4"/>
+          <text x="105" y="209" text-anchor="middle" font-family="Baloo 2, sans-serif" font-size="18" font-weight="900" fill="#1C1410">⭐ Rate Shop</text>
+        </svg>`;
+    }
+
+    function svgNightSky(withRays) {
+      const stars = [
+        [95, 160, 5], [220, 290, 7], [920, 210, 6], [990, 420, 4], [140, 610, 6],
+        [960, 760, 7], [80, 960, 5], [995, 1100, 5], [160, 1280, 6], [850, 1320, 4],
+        [440, 140, 5], [680, 260, 6], [310, 480, 4], [790, 490, 5], [520, 1410, 5]
+      ];
+      let raysSvg = "";
+      if (withRays) {
+        const rays = [];
+        for (let i = 0; i < 12; i++) {
+          const a1 = (i * 30) * Math.PI / 180;
+          const a2 = (i * 30 + 13) * Math.PI / 180;
+          const r = 1350;
+          rays.push(`<polygon points="540,760 ${(540 + Math.cos(a1) * r).toFixed(1)},${(760 + Math.sin(a1) * r).toFixed(1)} ${(540 + Math.cos(a2) * r).toFixed(1)},${(760 + Math.sin(a2) * r).toFixed(1)}" fill="rgba(255, 210, 63, 0.12)"/>`);
+        }
+        raysSvg = `<g>${rays.join("")}</g>`;
+      }
+      const starsSvg = stars.map(([sx, sy, sr]) =>
+        `<circle cx="${sx}" cy="${sy}" r="${sr}" fill="${sr > 5 ? '#FFD23F' : '#FFFFFF'}" opacity="0.88"/>`
+      ).join("");
+      return `<svg width="1080" height="1920" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg"><rect width="1080" height="1920" fill="#141824"/>${raysSvg}${starsSvg}</svg>`;
+    }
+
+    function svgSunburstOverlay() {
+      const rays = [];
+      for (let i = 0; i < 14; i++) {
+        const a1 = (i * (360 / 14)) * Math.PI / 180;
+        const a2 = (i * (360 / 14) + 11) * Math.PI / 180;
+        const r = 1200;
+        rays.push(`<polygon points="540,680 ${(540 + Math.cos(a1) * r).toFixed(1)},${(680 + Math.sin(a1) * r).toFixed(1)} ${(540 + Math.cos(a2) * r).toFixed(1)},${(680 + Math.sin(a2) * r).toFixed(1)}" fill="rgba(255, 255, 255, 0.24)"/>`);
+      }
+      return `<svg width="1080" height="1920" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg">${rays.join("")}</svg>`;
+    }
+
+    /* =========================================================================
+       3. TIMELINE, MOTION ENGINE & THEME APPLICATION
+       ========================================================================= */
+    function clamp(v, min, max) { return Math.max(min, Math.min(max, v)); }
+    function easeOutBack(t) {
+      const x = clamp(t, 0, 1);
+      if (MOTION_STATE.preset === "minimal") return 1 - Math.pow(1 - x, 3);
+      const c1 = 1.70158;
+      const c3 = c1 + 1;
+      return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2);
+    }
+
+    function getSceneStarts() {
+      const starts = [];
+      let acc = 0;
+      for (const sc of SCENES) { starts.push(acc); acc += Math.max(1000, Number(sc.durationMs) || 3000); }
+      return starts;
+    }
+
+    function getTotalDurationMs() {
+      return SCENES.reduce((sum, sc) => sum + Math.max(1000, Number(sc.durationMs) || 3000), 0);
+    }
+
+    function getTimelineState(ms) {
+      const total = getTotalDurationMs();
+      const clamped = clamp(ms, 0, total);
+      const starts = getSceneStarts();
+      let idx = 0;
+      for (let i = 0; i < SCENES.length; i++) {
+        const dur = Math.max(1000, Number(SCENES[i].durationMs) || 3000);
+        if (clamped >= starts[i] && (i === SCENES.length - 1 || clamped < starts[i] + dur)) { idx = i; break; }
+      }
+      const scene = SCENES[idx];
+      const dur = Math.max(1000, Number(scene.durationMs) || 3000);
+      const elapsed = clamp(clamped - starts[idx], 0, dur);
+      const inWipe = MOTION_STATE.enableWipe && idx > 0 && elapsed < WIPE_MS;
+      const wipeProgress = inWipe ? clamp(elapsed / WIPE_MS, 0, 1) : 0;
+      return { globalTimeMs: clamped, totalDurationMs: total, sceneIndex: idx, scene, sceneElapsedMs: elapsed, sceneDurationMs: dur, inWipe, wipeProgress };
+    }
+
+    function applyThemeCss(bizId) {
+      const t = THEMES[bizId] || THEMES.tailor;
+      const r = document.documentElement.style;
+      r.setProperty("--theme-primary", t.primary);
+      r.setProperty("--theme-bright", t.bright);
+      r.setProperty("--theme-soft", t.soft);
+      r.setProperty("--theme-highlight", t.highlight);
+      document.getElementById("segHeaderPill").textContent = `${t.icon} ${t.label}`;
+      document.getElementById("charStyleTag").textContent = `Character Style: ${t.charStyleTitle}`;
+      document.querySelectorAll("#bizGrid [data-biz]").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.biz === bizId);
+      });
+    }
+
+    /* =========================================================================
+       4. LIVE DOM RENDERER
+       ========================================================================= */
+    const stageEl = document.getElementById("stage");
+    const stageFrameWrap = document.getElementById("stageFrameWrap");
+    const previewPane = document.getElementById("previewPane");
+    const bgLayer = document.getElementById("stageBgLayer");
+    const centerLayer = document.getElementById("stageCenterLayer");
+    const charLayer = document.getElementById("stageCharLayer");
+    const topLayer = document.getElementById("stageTopLayer");
+    const subLayer = document.getElementById("stageSubLayer");
+    const wipeOverlay = document.getElementById("wipeOverlay");
+    const wipeLabel = document.getElementById("wipeLabel");
+    let lastRenderedSceneKey = "";
+
+    function fitStageToViewport() {
+      const isClean = document.body.classList.contains("clean-mode");
+      const maxW = previewPane.clientWidth - (isClean ? 0 : 28);
+      const maxH = previewPane.clientHeight - (isClean ? 0 : 48);
+      const scale = Math.max(0.16, Math.min(maxW / 1080, maxH / 1920));
+      stageEl.style.transform = `scale(${scale})`;
+      stageFrameWrap.style.width = `${Math.round(1080 * scale)}px`;
+      stageFrameWrap.style.height = `${Math.round(1920 * scale)}px`;
+    }
+
+    function clipBandPolygon(s0, s1, W, H) {
+      const pts = [[0, 0], [W, 0], [W, H], [0, H]];
+      const clipGe = (poly, c) => {
+        const out = [];
+        for (let i = 0; i < poly.length; i++) {
+          const A = poly[i], B = poly[(i + 1) % poly.length];
+          const vA = A[0] / W + (H - A[1]) / H - c;
+          const vB = B[0] / W + (H - B[1]) / H - c;
+          if (vA >= 0) { out.push(A); if (vB < 0) out.push([A[0] + (vA / (vA - vB)) * (B[0] - A[0]), A[1] + (vA / (vA - vB)) * (B[1] - A[1])]); }
+          else if (vB >= 0) out.push([A[0] + (vA / (vA - vB)) * (B[0] - A[0]), A[1] + (vA / (vA - vB)) * (B[1] - A[1])]);
+        }
+        return out;
+      };
+      const clipLe = (poly, c) => {
+        const out = [];
+        for (let i = 0; i < poly.length; i++) {
+          const A = poly[i], B = poly[(i + 1) % poly.length];
+          const vA = c - (A[0] / W + (H - A[1]) / H);
+          const vB = c - (B[0] / W + (H - B[1]) / H);
+          if (vA >= 0) { out.push(A); if (vB < 0) out.push([A[0] + (vA / (vA - vB)) * (B[0] - A[0]), A[1] + (vA / (vA - vB)) * (B[1] - A[1])]); }
+          else if (vB >= 0) out.push([A[0] + (vA / (vA - vB)) * (B[0] - A[0]), A[1] + (vA / (vA - vB)) * (B[1] - A[1])]);
+        }
+        return out;
+      };
+      return clipLe(clipGe(pts, s0), s1);
+    }
+
+    function renderDomSubtitles(scene, elapsedMs, durMs) {
+      const words = String(scene.subtitle || "").trim().split(/\s+/).filter(Boolean);
+      const activeDur = durMs * 0.88;
+      const prog = clamp(elapsedMs / Math.max(400, activeDur), 0, 1);
+      const activeIdx = words.length ? Math.min(words.length - 1, Math.floor(prog * words.length)) : -1;
+      const key = `${scene.id}:${scene.subtitle}`;
+      if (subLayer.dataset.sceneKey !== key) {
+        subLayer.dataset.sceneKey = key;
+        subLayer.innerHTML = `<div class="subtitle-container">${words.map((w, i) => `<span class="sub-word" data-wi="${i}">${escapeXml(w)}</span>`).join("")}</div>`;
+      }
+      subLayer.querySelectorAll(".sub-word").forEach((el, i) => el.classList.toggle("active", i === activeIdx));
+    }
+
+    function buildDomTopHeader(scene, elapsedMs) {
+      if (scene.headerType === "pill") {
+        return `<div class="scene-header-wrap"><div class="top-banner-pill anim-spring">${escapeXml(scene.headerText)}</div></div>`;
+      } else if (scene.headerType === "yellow_left") {
+        let txt = scene.headerText;
+        if (scene.key === "multi_shop") txt = `${scene.headerText} #${Math.min(4, Math.floor(elapsedMs / 650) + 1)}`;
+        return `<div class="scene-header-wrap align-left"><div class="yellow-display-header" id="dynYellowHeader">${escapeXml(txt)}</div></div>`;
+      } else if (scene.headerType === "yellow_center") {
+        return `<div class="scene-header-wrap"><div class="yellow-display-header anim-spring" style="text-align:center;">${escapeXml(scene.headerText)}</div></div>`;
+      } else if (scene.headerType === "dual_callout") {
+        return `
+          <div class="scene-header-wrap" style="gap:16px; flex-wrap:wrap;">
+            <div class="top-banner-pill anim-spring" style="font-size:38px; padding:12px 28px;">${escapeXml(scene.bannerText)}</div>
+            <div class="anim-spring" style="animation-delay:200ms; background:#FFFFFF; color:#D94E34; border:5px solid #D94E34; border-radius:999px; padding:12px 28px; font-size:38px; font-weight:900; box-shadow:0 6px 0 #1C1410;">${escapeXml(scene.badgeText)}</div>
+          </div>`;
+      }
+      return "";
+    }
+
+    function renderDomSceneStructure(st) {
+      const { scene, sceneElapsedMs } = st;
+      const t = THEMES[currentBiz];
+      topLayer.innerHTML = buildDomTopHeader(scene, sceneElapsedMs);
+
+      if (scene.key === "hook") {
+        bgLayer.innerHTML = svgShopBackground(true, currentBiz);
+        centerLayer.innerHTML = `
+          <div style="position:absolute; top:485px; left:130px; width:820px;">
+            <div style="background:#FFFFFF; border:6px solid #1C1410; border-radius:34px; padding:34px 44px; box-shadow:0 16px 0 rgba(0,0,0,0.22); text-align:center;" class="anim-spring">
+              <div style="font-size:46px; font-weight:900; color:#D94E34; margin-bottom:12px;">📞 बार-बार एक ही कॉल...</div>
+              <div style="font-size:40px; font-weight:800; color:#1C1410; line-height:1.3;">"${escapeXml(t.hookQuote)}"</div>
+            </div>
+          </div>`;
+        charLayer.innerHTML = `<div style="position:absolute; left:359px; bottom:190px; width:362px;"><div class="char-bob-wrap"><div class="anim-char-up">${svgShopkeeper("worried", currentBiz)}</div></div></div>`;
+      } else if (scene.key === "multi_shop") {
+        bgLayer.innerHTML = svgStreetBackground(currentBiz);
+        centerLayer.innerHTML = "";
+        charLayer.innerHTML = `<div style="position:absolute; left:36px; bottom:210px;"><div class="char-bob-wrap"><div class="anim-char-up">${svgPresenter("holdingQR", currentBiz)}</div></div></div>`;
+      } else if (scene.key === "customer_enter") {
+        bgLayer.innerHTML = svgShopBackground(false, currentBiz);
+        centerLayer.innerHTML = `<div style="position:absolute; left:170px; top:865px;"><div class="anim-spring">${svgQRStandee(currentBiz)}</div></div>`;
+        charLayer.innerHTML = `<div style="position:absolute; right:40px; bottom:200px;"><div class="char-bob-wrap"><div class="anim-char-right">${svgCustomer("entering", currentBiz)}</div></div></div>`;
+      } else if (scene.key === "mobile_flow") {
+        bgLayer.innerHTML = svgShopBackground(true, currentBiz);
+        const pillsHtml = (scene.pills || []).map((p, i) => `<div class="green-step-pill anim-spring" style="animation-delay:${i * 220}ms;">${escapeXml(p)}</div>`).join("");
+        centerLayer.innerHTML = `
+          <div class="strip-3-pills">${pillsHtml}</div>
+          <div class="phone-mockup-wrap">
+            <div class="phone-mockup anim-spring" style="animation-delay:120ms;">
+              <div class="phone-screen">
+                <div class="phone-notch"></div>
+                <div class="phone-header">
+                  <span>${escapeXml(t.sampleShop)}</span>
+                  <span style="font-size:23px; background:rgba(0,0,0,0.22); padding:4px 14px; border-radius:999px;">${escapeXml(CONFIG.brandName)}</span>
+                </div>
+                <div class="phone-body">
+                  <div class="ui-box-card" style="display:flex; justify-content:space-between; align-items:center;">
+                    <div>
+                      <div style="font-size:33px; font-weight:900; color:#1C1410;">🧾 ${escapeXml(t.sampleOrder)}</div>
+                      <div style="font-size:25px; font-weight:700; color:#475569;">${escapeXml(t.sampleMeta)}</div>
+                    </div>
+                    <div style="background:#3B9A6E; color:#fff; padding:8px 18px; border-radius:999px; font-size:24px; font-weight:800; border:3px solid #1C1410; white-space:nowrap;">स्कैन ✓</div>
+                  </div>
+                  <div class="ui-box-card" style="display:flex; justify-content:space-between; align-items:center;">
+                    <span style="font-size:30px; font-weight:800; color:#1C1410;">भाषा चुनें</span>
+                    <div style="display:flex; gap:8px; font-size:24px; font-weight:800;">
+                      <span style="background:#fff; border:3px solid #1C1410; padding:6px 14px; border-radius:12px;">EN</span>
+                      <span style="background:#fff; border:3px solid #1C1410; padding:6px 14px; border-radius:12px;">मराठी</span>
+                      <span style="background:#FFD23F; border:3px solid #1C1410; padding:6px 14px; border-radius:12px;">हिन्दी ✓</span>
+                    </div>
+                  </div>
+                  <div style="display:flex; justify-content:space-between; align-items:center; padding:4px 8px;">
+                    <span style="font-size:32px; font-weight:800; color:#475569;">खर्च</span>
+                    <span style="font-size:38px; font-weight:900; color:${t.primary};">${escapeXml(t.samplePrice)}</span>
+                  </div>
+                  <div style="background:#3B9A6E; color:#FFFFFF; text-align:center; padding:20px; border-radius:22px; border:5px solid #1C1410; font-size:36px; font-weight:900; box-shadow:0 6px 0 #1C1410;">WhatsApp पे जुड़ें ✓</div>
+                </div>
+              </div>
+            </div>
+          </div>`;
+        charLayer.innerHTML = `<div style="position:absolute; right:26px; bottom:190px;"><div class="char-bob-wrap"><div class="anim-char-up">${svgCustomer("happy", currentBiz)}</div></div></div>`;
+      } else if (scene.key === "desktop_dashboard") {
+        bgLayer.innerHTML = svgShopBackground(false, currentBiz);
+        centerLayer.innerHTML = `
+          <div class="monitor-unit">
+            <div class="anim-spring">
+              <div class="monitor-screen-frame">
+                <div class="monitor-inner">
+                  <div style="background:${t.primary}; color:#FFFFFF; padding:16px 22px; font-size:28px; font-weight:900; border-bottom:4px solid #1C1410; display:flex; justify-content:space-between;">
+                    <span>${escapeXml(CONFIG.brandName)} — नए ऑर्डर</span><span>● Live</span>
+                  </div>
+                  <div style="padding:22px; background:#FFFDF9; display:flex; flex-direction:column; gap:16px;">
+                    <div style="background:#F5EFE6; border:4px solid #1C1410; border-radius:20px; padding:18px; display:flex; justify-content:space-between; align-items:center; gap:12px;">
+                      <div>
+                        <div style="font-size:32px; font-weight:900; color:#1C1410;"><span style="display:inline-block; width:16px; height:16px; background:#3B9A6E; border-radius:50%; margin-right:8px;"></span>${escapeXml(t.sampleOrder)}</div>
+                        <div style="font-size:23px; font-weight:700; color:#475569; margin-top:4px;">${escapeXml(t.sampleCustomer)} • हिन्दी अलर्ट • अभी</div>
+                      </div>
+                      <div style="position:relative; flex-shrink:0;">
+                        <div style="position:absolute; inset:-10px; border:5px solid #3B9A6E; border-radius:22px; animation:clickRing 1.3s ease-out infinite;"></div>
+                        <div style="background:#3B9A6E; color:#FFFFFF; border:4px solid #1C1410; border-radius:16px; padding:12px 20px; font-size:26px; font-weight:900; box-shadow:0 5px 0 #1C1410; white-space:nowrap;">✓ Completed</div>
+                      </div>
+                    </div>
+                    <div style="display:flex; justify-content:space-between; font-size:23px; font-weight:800; color:#3B9A6E; padding:0 4px;">
+                      <span>✓ ग्राहक को अलर्ट गया</span><span>⭐ Google Review लिंक</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="monitor-stand"></div>
+              <div class="monitor-base"></div>
+            </div>
+          </div>
+          <div style="position:absolute; right:26px; top:735px; transform:scale(0.95); transform-origin:bottom right;"><div class="anim-spring">${svgPrinter(false, currentBiz)}</div></div>`;
+        charLayer.innerHTML = `<div style="position:absolute; left:40px; bottom:210px;"><div class="char-bob-wrap"><div class="anim-char-up">${svgShopkeeper("relaxed", currentBiz)}</div></div></div>`;
+      } else if (scene.key === "future_vision") {
+        bgLayer.innerHTML = svgNightSky(false);
+        centerLayer.innerHTML = `
+          <div style="position:absolute; left:70px; top:340px; width:940px; height:760px;">
+            <div class="anim-spring" style="position:relative; width:940px; height:760px;">
+              <svg width="940" height="760" viewBox="0 0 940 760" xmlns="http://www.w3.org/2000/svg">
+                <path d="M180 510 C80 510 35 430 65 345 C40 245 120 160 225 170 C275 80 415 55 510 115 C600 45 755 85 780 185 C875 190 925 275 885 365 C925 450 865 535 765 520 C710 575 585 585 505 540 C425 585 280 585 215 530 Z" fill="#FFFFFF" stroke="#1C1410" stroke-width="8" stroke-linejoin="round"/>
+                <circle cx="670" cy="612" r="34" fill="#FFFFFF" stroke="#1C1410" stroke-width="7"/>
+                <circle cx="742" cy="680" r="22" fill="#FFFFFF" stroke="#1C1410" stroke-width="6"/>
+                <circle cx="792" cy="730" r="14" fill="#FFFFFF" stroke="#1C1410" stroke-width="5"/>
+              </svg>
+              <div style="position:absolute; left:115px; top:165px; text-align:center;">${svgMiniPhoneVision(currentBiz)}<div style="font-size:32px; font-weight:900; color:#1C1410; margin-top:4px;">ऑटो अलर्ट</div></div>
+              <svg width="170" height="120" viewBox="0 0 170 120" style="position:absolute; left:345px; top:235px;">
+                <path d="M12 80 Q85 10 144 58" fill="none" stroke="#F26522" stroke-width="14" stroke-linecap="round"/>
+                <path d="M124 32 L156 64 L112 76" fill="none" stroke="#F26522" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <div style="position:absolute; right:95px; top:170px; text-align:center;">${svgPrinter(true, currentBiz)}<div style="font-size:32px; font-weight:900; color:#3B9A6E; margin-top:-6px;">Google रिव्यू बूस्ट!</div></div>
+            </div>
+          </div>`;
+        charLayer.innerHTML = `<div style="position:absolute; right:40px; bottom:210px;"><div class="char-bob-wrap"><div class="anim-char-up">${svgShopkeeper("thinking", currentBiz)}</div></div></div>`;
+      } else if (scene.key === "teaser_lock") {
+        bgLayer.innerHTML = svgNightSky(true);
+        const colors = [t.primary, "#2E86DE", "#3B9A6E", "#8E44AD"];
+        const cardsHtml = t.shops4.map((name, i) => `
+          <div class="mini-shop-card anim-spring" style="animation-delay:${220 + i * 240}ms;">
+            <div class="mini-check-badge">✓</div>
+            <div style="height:26px; border-radius:10px; background:${colors[i]}; border:3px solid #1C1410; margin-bottom:12px;"></div>
+            <div style="width:68px; height:68px; margin:0 auto 10px; border:4px solid #1C1410; border-radius:12px; display:grid; grid-template-columns:1fr 1fr; gap:6px; padding:10px;">
+              <span style="background:#1C1410;"></span><span style="background:#1C1410;"></span>
+              <span style="background:#1C1410;"></span><span style="background:${colors[i]};"></span>
+            </div>
+            <div style="font-size:24px; font-weight:900; color:#1C1410; line-height:1.15;">${escapeXml(name)}</div>
+          </div>`).join("");
+        centerLayer.innerHTML = `
+          <div class="teaser-stamp-wrap"><div class="teaser-stamp anim-spring" style="animation-delay:180ms;">${escapeXml(scene.stampText)}</div></div>
+          <div class="teaser-card-wrap">
+            <div class="teaser-card anim-spring">
+              <svg width="890" height="520" viewBox="0 0 890 520" style="position:absolute; inset:0; pointer-events:none;">
+                <line x1="-20" y1="30" x2="910" y2="490" stroke="#94A3B8" stroke-width="22" stroke-dasharray="32 14"/>
+                <line x1="-20" y1="30" x2="910" y2="490" stroke="#1C1410" stroke-width="6" stroke-dasharray="32 14"/>
+                <line x1="910" y1="30" x2="-20" y2="490" stroke="#94A3B8" stroke-width="22" stroke-dasharray="32 14"/>
+                <line x1="910" y1="30" x2="-20" y2="490" stroke="#1C1410" stroke-width="6" stroke-dasharray="32 14"/>
+              </svg>
+              <div style="position:relative; z-index:2; margin-top:10px;">${svgPadlock()}</div>
+              <div style="position:relative; z-index:2; font-size:52px; font-weight:900; color:#FFFFFF; -webkit-text-stroke:4px #1C1410; paint-order:stroke fill;">${escapeXml(scene.cardTitle)}</div>
+            </div>
+          </div>
+          <div class="shop-4-row">${cardsHtml}</div>`;
+        charLayer.innerHTML = "";
+      } else if (scene.key === "outro_cta") {
+        bgLayer.innerHTML = svgShopBackground(true, currentBiz) + `<div style="position:absolute; inset:0;">${svgSunburstOverlay()}</div>`;
+        centerLayer.innerHTML = `
+          <div style="position:absolute; left:350px; top:315px; width:380px; filter:drop-shadow(0 0 28px rgba(255,210,63,0.75));"><div class="anim-spring">${svgQRStandee(currentBiz)}</div></div>
+          <div style="position:absolute; left:120px; top:805px; width:840px; display:flex; flex-direction:column; align-items:center; gap:20px;">
+            <div class="anim-pulse" style="background:${t.primary}; color:#FFFFFF; border:6px solid #1C1410; border-radius:999px; padding:20px 58px; font-size:54px; font-weight:900; box-shadow:0 9px 0 #1C1410;">${escapeXml(scene.ctaText)}</div>
+            <div class="anim-spring" style="animation-delay:150ms; background:#FFFFFF; color:#1C1410; border:5px solid #1C1410; border-radius:999px; padding:16px 44px; font-size:36px; font-weight:900; box-shadow:0 7px 0 #1C1410;">${escapeXml(scene.dmText)}</div>
+            <div class="anim-spring" style="animation-delay:280ms; background:#141824; color:#FFFFFF; border:5px solid #FFD23F; border-radius:999px; padding:14px 40px; font-size:32px; font-weight:800; box-shadow:0 6px 0 #1C1410;">${escapeXml(scene.handleText)}</div>
+          </div>`;
+        charLayer.innerHTML = `
+          <div style="position:absolute; left:24px; bottom:200px;"><div class="char-bob-wrap"><div class="anim-char-up">${svgPresenter("waving", currentBiz)}</div></div></div>
+          <div style="position:absolute; right:24px; bottom:200px;"><div class="char-bob-wrap"><div class="anim-char-up">${svgShopkeeper("relaxed", currentBiz)}</div></div></div>`;
+      }
+    }
+
+    function renderDomAtTime(ms) {
+      const st = getTimelineState(ms);
+      const sceneKey = `${currentBiz}:${st.sceneIndex}:${st.scene.key}:${MOTION_STATE.preset}`;
+      if (lastRenderedSceneKey !== sceneKey) {
+        lastRenderedSceneKey = sceneKey;
+        renderDomSceneStructure(st);
+      }
+
+      if (MOTION_STATE.enableCameraZoom) {
+        const z = 1 + (st.sceneElapsedMs / st.sceneDurationMs) * 0.032;
+        bgLayer.style.transform = `scale(${z.toFixed(4)})`;
+      } else {
+        bgLayer.style.transform = "scale(1)";
+      }
+
+      if (st.scene.key === "multi_shop") {
+        const hdr = document.getElementById("dynYellowHeader");
+        if (hdr) hdr.textContent = `${st.scene.headerText} #${Math.min(4, Math.floor(st.sceneElapsedMs / 650) + 1)}`;
+      }
+
+      if (st.inWipe) {
+        const wp = st.wipeProgress;
+        const s0 = wp < 0.5 ? -0.35 : -0.35 + ((wp - 0.5) * 2) * 2.55;
+        const s1 = wp < 0.5 ? -0.35 + (wp * 2) * 2.55 : 2.35;
+        const poly = clipBandPolygon(s0, s1, 1080, 1920);
+        wipeOverlay.style.display = "flex";
+        wipeOverlay.style.clipPath = `polygon(${poly.map(([px, py]) => `${(px / 1080 * 100).toFixed(2)}% ${(py / 1920 * 100).toFixed(2)}%`).join(",")})`;
+        wipeLabel.textContent = st.scene.label || "";
+      } else {
+        wipeOverlay.style.display = "none";
+      }
+
+      renderDomSubtitles(st.scene, st.sceneElapsedMs, st.sceneDurationMs);
+      updateChrome(st);
+    }
+
+    /* =========================================================================
+       5. OFFSCREEN CANVAS 2D RENDERER (MATCHING DOM + MOTION + AVATAR)
+       ========================================================================= */
+    const svgImgCache = new Map();
+    let cachedAvatarImg = null;
+
+    function loadAvatarImage() {
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => { cachedAvatarImg = img; resolve(img); };
+        img.onerror = () => resolve(null);
+        img.src = CREATOR_AVATAR_DATA_URL;
+      });
+    }
+
+    function svgToImage(cacheKey, svgMarkup) {
+      if (svgImgCache.has(cacheKey)) return Promise.resolve(svgImgCache.get(cacheKey));
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => { svgImgCache.set(cacheKey, img); resolve(img); };
+        img.onerror = () => resolve(null);
+        img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svgMarkup)}`;
+      });
+    }
+
+    async function preloadSvgAssets(bizId = currentBiz) {
+      await loadAvatarImage();
+      const jobs = [
+        svgToImage(`${bizId}:bgSharp`, svgShopBackground(false, bizId)),
+        svgToImage(`${bizId}:bgBlur`, svgShopBackground(true, bizId)),
+        svgToImage(`${bizId}:bgStreet`, svgStreetBackground(bizId)),
+        svgToImage(`common:bgNight`, svgNightSky(false)),
+        svgToImage(`common:bgNightRays`, svgNightSky(true)),
+        svgToImage(`common:sunburst`, svgSunburstOverlay()),
+        svgToImage(`${bizId}:qrStandee`, svgQRStandee(bizId)),
+        svgToImage(`${bizId}:printerPlain`, svgPrinter(false, bizId)),
+        svgToImage(`${bizId}:printerSpark`, svgPrinter(true, bizId)),
+        svgToImage(`${bizId}:sk_worried`, svgShopkeeper("worried", bizId)),
+        svgToImage(`${bizId}:sk_relaxed`, svgShopkeeper("relaxed", bizId)),
+        svgToImage(`${bizId}:sk_thinking`, svgShopkeeper("thinking", bizId)),
+        svgToImage(`${bizId}:pr_holdingQR`, svgPresenter("holdingQR", bizId)),
+        svgToImage(`${bizId}:pr_waving`, svgPresenter("waving", bizId)),
+        svgToImage(`${bizId}:cu_entering`, svgCustomer("entering", bizId)),
+        svgToImage(`${bizId}:cu_happy`, svgCustomer("happy", bizId)),
+        svgToImage(`common:padlock`, svgPadlock()),
+        svgToImage(`${bizId}:miniPhone`, svgMiniPhoneVision(bizId))
+      ];
+      await Promise.all(jobs);
+    }
+
+    function roundRectPath(ctx, x, y, w, h, r) {
+      const rr = Math.min(r, w / 2, h / 2);
+      ctx.beginPath();
+      ctx.moveTo(x + rr, y);
+      ctx.arcTo(x + w, y, x + w, y + h, rr);
+      ctx.arcTo(x + w, y + h, x, y + h, rr);
+      ctx.arcTo(x, y + h, x, y, rr);
+      ctx.arcTo(x, y, x + w, y, rr);
+      ctx.closePath();
+    }
+
+    function drawBox(ctx, x, y, w, h, r, fill, stroke = "#1C1410", lineW = 5, shadowY = 0) {
+      if (shadowY > 0) {
+        ctx.save();
+        roundRectPath(ctx, x, y + shadowY, w, h, r);
+        ctx.fillStyle = stroke;
+        ctx.fill();
+        ctx.restore();
+      }
+      ctx.save();
+      roundRectPath(ctx, x, y, w, h, r);
+      ctx.fillStyle = fill;
+      ctx.fill();
+      if (lineW > 0) { ctx.lineWidth = lineW; ctx.strokeStyle = stroke; ctx.stroke(); }
+      ctx.restore();
+    }
+
+    function drawOutlinedText(ctx, text, x, y, font, fill, stroke, strokeW, shadowY = 0, align = "center") {
+      ctx.save();
+      ctx.font = font;
+      ctx.textAlign = align;
+      ctx.textBaseline = "middle";
+      ctx.lineJoin = "round";
+      if (shadowY > 0) { ctx.fillStyle = stroke; ctx.fillText(text, x, y + shadowY); }
+      ctx.lineWidth = strokeW * 2;
+      ctx.strokeStyle = stroke;
+      ctx.strokeText(text, x, y);
+      ctx.fillStyle = fill;
+      ctx.fillText(text, x, y);
+      ctx.restore();
+    }
+
+    function drawTopLeftCreatorAndHeader(ctx, scene, elapsedMs, t) {
+      const FONT = '"Baloo 2", "Noto Sans Devanagari", sans-serif';
+      // 1. Curved top-left corner ribbon glow
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(0, 0); ctx.lineTo(640, 0); ctx.quadraticCurveTo(560, 170, 0, 210); ctx.closePath();
+      const g = ctx.createLinearGradient(0, 0, 580, 200);
+      g.addColorStop(0, t.primary + "55");
+      g.addColorStop(0.6, t.bright + "2E");
+      g.addColorStop(1, "rgba(255,255,255,0)");
+      ctx.fillStyle = g;
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(0, 145); ctx.quadraticCurveTo(330, 145, 390, 0);
+      ctx.strokeStyle = t.primary + "50";
+      ctx.lineWidth = 4;
+      ctx.stroke();
+      ctx.restore();
+
+      // 2. Top-Left Stylish Creator Pill (@coredevsushant + Avatar)
+      const pillX = 36, pillY = 26, pillW = 365, pillH = 82;
+      ctx.save();
+      const grad = ctx.createLinearGradient(pillX, pillY, pillX + pillW, pillY + pillH);
+      grad.addColorStop(0, "#161B18");
+      grad.addColorStop(1, t.primary);
+      roundRectPath(ctx, pillX, pillY, pillW, pillH, 41);
+      ctx.fillStyle = grad;
+      ctx.fill();
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = t.highlight;
+      ctx.stroke();
+
+      if (cachedAvatarImg) {
+        const ax = pillX + 42, ay = pillY + 41, ar = 32;
+        ctx.save();
+        ctx.beginPath(); ctx.arc(ax, ay, ar, 0, Math.PI * 2); ctx.clip();
+        ctx.drawImage(cachedAvatarImg, ax - ar, ay - ar, ar * 2, ar * 2);
+        ctx.restore();
+        ctx.beginPath(); ctx.arc(ax, ay, ar, 0, Math.PI * 2);
+        ctx.lineWidth = 3; ctx.strokeStyle = "#FBBF24"; ctx.stroke();
+      }
+      ctx.fillStyle = "#FFFFFF";
+      ctx.font = `800 28px ${FONT}`;
+      ctx.textAlign = "left";
+      ctx.textBaseline = "middle";
+      ctx.fillText(CONFIG.creatorHandle, pillX + 88, pillY + 30);
+      ctx.fillStyle = t.highlight;
+      ctx.font = `700 18px ${FONT}`;
+      ctx.fillText(`${CONFIG.brandName} • ${CONFIG.city}`, pillX + 88, pillY + 58);
+      ctx.restore();
+
+      // 3. Top-Right Segment Badge Pill
+      const segTxt = `${t.icon} ${t.label}`;
+      ctx.save();
+      ctx.font = `900 24px ${FONT}`;
+      const sw = ctx.measureText(segTxt).width + 54;
+      drawBox(ctx, 1080 - 36 - sw, 34, sw, 56, 28, "rgba(255,255,255,0.96)", "#1C1410", 4, 6);
+      ctx.fillStyle = t.primary;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(segTxt, 1080 - 36 - sw / 2, 63);
+      ctx.restore();
+
+      // 4. Scene Header directly below (top: 152px)
+      if (scene.headerType === "pill") {
+        ctx.save();
+        ctx.font = `900 42px ${FONT}`;
+        const bw = ctx.measureText(scene.headerText).width + 82;
+        drawBox(ctx, 540 - bw / 2, 152, bw, 80, 40, t.primary, "#1C1410", 5, 8);
+        ctx.fillStyle = "#FFFFFF";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(scene.headerText, 540, 193);
+        ctx.restore();
+      } else if (scene.headerType === "yellow_left") {
+        let txt = scene.headerText;
+        if (scene.key === "multi_shop") txt = `${scene.headerText} #${Math.min(4, Math.floor(elapsedMs / 650) + 1)}`;
+        drawOutlinedText(ctx, txt, 56, 198, `900 72px ${FONT}`, "#FFD23F", "#1C1410", 7, 7, "left");
+      } else if (scene.headerType === "yellow_center") {
+        drawOutlinedText(ctx, scene.headerText, 540, 198, `900 72px ${FONT}`, "#FFD23F", "#1C1410", 7, 7, "center");
+      } else if (scene.headerType === "dual_callout") {
+        ctx.save();
+        ctx.font = `900 38px ${FONT}`;
+        const w1 = ctx.measureText(scene.bannerText).width + 60;
+        const w2 = ctx.measureText(scene.badgeText).width + 60;
+        const x1 = 540 - (w1 + w2 + 16) / 2;
+        drawBox(ctx, x1, 152, w1, 72, 36, t.primary, "#1C1410", 5, 7);
+        ctx.fillStyle = "#FFFFFF"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.fillText(scene.bannerText, x1 + w1 / 2, 189);
+        drawBox(ctx, x1 + w1 + 16, 152, w2, 72, 36, "#FFFFFF", "#D94E34", 5, 7);
+        ctx.fillStyle = "#D94E34";
+        ctx.fillText(scene.badgeText, x1 + w1 + 16 + w2 / 2, 189);
+        ctx.restore();
+      }
+    }
+
+    function drawSubtitlesCanvas(ctx, scene, elapsedMs, durMs) {
+      const words = String(scene.subtitle || "").trim().split(/\s+/).filter(Boolean);
+      if (!words.length) return;
+      const FONT = '"Baloo 2", "Noto Sans Devanagari", sans-serif';
+      const activeIdx = Math.min(words.length - 1, Math.floor(clamp(elapsedMs / Math.max(400, durMs * 0.88), 0, 1) * words.length));
+
+      ctx.save();
+      ctx.font = `900 56px ${FONT}`;
+      const maxW = 960, spaceW = 18;
+      const lines = [];
+      let line = [], lineW = 0;
+      words.forEach((w, idx) => {
+        const ww = ctx.measureText(w).width;
+        if (line.length && lineW + spaceW + ww > maxW) { lines.push(line); line = [{ text: w, idx, w: ww }]; lineW = ww; }
+        else { line.push({ text: w, idx, w: ww }); lineW += (line.length > 1 ? spaceW : 0) + ww; }
+      });
+      if (line.length) lines.push(line);
+
+      const lineH = 74;
+      const startY = 1920 - 150 - (lines.length - 1) * lineH - 28;
+      lines.forEach((ln, li) => {
+        const totalLW = ln.reduce((a, b) => a + b.w, 0) + (ln.length - 1) * spaceW;
+        let x = 540 - totalLW / 2;
+        const y = startY + li * lineH;
+        ln.forEach((item) => {
+          const isAct = item.idx === activeIdx;
+          ctx.save();
+          ctx.translate(x + item.w / 2, y);
+          if (isAct) ctx.scale(1.08, 1.08);
+          drawOutlinedText(ctx, item.text, 0, 0, `900 56px ${FONT}`, isAct ? "#FFD23F" : "#FFFFFF", "#111111", 6, 6, "center");
+          ctx.restore();
+          x += item.w + spaceW;
+        });
+      });
+      ctx.restore();
+    }
+
+    function renderFrameToCanvas(ctx, ms) {
+      const st = getTimelineState(ms);
+      const { scene, sceneElapsedMs: ce, sceneDurationMs: dur } = st;
+      const t = THEMES[currentBiz];
+      const FONT = '"Baloo 2", "Noto Sans Devanagari", sans-serif';
+      ctx.clearRect(0, 0, 1080, 1920);
+
+      // 1. Background + optional Camera Zoom
+      const bgMap = {
+        hook: `${currentBiz}:bgBlur`, multi_shop: `${currentBiz}:bgStreet`, customer_enter: `${currentBiz}:bgSharp`,
+        mobile_flow: `${currentBiz}:bgBlur`, desktop_dashboard: `${currentBiz}:bgSharp`,
+        future_vision: `common:bgNight`, teaser_lock: `common:bgNightRays`, outro_cta: `${currentBiz}:bgBlur`
+      };
+      const bgImg = svgImgCache.get(bgMap[scene.key] || `${currentBiz}:bgSharp`);
+      if (bgImg) {
+        const z = MOTION_STATE.enableCameraZoom ? 1 + (ce / dur) * 0.032 : 1;
+        ctx.save();
+        ctx.translate(540, 960);
+        ctx.scale(z, z);
+        ctx.drawImage(bgImg, -540, -960, 1080, 1920);
+        ctx.restore();
+      }
+      if (scene.key === "outro_cta") {
+        const sun = svgImgCache.get("common:sunburst");
+        if (sun) ctx.drawImage(sun, 0, 0, 1080, 1920);
+      }
+
+      // 2. Center Focal Zone + Characters
+      const charPop = easeOutBack(ce / 420);
+      const bobY = MOTION_STATE.enableCharBob ? Math.sin((ms / 2200) * Math.PI * 2) * 8 : 0;
+
+      if (scene.key === "hook") {
+        const sc = easeOutBack(ce / 450);
+        ctx.save();
+        ctx.translate(540, 600); ctx.scale(sc, sc);
+        drawBox(ctx, -410, -110, 820, 220, 34, "#FFFFFF", "#1C1410", 6, 12);
+        ctx.font = `900 46px ${FONT}`; ctx.fillStyle = "#D94E34"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.fillText("📞 बार-बार एक ही कॉल...", 0, -40);
+        ctx.font = `800 40px ${FONT}`; ctx.fillStyle = "#1C1410";
+        ctx.fillText(`"${t.hookQuote}"`, 0, 38);
+        ctx.restore();
+
+        const sk = svgImgCache.get(`${currentBiz}:sk_worried`);
+        if (sk) ctx.drawImage(sk, 359, 1920 - 190 - 410 + (1 - charPop) * 120 + bobY, 362, 410);
+      } else if (scene.key === "multi_shop") {
+        const pr = svgImgCache.get(`${currentBiz}:pr_holdingQR`);
+        if (pr) ctx.drawImage(pr, 36, 1920 - 210 - 410 + (1 - charPop) * 120 + bobY, 390, 410);
+      } else if (scene.key === "customer_enter") {
+        const stnd = svgImgCache.get(`${currentBiz}:qrStandee`);
+        if (stnd) {
+          const sc = easeOutBack(ce / 420);
+          ctx.save(); ctx.translate(360, 1100); ctx.scale(sc, sc);
+          ctx.drawImage(stnd, -190, -235, 380, 470); ctx.restore();
+        }
+        const cu = svgImgCache.get(`${currentBiz}:cu_entering`);
+        if (cu) ctx.drawImage(cu, 1080 - 40 - 356 + (1 - easeOutBack(ce / 480)) * 180, 1920 - 200 - 410 + bobY, 356, 410);
+      } else if (scene.key === "mobile_flow") {
+        const pills = scene.pills || [];
+        ctx.save(); ctx.font = `800 32px ${FONT}`;
+        const widths = pills.map((p) => ctx.measureText(p).width + 56);
+        let px = 540 - (widths.reduce((a, b) => a + b, 0) + (pills.length - 1) * 16) / 2;
+        pills.forEach((p, i) => {
+          const ps = easeOutBack((ce - i * 220) / 360);
+          if (ps > 0.02) {
+            ctx.save(); ctx.translate(px + widths[i] / 2, 348); ctx.scale(ps, ps);
+            drawBox(ctx, -widths[i] / 2, -32, widths[i], 64, 32, "#3B9A6E", "#1C1410", 4, 6);
+            ctx.fillStyle = "#FFFFFF"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(p, 0, 1);
+            ctx.restore();
+          }
+          px += widths[i] + 16;
+        });
+        ctx.restore();
+
+        const phScale = easeOutBack((ce - 120) / 420);
+        ctx.save(); ctx.translate(540, 770); ctx.rotate(-4 * Math.PI / 180); ctx.scale(phScale, phScale);
+        drawBox(ctx, -315, -340, 630, 680, 56, "#1C1410", "#1C1410", 5, 0);
+        drawBox(ctx, -295, -320, 590, 640, 40, "#FFFDF9", "#1C1410", 4, 0);
+        drawBox(ctx, -95, -320, 190, 24, 12, "#1C1410", "#1C1410", 0, 0);
+        drawBox(ctx, -295, -288, 590, 82, 0, t.primary, "#1C1410", 4, 0);
+        ctx.font = `800 29px ${FONT}`; ctx.fillStyle = "#FFFFFF"; ctx.textAlign = "left"; ctx.textBaseline = "middle";
+        ctx.fillText(t.sampleShop, -270, -247);
+        ctx.textAlign = "right"; ctx.fillText(CONFIG.brandName, 270, -247);
+
+        drawBox(ctx, -268, -180, 536, 118, 22, "#F5EFE6", "#1C1410", 4, 0);
+        ctx.textAlign = "left"; ctx.font = `900 33px ${FONT}`; ctx.fillStyle = "#1C1410";
+        ctx.fillText(`🧾 ${t.sampleOrder}`, -242, -138);
+        ctx.font = `700 25px ${FONT}`; ctx.fillStyle = "#475569"; ctx.fillText(t.sampleMeta, -242, -94);
+        drawBox(ctx, 115, -150, 130, 52, 26, "#3B9A6E", "#1C1410", 3, 0);
+        ctx.fillStyle = "#FFFFFF"; ctx.textAlign = "center"; ctx.font = `800 24px ${FONT}`; ctx.fillText("स्कैन ✓", 180, -123);
+
+        drawBox(ctx, -268, -40, 536, 102, 22, "#F5EFE6", "#1C1410", 4, 0);
+        ctx.textAlign = "left"; ctx.font = `800 30px ${FONT}`; ctx.fillStyle = "#1C1410"; ctx.fillText("भाषा चुनें", -242, 11);
+        drawBox(ctx, -56, -14, 70, 50, 12, "#FFFFFF", "#1C1410", 3, 0);
+        drawBox(ctx, 24, -14, 96, 50, 12, "#FFFFFF", "#1C1410", 3, 0);
+        drawBox(ctx, 130, -14, 118, 50, 12, "#FFD23F", "#1C1410", 3, 0);
+        ctx.font = `800 23px ${FONT}`; ctx.textAlign = "center";
+        ctx.fillText("EN", -21, 12); ctx.fillText("मराठी", 72, 12); ctx.fillText("हिन्दी ✓", 189, 12);
+
+        ctx.textAlign = "left"; ctx.font = `800 32px ${FONT}`; ctx.fillStyle = "#475569"; ctx.fillText("खर्च", -255, 118);
+        ctx.textAlign = "right"; ctx.font = `900 38px ${FONT}`; ctx.fillStyle = t.primary; ctx.fillText(t.samplePrice, 255, 118);
+        drawBox(ctx, -268, 175, 536, 98, 22, "#3B9A6E", "#1C1410", 5, 6);
+        ctx.fillStyle = "#FFFFFF"; ctx.textAlign = "center"; ctx.font = `900 36px ${FONT}`; ctx.fillText("WhatsApp पे जुड़ें ✓", 0, 226);
+        ctx.restore();
+
+        const cuH = svgImgCache.get(`${currentBiz}:cu_happy`);
+        if (cuH) ctx.drawImage(cuH, 1080 - 26 - 356, 1920 - 190 - 410 + (1 - charPop) * 120 + bobY, 356, 410);
+      } else if (scene.key === "desktop_dashboard") {
+        const sc = easeOutBack(ce / 420);
+        ctx.save(); ctx.translate(364, 650); ctx.scale(sc, sc);
+        drawBox(ctx, -320, -205, 640, 350, 28, "#1C1410", "#1C1410", 5, 0);
+        drawBox(ctx, -304, -189, 608, 318, 16, "#FFFDF9", "#1C1410", 3, 0);
+        drawBox(ctx, -304, -189, 608, 70, 14, t.primary, "#1C1410", 4, 0);
+        ctx.font = `900 28px ${FONT}`; ctx.fillStyle = "#FFFFFF"; ctx.textAlign = "left"; ctx.textBaseline = "middle";
+        ctx.fillText(`${CONFIG.brandName} — नए ऑर्डर`, -280, -154); ctx.textAlign = "right"; ctx.fillText("● Live", 280, -154);
+
+        drawBox(ctx, -280, -94, 560, 134, 20, "#F5EFE6", "#1C1410", 4, 0);
+        ctx.fillStyle = "#3B9A6E"; ctx.beginPath(); ctx.arc(-250, -45, 9, 0, Math.PI * 2); ctx.fill();
+        ctx.textAlign = "left"; ctx.font = `900 32px ${FONT}`; ctx.fillStyle = "#1C1410"; ctx.fillText(t.sampleOrder, -230, -44);
+        ctx.font = `700 23px ${FONT}`; ctx.fillStyle = "#475569"; ctx.fillText(`${t.sampleCustomer} • हिन्दी अलर्ट • अभी`, -254, 2);
+
+        const ringP = (ce % 1300) / 1300;
+        ctx.save(); ctx.globalAlpha = 1 - ringP; ctx.strokeStyle = "#3B9A6E"; ctx.lineWidth = 5;
+        roundRectPath(ctx, 44 - ringP * 24, -66 - ringP * 24, 212 + ringP * 48, 78 + ringP * 48, 22); ctx.stroke(); ctx.restore();
+        drawBox(ctx, 44, -66, 212, 78, 16, "#3B9A6E", "#1C1410", 4, 5);
+        ctx.fillStyle = "#FFFFFF"; ctx.textAlign = "center"; ctx.font = `900 26px ${FONT}`; ctx.fillText("✓ Completed", 150, -26);
+
+        ctx.font = `800 23px ${FONT}`; ctx.fillStyle = "#3B9A6E";
+        ctx.textAlign = "left"; ctx.fillText("✓ ग्राहक को अलर्ट गया", -274, 88);
+        ctx.textAlign = "right"; ctx.fillText("⭐ Google Review लिंक", 274, 88);
+        drawBox(ctx, -55, 145, 110, 58, 0, "#475569", "#1C1410", 5, 0);
+        drawBox(ctx, -120, 203, 240, 24, 12, "#334155", "#1C1410", 5, 0);
+        ctx.restore();
+
+        const prn = svgImgCache.get(`${currentBiz}:printerPlain`);
+        if (prn) ctx.drawImage(prn, 1080 - 26 - 314, 750, 314, 275);
+        const skR = svgImgCache.get(`${currentBiz}:sk_relaxed`);
+        if (skR) ctx.drawImage(skR, 40, 1920 - 210 - 410 + (1 - charPop) * 120 + bobY, 362, 410);
+      } else if (scene.key === "future_vision") {
+        const cs = easeOutBack(ce / 440);
+        ctx.save(); ctx.translate(540, 700); ctx.scale(cs, cs); ctx.translate(-470, -360);
+        ctx.save();
+        const cloudPath = new Path2D("M180 510 C80 510 35 430 65 345 C40 245 120 160 225 170 C275 80 415 55 510 115 C600 45 755 85 780 185 C875 190 925 275 885 365 C925 450 865 535 765 520 C710 575 585 585 505 540 C425 585 280 585 215 530 Z");
+        ctx.fillStyle = "#FFFFFF"; ctx.fill(cloudPath); ctx.lineWidth = 8; ctx.strokeStyle = "#1C1410"; ctx.stroke(cloudPath);
+        [[670, 612, 34], [742, 680, 22], [792, 730, 14]].forEach(([cx, cy, cr]) => {
+          ctx.beginPath(); ctx.arc(cx, cy, cr, 0, Math.PI * 2); ctx.fillStyle = "#FFFFFF"; ctx.fill(); ctx.lineWidth = 6; ctx.stroke();
+        });
+        ctx.restore();
+        const mp = svgImgCache.get(`${currentBiz}:miniPhone`);
+        if (mp) ctx.drawImage(mp, 115, 165, 210, 270);
+        ctx.font = `900 32px ${FONT}`; ctx.fillStyle = "#1C1410"; ctx.textAlign = "center"; ctx.fillText("ऑटो अलर्ट", 220, 464);
+
+        ctx.save(); ctx.strokeStyle = "#F26522"; ctx.lineWidth = 14; ctx.lineCap = "round"; ctx.lineJoin = "round";
+        ctx.beginPath(); ctx.moveTo(357, 315); ctx.quadraticCurveTo(430, 245, 489, 293); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(469, 267); ctx.lineTo(501, 299); ctx.lineTo(457, 311); ctx.stroke(); ctx.restore();
+
+        const prnS = svgImgCache.get(`${currentBiz}:printerSpark`);
+        if (prnS) ctx.drawImage(prnS, 515, 170, 330, 290);
+        ctx.fillStyle = "#3B9A6E"; ctx.fillText("Google रिव्यू बूस्ट!", 680, 482);
+        ctx.restore();
+
+        const skT = svgImgCache.get(`${currentBiz}:sk_thinking`);
+        if (skT) ctx.drawImage(skT, 1080 - 40 - 362, 1920 - 210 - 410 + (1 - charPop) * 120 + bobY, 362, 410);
+      } else if (scene.key === "teaser_lock") {
+        const cScale = easeOutBack(ce / 420);
+        ctx.save(); ctx.translate(540, 625); ctx.scale(cScale, cScale);
+        drawBox(ctx, -445, -260, 890, 520, 36, "#1E2436", "#FFD23F", 7, 0);
+        ctx.save(); roundRectPath(ctx, -445, -260, 890, 520, 36); ctx.clip();
+        ctx.setLineDash([32, 14]); ctx.lineWidth = 22; ctx.strokeStyle = "#94A3B8";
+        ctx.beginPath(); ctx.moveTo(-465, -230); ctx.lineTo(465, 230); ctx.moveTo(465, -230); ctx.lineTo(-465, 230); ctx.stroke();
+        ctx.lineWidth = 6; ctx.strokeStyle = "#1C1410"; ctx.stroke(); ctx.restore();
+        const pad = svgImgCache.get("common:padlock");
+        if (pad) ctx.drawImage(pad, -80, -155, 160, 180);
+        drawOutlinedText(ctx, scene.cardTitle, 0, 128, `900 52px ${FONT}`, "#FFFFFF", "#1C1410", 4, 0, "center");
+        ctx.restore();
+
+        const stScale = easeOutBack((ce - 180) / 360);
+        if (stScale > 0.02) {
+          ctx.save(); ctx.translate(840, 375); ctx.rotate(10 * Math.PI / 180); ctx.scale(stScale, stScale);
+          drawBox(ctx, -160, -38, 320, 76, 18, "#D94E34", "#1C1410", 5, 6);
+          ctx.font = `900 36px ${FONT}`; ctx.fillStyle = "#FFD23F"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+          ctx.fillText(scene.stampText, 0, 1); ctx.restore();
+        }
+
+        const colors = [t.primary, "#2E86DE", "#3B9A6E", "#8E44AD"];
+        const cardW = 232, gap = 18;
+        t.shops4.forEach((name, i) => {
+          const sc = easeOutBack((ce - (220 + i * 240)) / 360);
+          if (sc > 0.02) {
+            ctx.save(); ctx.translate(44 + i * (cardW + gap) + cardW / 2, 1045); ctx.scale(sc, sc);
+            drawBox(ctx, -cardW / 2, -110, cardW, 220, 24, "#FFFFFF", "#1C1410", 5, 8);
+            drawBox(ctx, -cardW / 2 + 12, -94, cardW - 24, 26, 10, colors[i], "#1C1410", 3, 0);
+            drawBox(ctx, -34, -54, 68, 68, 12, "#FFFFFF", "#1C1410", 4, 0);
+            ctx.fillStyle = "#1C1410"; ctx.fillRect(-22, -42, 18, 18); ctx.fillRect(4, -42, 18, 18); ctx.fillRect(-22, -16, 18, 18);
+            ctx.fillStyle = colors[i]; ctx.fillRect(4, -16, 18, 18);
+            ctx.font = `900 24px ${FONT}`; ctx.fillStyle = "#1C1410"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+            ctx.fillText(name, 0, 58);
+            ctx.beginPath(); ctx.arc(cardW / 2 - 10, -104, 23, 0, Math.PI * 2); ctx.fillStyle = "#3B9A6E"; ctx.fill();
+            ctx.lineWidth = 4; ctx.strokeStyle = "#1C1410"; ctx.stroke();
+            ctx.fillStyle = "#FFFFFF"; ctx.font = `900 26px ${FONT}`; ctx.fillText("✓", cardW / 2 - 10, -102);
+            ctx.restore();
+          }
+        });
+      } else if (scene.key === "outro_cta") {
+        const stnd = svgImgCache.get(`${currentBiz}:qrStandee`);
+        if (stnd) {
+          const sc = easeOutBack(ce / 420);
+          ctx.save(); ctx.shadowColor = "rgba(255, 210, 63, 0.75)"; ctx.shadowBlur = 28;
+          ctx.translate(540, 550); ctx.scale(sc, sc); ctx.drawImage(stnd, -190, -235, 380, 470); ctx.restore();
+        }
+        const pulse = 1 + 0.045 * Math.sin((ce / 1500) * Math.PI * 2);
+        ctx.save(); ctx.translate(540, 860); ctx.scale(pulse, pulse);
+        drawBox(ctx, -310, -54, 620, 108, 54, t.primary, "#1C1410", 6, 9);
+        ctx.font = `900 52px ${FONT}`; ctx.fillStyle = "#FFFFFF"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(scene.ctaText, 0, 2);
+        ctx.restore();
+
+        drawBox(ctx, 130, 945, 820, 82, 41, "#FFFFFF", "#1C1410", 5, 7);
+        ctx.save(); ctx.font = `900 35px ${FONT}`; ctx.fillStyle = "#1C1410"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.fillText(scene.dmText, 540, 987); ctx.restore();
+
+        drawBox(ctx, 160, 1050, 760, 74, 37, "#141824", "#FFD23F", 5, 6);
+        ctx.save(); ctx.font = `800 32px ${FONT}`; ctx.fillStyle = "#FFFFFF"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.fillText(scene.handleText, 540, 1088); ctx.restore();
+
+        const prW = svgImgCache.get(`${currentBiz}:pr_waving`), skR = svgImgCache.get(`${currentBiz}:sk_relaxed`);
+        if (prW) ctx.drawImage(prW, 24, 1920 - 200 - 410 + (1 - charPop) * 120 + bobY, 390, 410);
+        if (skR) ctx.drawImage(skR, 1080 - 24 - 362, 1920 - 200 - 410 + (1 - charPop) * 120 + bobY, 362, 410);
+      }
+
+      // 3. Top-Left Stylish Creator Pill + Top-Right Segment + Scene Header
+      drawTopLeftCreatorAndHeader(ctx, scene, ce, t);
+
+      // 4. Bottom Subtitles
+      drawSubtitlesCanvas(ctx, scene, ce, dur);
+
+      // 5. Optional Diagonal Section Wipe
+      if (st.inWipe) {
+        const wp = st.wipeProgress;
+        const s0 = wp < 0.5 ? -0.35 : -0.35 + ((wp - 0.5) * 2) * 2.55;
+        const s1 = wp < 0.5 ? -0.35 + (wp * 2) * 2.55 : 2.35;
+        const poly = clipBandPolygon(s0, s1, 1080, 1920);
+        ctx.save();
+        ctx.beginPath();
+        poly.forEach(([px, py], pi) => (pi === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py)));
+        ctx.closePath();
+        ctx.fillStyle = t.primary;
+        ctx.fill();
+        ctx.clip();
+        drawOutlinedText(ctx, scene.label || "", 540, 960, `900 56px ${FONT}`, "#FFFFFF", "#1C1410", 5, 6, "center");
+        ctx.restore();
+      }
+    }
+
+    /* =========================================================================
+       6. STUDIO CONTROLLER, MOTION OPTIONS, CLONEVOICE SCRIPT & EXPORT
+       ========================================================================= */
+    const btnPlayPause = document.getElementById("btnPlayPause");
+    const btnRestart = document.getElementById("btnRestart");
+    const btnPrev = document.getElementById("btnPrev");
+    const btnNext = document.getElementById("btnNext");
+    const scrubber = document.getElementById("scrubber");
+    const slidePillsEl = document.getElementById("slidePills");
+    const playTimeLabel = document.getElementById("playTimeLabel");
+    const metaTimeEl = document.getElementById("metaTime");
+    const metaSlideEl = document.getElementById("metaSlide");
+    const speedSlider = document.getElementById("speedSlider");
+    const speedLabel = document.getElementById("speedLabel");
+    const chkWipe = document.getElementById("chkWipe");
+    const chkBounce = document.getElementById("chkBounce");
+    const chkCamera = document.getElementById("chkCamera");
+    const selectFps = document.getElementById("selectFps");
+
+    const btnDownloadCurrentPng = document.getElementById("btnDownloadCurrentPng");
+    const btnDownloadAllPngs = document.getElementById("btnDownloadAllPngs");
+    const btnRecordVideo = document.getElementById("btnRecordVideo");
+    const audioInput = document.getElementById("audioInput");
+    const btnAddAudio = document.getElementById("btnAddAudio");
+    const btnClearAudio = document.getElementById("btnClearAudio");
+    const btnSyncAudio = document.getElementById("btnSyncAudio");
+    const audioStatus = document.getElementById("audioStatus");
+    const exportStatus = document.getElementById("exportStatus");
+    const exportCanvas = document.getElementById("exportCanvas");
+
+    const voiceDrawerToggle = document.getElementById("voiceDrawerToggle");
+    const voiceDrawerBody = document.getElementById("voiceDrawerBody");
+    const voiceDrawerArrow = document.getElementById("voiceDrawerArrow");
+    const selectScriptMode = document.getElementById("selectScriptMode");
+    const voiceScriptOutput = document.getElementById("voiceScriptOutput");
+    const btnCopyVoiceScript = document.getElementById("btnCopyVoiceScript");
+    const btnDownloadVoiceScript = document.getElementById("btnDownloadVoiceScript");
+    const voiceScriptStatus = document.getElementById("voiceScriptStatus");
+
+    const scriptDrawerToggle = document.getElementById("scriptDrawerToggle");
+    const scriptDrawerBody = document.getElementById("scriptDrawerBody");
+    const scriptDrawerArrow = document.getElementById("scriptDrawerArrow");
+    const jsonEditor = document.getElementById("jsonEditor");
+    const btnApplyJson = document.getElementById("btnApplyJson");
+    const btnResetJson = document.getElementById("btnResetJson");
+    const jsonStatus = document.getElementById("jsonStatus");
+
+    let currentTimeMs = 0, isPlaying = false, isRecording = false, rafId = null, lastPerf = 0;
+    let uploadedAudioUrl = null, uploadedAudioDuration = 0;
+    const previewAudio = new Audio(); previewAudio.preload = "auto"; previewAudio.preservesPitch = true;
+
+    function formatSec(ms) {
+      const s = ms / 1000;
+      return `${String(Math.floor(s / 60)).padStart(2, "0")}:${(s % 60).toFixed(1).padStart(4, "0")}`;
+    }
+
+    function toCloneVoiceText(raw) {
+      return String(raw || "")
+        .replace(/WhatsApp/gi, "वॉट्सऐप")
+        .replace(/\bQR\b/g, "क्यू आर")
+        .replace(/\bFree\b/gi, "फ़्री")
+        .replace(/\bDEMO\b/gi, "डेमो")
+        .replace(/Google Review/gi, "गूगल रिव्यू")
+        .replace(/Online Pay \+ Auto Alert/gi, "ऑनलाइन पे और ऑटो अलर्ट")
+        .replace(/—|\.\.\.|"/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function syncVoiceScriptOutput() {
+      const mode = selectScriptMode.value;
+      const starts = getSceneStarts();
+      voiceScriptOutput.value = SCENES.map((sc, i) => {
+        if (mode === "clonevoice") return sc.cloneVoice || toCloneVoiceText(sc.subtitle);
+        if (mode === "timed") return `[${formatSec(starts[i])} - ${formatSec(starts[i] + sc.durationMs)}] Scene ${i + 1} (${sc.key}): ${sc.cloneVoice || sc.subtitle}`;
+        return sc.subtitle;
+      }).join("\n\n");
+    }
+
+    function applyMotionPreset(preset) {
+      MOTION_STATE.preset = preset;
+      document.body.classList.toggle("motion-minimal", preset === "minimal");
+      if (preset === "snappy") {
+        MOTION_STATE.enableWipe = false; MOTION_STATE.enableCharBob = true; MOTION_STATE.enableCameraZoom = true;
+      } else if (preset === "dynamic") {
+        MOTION_STATE.enableWipe = true; MOTION_STATE.enableCharBob = true; MOTION_STATE.enableCameraZoom = true;
+      } else {
+        MOTION_STATE.enableWipe = false; MOTION_STATE.enableCharBob = false; MOTION_STATE.enableCameraZoom = false;
+      }
+      chkWipe.checked = MOTION_STATE.enableWipe;
+      chkBounce.checked = MOTION_STATE.enableCharBob;
+      chkCamera.checked = MOTION_STATE.enableCameraZoom;
+      document.body.classList.toggle("char-bob-on", MOTION_STATE.enableCharBob);
+      document.querySelectorAll("#motionPresetRow .motion-pill").forEach((b) => b.classList.toggle("active", b.dataset.preset === preset));
+      lastRenderedSceneKey = "";
+      renderDomAtTime(currentTimeMs);
+    }
+
+    async function switchBusiness(bizId) {
+      if (!THEMES[bizId] || isRecording) return;
+      pausePlayback();
+      currentBiz = bizId;
+      SCENES = buildScenesForBiz(bizId);
+      lastRenderedSceneKey = "";
+      applyThemeCss(bizId);
+      syncEditorFromState();
+      syncVoiceScriptOutput();
+      rebuildScenePills();
+      await preloadSvgAssets(bizId);
+      const idx = getTimelineState(currentTimeMs).sceneIndex;
+      const starts = getSceneStarts();
+      seekTo(starts[idx] + Math.round((SCENES[idx].durationMs || 3000) * 0.65));
+    }
+
+    function rebuildScenePills() {
+      const starts = getSceneStarts();
+      slidePillsEl.innerHTML = SCENES.map((s, i) => `<button class="slide-pill" data-idx="${i}" data-start="${starts[i]}">${escapeXml(s.label || `Scene ${i + 1}`)}</button>`).join("");
+      slidePillsEl.querySelectorAll(".slide-pill").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const i = Number(btn.dataset.idx);
+          const dur = Number(SCENES[i].durationMs) || 3000;
+          seekTo(Number(btn.dataset.start) + (isPlaying ? 0 : Math.round(dur * 0.65)));
+        });
+      });
+      scrubber.max = String(getTotalDurationMs());
+    }
+
+    function updateChrome(st) {
+      scrubber.value = String(Math.round(st.globalTimeMs));
+      const spdTag = Math.abs(MOTION_STATE.speed - 1) > 0.02 ? ` (${MOTION_STATE.speed.toFixed(2)}×)` : "";
+      playTimeLabel.textContent = `${(st.globalTimeMs / 1000).toFixed(1)}s / ${(st.totalDurationMs / 1000).toFixed(1)}s${spdTag}`;
+      metaTimeEl.textContent = `${formatSec(st.globalTimeMs)} / ${formatSec(st.totalDurationMs)}`;
+      metaSlideEl.textContent = `Scene ${st.sceneIndex + 1} / ${SCENES.length}`;
+      slidePillsEl.querySelectorAll(".slide-pill").forEach((el, i) => el.classList.toggle("active", i === st.sceneIndex));
+    }
+
+    function seekTo(ms) {
+      currentTimeMs = clamp(ms, 0, getTotalDurationMs());
+      renderDomAtTime(currentTimeMs);
+      if (uploadedAudioUrl && Number.isFinite(previewAudio.duration)) {
+        try { previewAudio.currentTime = Math.min(previewAudio.duration, currentTimeMs / 1000); } catch (_) {}
+      }
+    }
+
+    function tick(now) {
+      if (!isPlaying) return;
+      const dt = now - lastPerf; lastPerf = now;
+      currentTimeMs += dt * MOTION_STATE.speed;
+      const total = getTotalDurationMs();
+      if (currentTimeMs >= total) { currentTimeMs = total; renderDomAtTime(currentTimeMs); pausePlayback(); return; }
+      renderDomAtTime(currentTimeMs);
+      rafId = requestAnimationFrame(tick);
+    }
+
+    function startPlayback() {
+      if (currentTimeMs >= getTotalDurationMs() - 20) currentTimeMs = 0;
+      isPlaying = true; btnPlayPause.textContent = "❚❚ Pause"; lastPerf = performance.now();
+      if (uploadedAudioUrl) {
+        previewAudio.playbackRate = MOTION_STATE.speed;
+        try { previewAudio.currentTime = currentTimeMs / 1000; } catch (_) {}
+        previewAudio.play().catch(() => {});
+      }
+      rafId = requestAnimationFrame(tick);
+    }
+
+    function pausePlayback() {
+      isPlaying = false; btnPlayPause.textContent = "▶ Play";
+      if (rafId) cancelAnimationFrame(rafId); rafId = null; previewAudio.pause();
+    }
+
+    document.getElementById("bizGrid").addEventListener("click", (e) => {
+      const b = e.target.closest("[data-biz]");
+      if (b) switchBusiness(b.dataset.biz);
+    });
+
+    document.getElementById("motionPresetRow").addEventListener("click", (e) => {
+      const b = e.target.closest("[data-preset]");
+      if (b) applyMotionPreset(b.dataset.preset);
+    });
+
+    chkWipe.addEventListener("change", () => { MOTION_STATE.enableWipe = chkWipe.checked; renderDomAtTime(currentTimeMs); });
+    chkBounce.addEventListener("change", () => {
+      MOTION_STATE.enableCharBob = chkBounce.checked;
+      document.body.classList.toggle("char-bob-on", MOTION_STATE.enableCharBob);
+    });
+    chkCamera.addEventListener("change", () => { MOTION_STATE.enableCameraZoom = chkCamera.checked; renderDomAtTime(currentTimeMs); });
+
+    function applySpeed(val) {
+      MOTION_STATE.speed = clamp(Number(val) || 1.0, 0.5, 2.0);
+      speedSlider.value = String(MOTION_STATE.speed);
+      speedLabel.textContent = `${MOTION_STATE.speed.toFixed(2)}×`;
+      previewAudio.playbackRate = MOTION_STATE.speed;
+      document.querySelectorAll(".speed-preset").forEach((b) => b.classList.toggle("active", Math.abs(Number(b.dataset.speed) - MOTION_STATE.speed) < 0.02));
+      updateChrome(getTimelineState(currentTimeMs));
+    }
+    speedSlider.addEventListener("input", (e) => applySpeed(e.target.value));
+    document.querySelectorAll(".speed-preset").forEach((b) => b.addEventListener("click", () => applySpeed(b.dataset.speed)));
+
+    btnPlayPause.addEventListener("click", () => { if (!isRecording) (isPlaying ? pausePlayback : startPlayback)(); });
+    btnRestart.addEventListener("click", () => { if (!isRecording) { seekTo(0); startPlayback(); } });
+    btnPrev.addEventListener("click", () => {
+      if (isRecording) return;
+      const starts = getSceneStarts(), idx = Math.max(0, getTimelineState(currentTimeMs).sceneIndex - 1);
+      seekTo(starts[idx] + (isPlaying ? 0 : Math.round((SCENES[idx].durationMs || 3000) * 0.65)));
+    });
+    btnNext.addEventListener("click", () => {
+      if (isRecording) return;
+      const starts = getSceneStarts(), idx = Math.min(SCENES.length - 1, getTimelineState(currentTimeMs).sceneIndex + 1);
+      seekTo(starts[idx] + (isPlaying ? 0 : Math.round((SCENES[idx].durationMs || 3000) * 0.65)));
+    });
+    scrubber.addEventListener("input", (e) => { if (!isRecording) { pausePlayback(); seekTo(Number(e.target.value)); } });
+    document.getElementById("btnOpenClean").addEventListener("click", () => window.open(`${window.location.pathname}?biz=${encodeURIComponent(currentBiz)}&clean=1`, "_blank", "width=560,height=980"));
+
+    function downloadBlob(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a"); a.href = url; a.download = filename;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+    }
+
+    async function exportScenePng(sceneIndex) {
+      await document.fonts.ready;
+      await preloadSvgAssets(currentBiz);
+      const starts = getSceneStarts(), sc = SCENES[sceneIndex];
+      const dur = Math.max(1000, Number(sc.durationMs) || 3000);
+      const ctx = exportCanvas.getContext("2d");
+      renderFrameToCanvas(ctx, starts[sceneIndex] + Math.round(dur * 0.72));
+      return new Promise((resolve) => {
+        exportCanvas.toBlob((blob) => {
+          downloadBlob(blob, `notifier-${currentBiz}-scene-${String(sceneIndex + 1).padStart(2, "0")}-${sc.key}.png`);
+          resolve();
+        }, "image/png");
+      });
+    }
+
+    btnDownloadCurrentPng.addEventListener("click", async () => {
+      exportStatus.className = "status-line"; exportStatus.textContent = "Rendering 1080×1920 PNG...";
+      const idx = getTimelineState(currentTimeMs).sceneIndex;
+      await exportScenePng(idx);
+      exportStatus.textContent = `Downloaded ${currentBiz} Scene ${idx + 1} (1080×1920 PNG).`;
+    });
+
+    btnDownloadAllPngs.addEventListener("click", async () => {
+      btnDownloadAllPngs.disabled = true; exportStatus.className = "status-line";
+      for (let i = 0; i < SCENES.length; i++) {
+        exportStatus.textContent = `Exporting PNG ${i + 1} / ${SCENES.length}...`;
+        await exportScenePng(i);
+        await new Promise((r) => setTimeout(r, 240));
+      }
+      exportStatus.textContent = `Downloaded all ${SCENES.length} PNG scenes for ${currentBiz}.`;
+      btnDownloadAllPngs.disabled = false;
+    });
+
+    /* ---------- Audio Upload & 30/60fps WebM Recorder ---------- */
+    btnAddAudio.addEventListener("click", () => audioInput.click());
+    audioInput.addEventListener("change", () => {
+      const f = audioInput.files && audioInput.files[0];
+      if (!f) return;
+      if (uploadedAudioUrl) URL.revokeObjectURL(uploadedAudioUrl);
+      uploadedAudioUrl = URL.createObjectURL(f); previewAudio.src = uploadedAudioUrl;
+      btnClearAudio.style.display = "inline-block"; audioStatus.textContent = `Loaded: ${f.name}`;
+    });
+    previewAudio.addEventListener("loadedmetadata", () => {
+      if (Number.isFinite(previewAudio.duration) && previewAudio.duration > 0) {
+        uploadedAudioDuration = previewAudio.duration; btnSyncAudio.disabled = false;
+        audioStatus.textContent = `Audio ready (${uploadedAudioDuration.toFixed(1)}s • muxes into .webm)`;
+      }
+    });
+    btnClearAudio.addEventListener("click", () => {
+      if (uploadedAudioUrl) URL.revokeObjectURL(uploadedAudioUrl);
+      uploadedAudioUrl = null; uploadedAudioDuration = 0; previewAudio.pause(); previewAudio.removeAttribute("src");
+      audioInput.value = ""; btnClearAudio.style.display = "none"; btnSyncAudio.disabled = true;
+      audioStatus.textContent = "Optional: attach CloneVoice .mp3/.wav to mux into .webm";
+    });
+    btnSyncAudio.addEventListener("click", () => {
+      if (!uploadedAudioDuration) return;
+      const targetMs = Math.max(SCENES.length * 1000, Math.round(uploadedAudioDuration * 1000));
+      const ratio = targetMs / getTotalDurationMs();
+      let acc = 0;
+      SCENES.forEach((s, i) => {
+        if (i === SCENES.length - 1) s.durationMs = Math.max(1000, targetMs - acc);
+        else { s.durationMs = Math.max(1000, Math.round((s.durationMs || 3000) * ratio / 50) * 50); acc += s.durationMs; }
+      });
+      syncEditorFromState(); syncVoiceScriptOutput(); rebuildScenePills(); seekTo(0);
+      exportStatus.textContent = `Synced 8 scenes to ${(targetMs / 1000).toFixed(1)}s voiceover.`;
+    });
+
+    btnRecordVideo.addEventListener("click", async () => {
+      if (isRecording) return;
+      if (typeof MediaRecorder === "undefined" || !exportCanvas.captureStream) {
+        exportStatus.className = "status-line error"; exportStatus.textContent = "MediaRecorder not supported."; return;
+      }
+      pausePlayback(); isRecording = true; btnRecordVideo.disabled = true; btnPlayPause.disabled = true;
+      exportStatus.className = "status-line"; exportStatus.textContent = "Preparing 1080×1920 assets & starting recording...";
+      await document.fonts.ready;
+      await preloadSvgAssets(currentBiz);
+
+      const fps = Number(selectFps.value) || 30;
+      const totalMs = getTotalDurationMs();
+      const ctx = exportCanvas.getContext("2d");
+      renderFrameToCanvas(ctx, 0); renderDomAtTime(0);
+
+      const canvasStream = exportCanvas.captureStream(fps);
+      let combinedStream = canvasStream, audioCtx = null, audioEl = null;
+      if (uploadedAudioUrl) {
+        try {
+          audioEl = new Audio(uploadedAudioUrl);
+          audioEl.playbackRate = MOTION_STATE.speed; audioEl.preservesPitch = true;
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          const source = audioCtx.createMediaElementSource(audioEl);
+          const dest = audioCtx.createMediaStreamDestination();
+          source.connect(dest); source.connect(audioCtx.destination);
+          combinedStream = new MediaStream([...canvasStream.getVideoTracks(), ...dest.stream.getAudioTracks()]);
+        } catch (_) { audioEl = null; }
+      }
+
+      const mimes = audioEl ? ["video/webm;codecs=vp9,opus", "video/webm;codecs=vp8,opus", "video/webm"] : ["video/webm;codecs=vp9", "video/webm;codecs=vp8", "video/webm"];
+      const mimeType = mimes.find((m) => MediaRecorder.isTypeSupported(m)) || "video/webm";
+      const chunks = [];
+      const recorder = new MediaRecorder(combinedStream, { mimeType, videoBitsPerSecond: 6_500_000 });
+      recorder.ondataavailable = (ev) => { if (ev.data && ev.data.size > 0) chunks.push(ev.data); };
+      recorder.onstop = () => {
+        if (audioEl) { audioEl.pause(); audioEl.currentTime = 0; }
+        if (audioCtx) audioCtx.close().catch(() => {});
+        const blob = new Blob(chunks, { type: mimeType });
+        downloadBlob(blob, `notifier-${currentBiz}-cartoon-1080x1920.webm`);
+        isRecording = false; btnRecordVideo.disabled = false; btnPlayPause.disabled = false;
+        exportStatus.textContent = `Downloaded .webm (${(blob.size / (1024 * 1024)).toFixed(2)} MB)!`;
+      };
+
+      recorder.start(250);
+      if (audioEl) await audioEl.play().catch(() => {});
+
+      const startPerf = performance.now();
+      const stepFrame = () => {
+        const elapsed = (performance.now() - startPerf) * MOTION_STATE.speed;
+        const clamped = Math.min(elapsed, totalMs);
+        currentTimeMs = clamped;
+        renderFrameToCanvas(ctx, clamped); renderDomAtTime(clamped);
+        exportStatus.textContent = `Recording .webm (${fps}fps): ${Math.round((clamped / totalMs) * 100)}%`;
+        if (elapsed < totalMs) requestAnimationFrame(stepFrame);
+        else setTimeout(() => { if (recorder.state !== "inactive") recorder.stop(); }, 180);
+      };
+      requestAnimationFrame(stepFrame);
+    });
+
+    /* ---------- CloneVoice Script & JSON Editor Drawers ---------- */
+    voiceDrawerToggle.addEventListener("click", () => {
+      const open = voiceDrawerBody.classList.toggle("open");
+      voiceDrawerArrow.textContent = open ? "▲ Close" : "▼ Open";
+    });
+    selectScriptMode.addEventListener("change", syncVoiceScriptOutput);
+    btnCopyVoiceScript.addEventListener("click", async () => {
+      try { await navigator.clipboard.writeText(voiceScriptOutput.value); } catch (_) { voiceScriptOutput.select(); document.execCommand("copy"); }
+      voiceScriptStatus.textContent = `Copied CloneVoice script for ${currentBiz}!`;
+    });
+    btnDownloadVoiceScript.addEventListener("click", () => {
+      downloadBlob(new Blob([voiceScriptOutput.value + "\n"], { type: "text/plain;charset=utf-8" }), `notifier-${currentBiz}-clonevoice-script.txt`);
+      voiceScriptStatus.textContent = `Downloaded notifier-${currentBiz}-clonevoice-script.txt`;
+    });
+
+    scriptDrawerToggle.addEventListener("click", () => {
+      const open = scriptDrawerBody.classList.toggle("open");
+      scriptDrawerArrow.textContent = open ? "▲ Close" : "▼ Open";
+    });
+    function syncEditorFromState() {
+      jsonEditor.value = JSON.stringify({ CONFIG, THEME: THEMES[currentBiz], SCENES }, null, 2);
+    }
+    btnApplyJson.addEventListener("click", async () => {
+      try {
+        const parsed = JSON.parse(jsonEditor.value);
+        if (!parsed || !parsed.THEME || !Array.isArray(parsed.SCENES)) throw new Error("Expected { CONFIG, THEME, SCENES[] }");
+        Object.assign(CONFIG, parsed.CONFIG || {});
+        THEMES[currentBiz] = parsed.THEME;
+        SCENES = parsed.SCENES;
+        document.getElementById("brandHandleText").textContent = CONFIG.creatorHandle;
+        document.getElementById("brandSubtagText").textContent = `${CONFIG.brandName} • ${CONFIG.city}`;
+        lastRenderedSceneKey = "";
+        applyThemeCss(currentBiz);
+        await preloadSvgAssets(currentBiz);
+        rebuildScenePills();
+        syncVoiceScriptOutput();
+        seekTo(0);
+        jsonStatus.className = "status-line";
+        jsonStatus.textContent = `Applied edits for ${currentBiz}.`;
+      } catch (err) {
+        jsonStatus.className = "status-line error";
+        jsonStatus.textContent = `Invalid JSON: ${err.message}`;
+      }
+    });
+    btnResetJson.addEventListener("click", async () => {
+      SCENES = buildScenesForBiz(currentBiz);
+      lastRenderedSceneKey = "";
+      await preloadSvgAssets(currentBiz);
+      syncEditorFromState(); syncVoiceScriptOutput(); rebuildScenePills(); seekTo(0);
+      jsonStatus.className = "status-line"; jsonStatus.textContent = "Reset to default scenes.";
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.target.tagName === "TEXTAREA" || e.target.tagName === "INPUT") return;
+      if (e.code === "Space") { e.preventDefault(); btnPlayPause.click(); }
+      else if (e.code === "ArrowRight") btnNext.click();
+      else if (e.code === "ArrowLeft") btnPrev.click();
+      else if (e.key.toLowerCase() === "r") btnRestart.click();
+    });
+
+    /* ---------- Init ---------- */
+    (async function init() {
+      const params = new URLSearchParams(window.location.search);
+      const qBiz = params.get("biz");
+      if (qBiz && THEMES[qBiz]) currentBiz = qBiz;
+      if (params.get("clean") === "1") document.body.classList.add("clean-mode");
+
+      document.getElementById("brandAvatar").src = CREATOR_AVATAR_DATA_URL;
+      document.getElementById("brandHandleText").textContent = CONFIG.creatorHandle;
+      document.getElementById("brandSubtagText").textContent = `${CONFIG.brandName} • ${CONFIG.city}`;
+
+      SCENES = buildScenesForBiz(currentBiz);
+      applyThemeCss(currentBiz);
+      syncEditorFromState();
+      syncVoiceScriptOutput();
+      rebuildScenePills();
+      window.addEventListener("resize", fitStageToViewport);
+      fitStageToViewport();
+      await preloadSvgAssets(currentBiz);
+
+      const qSlide = params.get("slide");
+      const slideIdx = qSlide !== null && !Number.isNaN(Number(qSlide)) ? clamp(Number(qSlide), 0, SCENES.length - 1) : 0;
+      const starts = getSceneStarts();
+      seekTo(starts[slideIdx] + Math.round((SCENES[slideIdx].durationMs || 3000) * 0.65));
+
+      if (params.get("clean") === "1" && params.get("pause") !== "1") {
+        seekTo(0);
+        startPlayback();
+      }
+    })();
+  </script>
+</body>
+</html>
