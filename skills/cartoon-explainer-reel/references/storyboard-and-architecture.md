@@ -19,12 +19,12 @@
 | :---: | :--- | :---: | :--- | :--- | :--- |
 | 1 | `hook` | `3000ms` | Pill (`hookBanner`) | Blurred shop + white pain quote card | `svgShopkeeper("worried")` center |
 | 2 | `multi_shop` | `3000ms` | Left Yellow (`QR #1→#4`) | Sky blue + clouds + 3 striped shop stalls w/ mini QR standees | `svgPresenter("holdingQR")` left |
-| 3 | `customer_enter` | `3000ms` | Pill (`1st टाइम सिर्फ QR स्कैन`) | Sharp shop + `svgQRStandee()` on counter | `svgCustomer("entering")` right |
-| 4 | `mobile_flow` | `3500ms` | 3 staggered green pills | Blurred shop + `-4deg` tilted phone (shop header, order card, language pills, price, green CTA) | `svgCustomer("happy")` right |
-| 5 | `desktop_dashboard` | `3500ms` | Dual callout (banner + red `❌` pill) | Sharp shop + desktop monitor (`Completed` w/ pulsing click ring) + `svgPrinter(false)` | `svgShopkeeper("relaxed")` left |
-| 6 | `future_vision` | `3500ms` | Left Yellow (`पर सोचो...`) | Starry navy night sky (`#141824`) + thought bubble (mini phone → orange arrow → `svgPrinter(true)`) | `svgShopkeeper("thinking")` right |
-| 7 | `teaser_lock` | `3500ms` | Center Yellow (`अगला धमाका 💥`) | Night sky w/ gold rays + locked `#FFD23F` card w/ crossed chains & padlock + tilted stamp + 4 staggered shop cards (`✓`) | None |
-| 8 | `outro_cta` | `3500ms` | Center Yellow (`FREE डेमो चाहिए?`) | Blurred shop + white sunburst + glowing `svgQRStandee()` + 3 stacked pills (`CTA`, `DM`, `Handle`) | `svgPresenter("waving")` left + `svgShopkeeper("relaxed")` right |
+| 3 | `customer_enter` | `3000ms` | Pill (`नए ऑर्डर पे बस QR स्कैन`) | Sharp shop + `svgQRStandee()` on counter | `svgCustomer("entering")` right |
+| 4 | `mobile_flow` | `3500ms` | 3 staggered green pills (`QR Scan ✓`, `WhatsApp जुड़े ✓`, `भाषा चुनें ✓`) | Blurred shop + `-4deg` tilted phone (shop header, order card, language pills, green CTA) | `svgCustomer("happy")` right |
+| 5 | `shopkeeper_complete` | `3500ms` | Dual callout (banner + red `नंबर सेव ❌` pill) | Sharp shop + WhatsApp bot card (`Completed` tap w/ pulsing ring) | `svgShopkeeper("relaxed")` left |
+| 6 | `customer_notify` | `3500ms` | Left Yellow (`तुरंत अलर्ट + रिव्यू ⭐`) | Blurred shop + customer WhatsApp notification card + Google Review CTA | `svgCustomer("happy")` right |
+| 7 | `zero_app_benefits` | `3500ms` | Center Yellow (`अभी शुरुआत की है! 🚀`) | Night sky (`#141824`) + card (`1 WhatsApp बॉट • 3 भाषाएं`, `✓ कोई ऐप नहीं`, `✓ हर ऑर्डर पे QR`, `⭐ Google Review`) + 4 staggered shop cards | None |
+| 8 | `outro_cta` | `3500ms` | Center Yellow (`पहला डेमो चाहिए?`) | Blurred shop + white sunburst + glowing `svgQRStandee()` + 3 stacked pills (`CTA`, `Follow ज़रूरी`, `@handle`) | `svgPresenter("waving")` left + `svgShopkeeper("relaxed")` right |
 
 ## 3. Critical Engineering Gotchas (Read Before Coding)
 
@@ -37,11 +37,15 @@
      ```js
      img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svgMarkup)}`;
      ```
-   - Cache preloaded `HTMLImageElement` objects per `bizId` in a `Map` before rendering PNGs or recording `.webm`.
+   - Pre-bake every `HTMLImageElement` onto an offscreen `<canvas>` bitmap inside `svgToImage()` and cache in `svgImgCache` (`Map`) per `bizId` before rendering PNGs or recording `.mp4` (avoids per-frame `<feGaussianBlur>` re-rasterization).
 3. **Motion Engine Sync:**
    - Mirror `MOTION_STATE` (`preset`, `enableWipe`, `enableCharBob`, `enableCameraZoom`, `speed`) identically in `renderDomAtTime(ms)` and `renderFrameToCanvas(ctx, ms)`.
    - Diagonal wipe (`WIPE_MS = 620`) uses `clipBandPolygon(s0, s1, 1080, 1920)` in both CSS `clip-path: polygon(...)` and Canvas `ctx.clip()`.
-4. **Audio Muxing in `.webm`:**
-   - Combine `exportCanvas.captureStream(fps)` with `audioCtx.createMediaElementSource(audioEl)` -> `audioCtx.createMediaStreamDestination()` into `new MediaStream([...videoTracks, ...audioTracks])` passed to `MediaRecorder`.
-5. **CloneVoice Hindi Voiceover Formatting:**
+4. **MP4 Export (`H.264 + AAC`), Non-Stalling Recorder Loop & Audio-Locked Playback:**
+   - Default `MediaRecorder` to `video/mp4;codecs=avc1.42E01E,mp4a.40.2` (`3.5 Mbps`, falling back to `.webm` if MP4 isn't supported).
+   - Unlock `AudioContext` synchronously on click before awaiting fonts/SVGs; pair `setInterval` + `requestAnimationFrame` throttled by `frameMs`, skip per-frame DOM `innerHTML` repaints during recording (update DOM only on scene changes), and fall back from `audioEl.currentTime` to `wallElapsed` if audio playback stalls.
+   - Chrome/Edge `MediaRecorder` often writes `0` in MP4 container duration headers (`mvhd`, `tkhd`, `mdhd`). Run `ensureMp4EndDuration(blob, totalMs)` inside `moov` before downloading `.mp4`.
+   - Store per-business audio in `audioByBiz[bizId]` + optional embedded `DEFAULT_AUDIO_BY_BIZ` (`{ tailor: { url, name, duration } }`). Keep `examples/notifier-cartoon-reel.html` lightweight (`DEFAULT_AUDIO_BY_BIZ = {}`).
+5. **Per-Page Caption Editor & CloneVoice Hindi Voiceover Formatting:**
+   - Provide Panel 2 inputs (`#pageHeaderInput`, `#pageSubtitleInput`, `#btnResetPageCaption`) synced live to the active scene (`SCENES[idx]`), JSON editor, and CloneVoice script box.
    - Include a dedicated drawer generating copy-paste Devanagari lines with nuktas (`वॉट्सऐप`, `फ़ोन`, `फ़ोटो`, `फ़्री`, `सिर्फ़`, `ज़ीरो`, `गूगल रिव्यू`), zero `...`, zero `—`, zero quotes, and punchy `।` / `?` / `!` endings.

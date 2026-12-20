@@ -26,10 +26,10 @@
 
 | `bizId` | Palette (`primary` / `highlight`) | Shopkeeper Persona & Anatomy | Customer Persona | Shop Interior (`svgShopBackground`) & Counter |
 | :--- | :--- | :--- | :--- | :--- |
-| `tailor` | Royal Plum `#9D174D` / `#F9A8D4` | **Boutique Tailor Didi**: hair bun + pink hair tie, gold earrings, bindi, yellow measuring tape around neck | Female shopper: shoulder-length hair, bindi, teal kurti | Pastel rose wall (`#FDF2F8`), fabric rolls shelf, dressmaker mannequin, wooden counter (`#D98245`) |
+| `tailor` | Royal Plum `#9D174D` / `#F9A8D4` | **Master Tailor (Male)**: neat dark parted hair, clean-shaven, plum shirt, yellow measuring tape around neck | Female shopper: shoulder-length hair, bindi, teal kurti | Pastel rose wall (`#FDF2F8`), fabric rolls shelf, dressmaker mannequin, wooden counter (`#D98245`) |
 | `car_wash` | Ocean Blue `#0369A1` / `#7DD3FC` | **Wash Bay Specialist**: broad face, goatee, blue baseball cap, cyan waterproof apron + water drop | Car owner: dark sunglasses, mustard polo | Glossy blue tiled bay (`#E0F2FE`), soapy blue car + foam bubbles, ocean-blue counter (`#0284C7`) |
 | `laundry` | Deep Teal `#0F766E` / `#5EEAD4` | **Senior Dry Clean Owner**: oval face, round glasses, silver-streaked hair & mustache, golden hanger pin | Office customer: emerald shirt + red tie | Mint studio (`#ECFEFF`), overhead garment rail with pressed clothes, teal counter (`#0F766E`) |
-| `garage` | Burnt Orange `#C2410C` / `#FDBA74` | **Master Mechanic**: square jaw (`rx="54"`), full beard, red headband, pocket silver wrench | Biker customer: charcoal jacket + red helmet | Industrial brick bay (`#EFECE6`), yellow/black hazard stripe, tool pegboard + oil can + spare tire, steel counter (`#475569`) |
+| `garage` | Burnt Orange `#C2410C` / `#FDBA74` | **Master Mechanic**: square jaw (`rx="54"`), clean-shaven, red headband, pocket silver wrench | Biker customer: charcoal jacket + red helmet | Industrial brick bay (`#EFECE6`), yellow/black hazard stripe, tool pegboard + oil can + spare tire, steel counter (`#475569`) |
 | `repair` | Electric Violet `#6D28D9` / `#C4B5FD` | **Tech Repair Engineer**: slim face (`rx="82"`), spiky hair, rectangular glasses, forehead loupe, screwdriver | Young tech user: sky tee + purple headphones | Violet circuit-line lab (`#F3EFFE`), LED-lit glass phone display cabinet, dark-violet desk (`#312E81`) |
 
 ## Customizing for a New Domain

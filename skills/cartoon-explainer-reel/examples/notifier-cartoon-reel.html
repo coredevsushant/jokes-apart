@@ -559,7 +559,27 @@
     .toggle-row { display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: #e2e8f0; font-weight: 700; }
 
     input[type="range"] { width: 100%; accent-color: var(--gold); cursor: pointer; }
-    select { background: rgba(0, 0, 0, 0.4); color: #fff; border: 1px solid rgba(255, 255, 255, 0.18); border-radius: 7px; padding: 4px 8px; font-size: 12px; font-family: inherit; }
+    select, input.studio-input, textarea.studio-textarea {
+      background: rgba(0, 0, 0, 0.42);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 8px;
+      padding: 6px 9px;
+      font-size: 12px;
+      font-family: var(--font-main);
+      width: 100%;
+    }
+    textarea.studio-textarea { resize: vertical; min-height: 54px; line-height: 1.38; }
+    .page-caption-card {
+      margin-top: 4px;
+      padding: 9px;
+      border-radius: 10px;
+      background: rgba(0, 0, 0, 0.28);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
 
     .drawer-header { display: flex; justify-content: space-between; align-items: center; cursor: pointer; user-select: none; }
     .drawer-body { display: none; flex-direction: column; gap: 8px; }
@@ -711,29 +731,43 @@
         </div>
         <input type="range" id="scrubber" min="0" max="26500" value="0" step="20" />
         <div class="slide-pills" id="slidePills"></div>
+        <div class="page-caption-card">
+          <div class="panel-label" style="margin:0;">
+            <span id="pageCaptionBadge" style="color:var(--gold);">✏️ Page 1 Caption</span>
+            <button id="btnResetPageCaption" type="button" style="padding:3px 8px; font-size:11px;">↺ Reset Page</button>
+          </div>
+          <input type="text" id="pageHeaderInput" class="studio-input" placeholder="Page top title / banner..." />
+          <textarea id="pageSubtitleInput" class="studio-textarea" rows="2" placeholder="Page subtitle / caption..."></textarea>
+        </div>
       </section>
 
       <!-- 3. Image & Video Export -->
       <section class="panel-box">
         <div class="panel-label">
-          <span>PNG &amp; .webm Export (1080×1920)</span>
-          <select id="selectFps">
-            <option value="30" selected>30 fps</option>
-            <option value="60">60 fps</option>
-          </select>
+          <span>PNG &amp; MP4 Export (1080×1920)</span>
+          <div style="display:flex; gap:6px; align-items:center;">
+            <select id="selectVideoFormat">
+              <option value="mp4" selected>.mp4 (H.264)</option>
+              <option value="webm">.webm</option>
+            </select>
+            <select id="selectFps">
+              <option value="30" selected>30 fps</option>
+              <option value="60">60 fps</option>
+            </select>
+          </div>
         </div>
         <div class="btn-row-2">
           <button id="btnDownloadCurrentPng">⬇ Current PNG</button>
-          <button id="btnDownloadAllPngs">⬇ All 8 PNGs</button>
+          <button id="btnDownloadAllPngs">⬇ All PNGs</button>
         </div>
         <input type="file" id="audioInput" accept=".mp3,.wav,.m4a,.ogg,audio/*" style="display:none;" />
         <div style="display:flex; gap:6px;">
           <button id="btnAddAudio" style="flex:1;">🎙️ Upload Voiceover (.mp3/.wav)</button>
           <button id="btnClearAudio" style="display:none; padding:8px 12px;">✕</button>
         </div>
-        <div id="audioStatus" style="font-size:11px; color:#94a3b8;">Optional: attach CloneVoice .mp3/.wav to mux into .webm</div>
-        <button id="btnSyncAudio" disabled style="font-size:11.5px; padding:7px;">⇄ Sync 8 Scenes to Audio Duration</button>
-        <button class="gold-btn" id="btnRecordVideo">● Record Full Video (.webm)</button>
+        <div id="audioStatus" style="font-size:11px; color:#94a3b8;">Optional: attach CloneVoice .mp3/.wav to mux into .mp4</div>
+        <button id="btnSyncAudio" disabled style="font-size:11.5px; padding:7px;">⇄ Sync Scenes to Audio (Pause-Aware)</button>
+        <button class="gold-btn" id="btnRecordVideo">● Record Full Video (.mp4)</button>
         <div class="status-line" id="exportStatus"></div>
       </section>
 
@@ -754,9 +788,10 @@
           </label>
           <textarea class="json-editor" id="voiceScriptOutput" readonly style="min-height:150px; font-family:var(--font-main); font-size:12px;"></textarea>
           <div class="btn-row-2">
-            <button class="primary" id="btnCopyVoiceScript">📋 Copy for CloneVoice</button>
+            <button class="primary" id="btnCopyVoiceScript">📋 Copy Current Shop</button>
             <button id="btnDownloadVoiceScript">⬇ Download .txt</button>
           </div>
+          <button id="btnCopyAllVoiceScripts">📋 Copy All 5 Shops Scripts</button>
           <div class="status-line" id="voiceScriptStatus"></div>
         </div>
       </section>
@@ -792,7 +827,7 @@
       brandName: "Notifier",
       creatorHandle: "@coredevsushant",
       city: "Pune",
-      contactPhone: "+91 82083 07417",
+      contactPhone: "",
       ctaKeyword: "DEMO"
     };
 
@@ -801,7 +836,7 @@
         id: "tailor",
         icon: "✂️",
         label: "टेलर / बुटीक",
-        charStyleTitle: "Boutique Tailor Didi (जुड़ा बन + इंच टेप + बुटीक सेटअप)",
+        charStyleTitle: "Master Tailor (स्टाइल्ड हेयर + क्लीन शेव + इंच टेप)",
         primary: "#9D174D",
         bright: "#DB2777",
         soft: "#FCE7F3",
@@ -810,21 +845,22 @@
         sampleShop: "गुरु क्रिएशन्स बुटीक",
         sampleOrder: "बिल #171",
         sampleCustomer: "Priya Ji",
-        sampleMeta: "1 फोटो (AI OCR)",
-        samplePrice: "₹0.65 / अलर्ट",
-        shops4: ["गुरु टेलर्स", "क्रिएटिव बुटीक", "रॉयल स्टिच", "फ़ैशन टेलर"],
-        chalkItems: [["ब्लाउज़", "₹350"], ["सूट सिलाई", "₹600"], ["लहंगा", "₹900"], ["पिको / फ़ॉल", "₹80"]],
+        sampleMeta: "नया ऑर्डर • QR चेक-इन",
+        readyLine: "आपके कपड़े (बिल #171) सिलकर तैयार हैं!",
+        shops4: ["टेलर / बुटीक", "कार / बाइक वॉश", "ड्राई क्लीनर्स", "गैराज / रिपेयर"],
+        boardTitle: "Notifier बॉट",
+        boardLines: ["1. बिल नंबर से एंट्री", "2. नए ऑर्डर पे QR स्कैन", "3. तैयार → Completed", "4. अलर्ट + रिव्यू ⭐"],
         hookQuote: "भैया मेरे कपड़े सिले क्या?",
         hookBanner: "हर टेलर दुकान की परेशानी",
         cloneVoiceScenes: [
           "क्या आपके कस्टमर भी दिन भर फ़ोन करके पूछते हैं, मेरे कपड़े तैयार हैं क्या?",
-          "आज मार्केट की चार टेलर दुकानों पे नोटिफ़ायर वॉट्सऐप क्यू आर लगा दिया!",
-          "कस्टमर आता है, पहली बार बस काउंटर पर क्यू आर स्कैन करता है।",
-          "बिल की फ़ोटो, क्यू आर स्कैन और भाषा चुनना, सब सिर्फ़ वॉट्सऐप पर।",
-          "न नंबर सेव करना, न कॉल की झंझट! एक बटन दबाते ही कम्प्लीट अलर्ट!",
-          "पर सोचो, कस्टमर समय पर आए और आपका गूगल रिव्यू भी अपने आप बढ़े?",
-          "अगला नया फ़ीचर भी सबसे पहले उन्हीं दुकानों को मिलेगा, जिनके पास क्यू आर लगा है।",
-          "अपनी टेलर दुकान पर फ़्री डेमो चाहिए? अभी कमेंट में लिखो, डेमो!"
+          "चाहे टेलर दुकान हो, कार वॉश हो या गैराज, अपनी दुकान पर बस एक क्यू आर कोड लगा दो!",
+          "कस्टमर आता है, और हर नए ऑर्डर पे बस एक क्यू आर स्कैन करता है।",
+          "बस क्यू आर स्कैन और अपनी भाषा चुनें, कोई नया ऐप नहीं!",
+          "कपड़े तैयार होते ही दुकानदार वॉट्सऐप पे सिर्फ़ कम्प्लीट बटन दबाता है!",
+          "कस्टमर को तुरंत तैयार होने का अलर्ट और गूगल रिव्यू लिंक अपने आप मिल जाता है!",
+          "हमने अभी शुरुआत की है। न कोई ऐप, न नंबर सेव, हर दुकान के लिए एक वॉट्सऐप बॉट!",
+          "अपनी टेलर दुकान पर फ़्री डेमो देखना है? अभी कमेंट में लिखो, डेमो! और हाँ, फ़ॉलो करना मत भूलना, वरना डेमो नहीं मिलेगा!"
         ]
       },
       car_wash: {
@@ -840,21 +876,22 @@
         sampleShop: "शाइन ऑटो वॉश",
         sampleOrder: "MH12AB1234",
         sampleCustomer: "Rahul Ji",
-        sampleMeta: "नंबर प्लेट (AI OCR)",
-        samplePrice: "₹0.65 / अलर्ट",
-        shops4: ["शाइन वॉश", "स्पीड फ़ोम", "क्लीन राइड", "ऑटो स्पा"],
-        chalkItems: [["बाइक वॉश", "₹100"], ["कार वॉश", "₹300"], ["फ़ोम वॉश", "₹450"], ["डिटेलिंग", "₹999"]],
+        sampleMeta: "नया ऑर्डर • QR चेक-इन",
+        readyLine: "आपकी गाड़ी (MH12AB1234) वॉश होकर तैयार है!",
+        shops4: ["टेलर / बुटीक", "कार / बाइक वॉश", "ड्राई क्लीनर्स", "गैराज / रिपेयर"],
+        boardTitle: "Notifier बॉट",
+        boardLines: ["1. गाड़ी प्लेट स्कैन", "2. नए ऑर्डर पे QR स्कैन", "3. रेडी → Completed", "4. अलर्ट + रिव्यू ⭐"],
         hookQuote: "भैया मेरी गाड़ी धुल गई क्या?",
         hookBanner: "हर वॉशिंग बे की परेशानी",
         cloneVoiceScenes: [
           "क्या गीले हाथों से रजिस्टर में नंबर ढूंढते ढूंढते आपका काम रुकता है?",
-          "आज मार्केट के चार वॉशिंग सेंटर पे नोटिफ़ायर वॉट्सऐप क्यू आर लगा दिया!",
-          "कस्टमर गाड़ी छोड़ता है और पहली बार बस क्यू आर स्कैन करता है।",
-          "नंबर प्लेट की फ़ोटो, क्यू आर स्कैन और भाषा, सब सिर्फ़ वॉट्सऐप पर।",
-          "न नंबर सेव करना, न बार बार फ़ोन! एक बटन से गाड़ी तैयार का अलर्ट!",
-          "पर सोचो, ग्राहक तुरंत गाड़ी ले जाए और गूगल रिव्यू भी बढ़े?",
-          "अगला नया फ़ीचर भी सबसे पहले उन्हीं वॉशिंग सेंटर को मिलेगा, जिनके पास क्यू आर लगा है।",
-          "अपने वॉशिंग सेंटर पर फ़्री डेमो चाहिए? अभी कमेंट में लिखो, डेमो!"
+          "चाहे वॉशिंग सेंटर हो, टेलर हो या गैराज, अपनी दुकान पर बस एक क्यू आर कोड लगा दो!",
+          "कस्टमर गाड़ी छोड़ता है, और हर नए ऑर्डर पे बस एक क्यू आर स्कैन करता है।",
+          "बस क्यू आर स्कैन और अपनी भाषा चुनें, कोई नया ऐप नहीं!",
+          "गाड़ी साफ़ होते ही दुकानदार वॉट्सऐप पे सिर्फ़ कम्प्लीट बटन दबाता है!",
+          "कस्टमर को तुरंत गाड़ी तैयार का अलर्ट और गूगल रिव्यू लिंक मिल जाता है!",
+          "हमने अभी शुरुआत की है। न कोई ऐप, न नंबर सेव, हर दुकान के लिए एक वॉट्सऐप बॉट!",
+          "अपने वॉशिंग सेंटर पर फ़्री डेमो देखना है? अभी कमेंट में लिखो, डेमो! और हाँ, फ़ॉलो करना मत भूलना, वरना डेमो नहीं मिलेगा!"
         ]
       },
       laundry: {
@@ -870,21 +907,22 @@
         sampleShop: "फ़्रेशप्रेस ड्राई क्लीन",
         sampleOrder: "बिल #104",
         sampleCustomer: "Sneha Ji",
-        sampleMeta: "टैग स्लिप (AI OCR)",
-        samplePrice: "₹0.65 / अलर्ट",
-        shops4: ["फ़्रेशप्रेस", "स्टीम क्लीन", "रॉयल लॉन्ड्री", "ब्राइट प्रेस"],
-        chalkItems: [["शर्ट प्रेस", "₹25"], ["साड़ी क्लीन", "₹220"], ["सूट ड्राई", "₹300"], ["कंबल वॉश", "₹250"]],
+        sampleMeta: "नया ऑर्डर • QR चेक-इन",
+        readyLine: "आपके कपड़े (बिल #104) ड्राई क्लीन होकर तैयार हैं!",
+        shops4: ["टेलर / बुटीक", "कार / बाइक वॉश", "ड्राई क्लीनर्स", "गैराज / रिपेयर"],
+        boardTitle: "Notifier बॉट",
+        boardLines: ["1. बिल स्लिप से एंट्री", "2. नए ऑर्डर पे QR स्कैन", "3. तैयार → Completed", "4. अलर्ट + रिव्यू ⭐"],
         hookQuote: "मेरे सूट की ड्राई क्लीनिंग हुई?",
         hookBanner: "हर लॉन्ड्री दुकान की परेशानी",
         cloneVoiceScenes: [
           "क्या तैयार कपड़े रैक में पड़े रहते हैं और कस्टमर बार बार फ़ोन करते हैं?",
-          "आज मार्केट की चार ड्राई क्लीन दुकानों पे नोटिफ़ायर क्यू आर लगा दिया!",
-          "कस्टमर आता है, पहली बार बस टैग या बिल पर क्यू आर स्कैन करता है।",
-          "बिल फ़ोटो, क्यू आर स्कैन और पसंदीदा भाषा, सब वॉट्सऐप पर।",
-          "न नंबर सेव करना, न कॉल का झंझट! एक क्लिक में कम्प्लीट नोटिफिकेशन!",
-          "पर सोचो, कस्टमर समय पर आए और आपका गूगल रिव्यू भी बढ़े?",
-          "अगला नया फ़ीचर भी सबसे पहले उन्हीं दुकानों को मिलेगा, जिनके पास क्यू आर लगा है।",
-          "अपनी लॉन्ड्री दुकान पर फ़्री डेमो चाहिए? अभी कमेंट में लिखो, डेमो!"
+          "चाहे ड्राई क्लीन शॉप हो, टेलर हो या गैराज, अपनी दुकान पर बस एक क्यू आर लगा दो!",
+          "कस्टमर आता है, और हर नए ऑर्डर पे बस एक क्यू आर स्कैन करता है।",
+          "बस क्यू आर स्कैन और अपनी भाषा चुनें, कोई ऐप डाउनलोड नहीं!",
+          "कपड़े तैयार होते ही दुकानदार वॉट्सऐप पे सिर्फ़ कम्प्लीट बटन दबाता है!",
+          "कस्टमर को तुरंत ऑर्डर तैयार का अलर्ट और गूगल रिव्यू लिंक मिल जाता है!",
+          "हमने अभी शुरुआत की है। न कोई ऐप, न नंबर सेव, हर दुकान के लिए एक वॉट्सऐप बॉट!",
+          "अपनी लॉन्ड्री शॉप पर फ़्री डेमो देखना है? अभी कमेंट में लिखो, डेमो! और हाँ, फ़ॉलो करना मत भूलना, वरना डेमो नहीं मिलेगा!"
         ]
       },
       garage: {
@@ -900,21 +938,22 @@
         sampleShop: "ओम साईं ऑटो गैराज",
         sampleOrder: "MH12XY4567",
         sampleCustomer: "Amit Ji",
-        sampleMeta: "गाड़ी प्लेट (AI OCR)",
-        samplePrice: "₹0.65 / अलर्ट",
-        shops4: ["ओम साईं गैराज", "गुरु ऑटो", "स्पीड केयर", "गणेश मोटर्स"],
-        chalkItems: [["बाइक सर्विस", "₹350"], ["ऑयल चेंज", "₹280"], ["ब्रेक चेक", "₹150"], ["फुल ट्यून", "₹600"]],
+        sampleMeta: "नया ऑर्डर • QR चेक-इन",
+        readyLine: "आपकी बाइक (MH12XY4567) सर्विस होकर तैयार है!",
+        shops4: ["टेलर / बुटीक", "कार / बाइक वॉश", "ड्राई क्लीनर्स", "गैराज / रिपेयर"],
+        boardTitle: "Notifier बॉट",
+        boardLines: ["1. बाइक प्लेट एंट्री", "2. नए ऑर्डर पे QR स्कैन", "3. रेडी → Completed", "4. अलर्ट + रिव्यू ⭐"],
         hookQuote: "मेरी बाइक सर्विस हो गई क्या?",
         hookBanner: "हर गैराज वर्कशॉप की परेशानी",
         cloneVoiceScenes: [
           "सर्विसिंग के बीच ग्रीस लगे हाथों से बार बार फ़ोन उठाना बंद करो!",
-          "आज मार्केट के चार ऑटो गैराज पे नोटिफ़ायर वॉट्सऐप क्यू आर लगा दिया!",
-          "ग्राहक बाइक छोड़ता है और पहली बार बस क्यू आर स्कैन करता है।",
-          "नंबर प्लेट फ़ोटो, क्यू आर चेक इन और भाषा, सब सिर्फ़ वॉट्सऐप पर।",
-          "न नंबर सेव करना, न कॉल की टेंशन! एक टैप में सर्विस तैयार का अलर्ट!",
-          "पर सोचो, ग्राहक समय पर गाड़ी ले जाए और गूगल रिव्यू भी अपने आप बढ़े?",
-          "अगला नया फ़ीचर भी सबसे पहले उन्हीं गैराज को मिलेगा, जिनके पास क्यू आर लगा है।",
-          "अपने गैराज पर फ़्री डेमो चाहिए? अभी कमेंट में लिखो, डेमो!"
+          "चाहे बाइक गैराज हो, कार वॉश हो या टेलर, अपनी दुकान पर बस एक क्यू आर लगा दो!",
+          "ग्राहक बाइक छोड़ता है, और हर नए ऑर्डर पे बस एक क्यू आर स्कैन करता है।",
+          "बस क्यू आर स्कैन और अपनी भाषा चुनें, कोई नया ऐप नहीं!",
+          "बाइक तैयार होते ही मैकेनिक वॉट्सऐप पे सिर्फ़ कम्प्लीट बटन दबाता है!",
+          "ग्राहक को तुरंत बाइक रेडी का अलर्ट और गूगल रिव्यू लिंक मिल जाता है!",
+          "हमने अभी शुरुआत की है। न कोई ऐप, न नंबर सेव, हर दुकान के लिए एक वॉट्सऐप बॉट!",
+          "अपने गैराज पर फ़्री डेमो देखना है? अभी कमेंट में लिखो, डेमो! और हाँ, फ़ॉलो करना मत भूलना, वरना डेमो नहीं मिलेगा!"
         ]
       },
       repair: {
@@ -930,41 +969,59 @@
         sampleShop: "क्विकफ़िक्स रिपेयर",
         sampleOrder: "जॉब #301",
         sampleCustomer: "Rohan Ji",
-        sampleMeta: "जॉब स्लिप (AI OCR)",
-        samplePrice: "₹0.65 / अलर्ट",
-        shops4: ["क्विकफ़िक्स", "टेक केयर", "मोबाइल लैब", "फ़ास्ट रिपेयर"],
-        chalkItems: [["स्क्रीन चेंज", "₹999"], ["बैटरी चेंज", "₹650"], ["चार्जिंग जैक", "₹350"], ["सॉफ़्टवेयर", "₹250"]],
+        sampleMeta: "नया ऑर्डर • QR चेक-इन",
+        readyLine: "आपका फ़ोन (जॉब #301) रिपेयर होकर तैयार है!",
+        shops4: ["टेलर / बुटीक", "कार / बाइक वॉश", "ड्राई क्लीनर्स", "गैराज / रिपेयर"],
+        boardTitle: "Notifier बॉट",
+        boardLines: ["1. जॉब स्लिप एंट्री", "2. नए ऑर्डर पे QR स्कैन", "3. रेडी → Completed", "4. अलर्ट + रिव्यू ⭐"],
         hookQuote: "भैया मेरा फ़ोन ठीक हुआ क्या?",
         hookBanner: "हर रिपेयर शॉप की परेशानी",
         cloneVoiceScenes: [
           "क्या मोबाइल रिपेयर करते समय कस्टमर के कॉल्स से आपका ध्यान भटकता है?",
-          "आज मार्केट की चार रिपेयर दुकानों पे नोटिफ़ायर वॉट्सऐप क्यू आर लगा दिया!",
-          "कस्टमर फ़ोन जमा करता है और पहली बार बस क्यू आर स्कैन करता है।",
-          "जॉब स्लिप फ़ोटो, क्यू आर स्कैन और भाषा, सब सिर्फ़ वॉट्सऐप पर।",
-          "न नंबर सेव करना, न कॉल करना! एक बटन दबाते ही फ़ोन तैयार का अलर्ट!",
-          "पर सोचो, कस्टमर तुरंत आए और आपका गूगल रिव्यू भी बढ़े?",
-          "अगला नया फ़ीचर भी सबसे पहले उन्हीं शॉप्स को मिलेगा, जिनके पास क्यू आर लगा है।",
-          "अपनी रिपेयर शॉप पर फ़्री डेमो चाहिए? अभी कमेंट में लिखो, डेमो!"
+          "चाहे मोबाइल रिपेयर हो, गैराज हो या टेलर, अपनी दुकान पर बस एक क्यू आर लगा दो!",
+          "कस्टमर फ़ोन जमा करता है, और हर नए ऑर्डर पे बस एक क्यू आर स्कैन करता है।",
+          "बस क्यू आर स्कैन और अपनी भाषा चुनें, कोई नया ऐप नहीं!",
+          "फ़ोन ठीक होते ही दुकानदार वॉट्सऐप पे सिर्फ़ कम्प्लीट बटन दबाता है!",
+          "कस्टमर को तुरंत फ़ोन तैयार का अलर्ट और गूगल रिव्यू लिंक मिल जाता है!",
+          "हमने अभी शुरुआत की है। न कोई ऐप, न नंबर सेव, हर दुकान के लिए एक वॉट्सऐप बॉट!",
+          "अपनी रिपेयर शॉप पर फ़्री डेमो देखना है? अभी कमेंट में लिखो, डेमो! और हाँ, फ़ॉलो करना मत भूलना, वरना डेमो नहीं मिलेगा!"
         ]
       }
     };
 
     function buildScenesForBiz(bizId) {
       const t = THEMES[bizId] || THEMES.tailor;
+      if (bizId === "tailor") {
+        // Exact millisecond + pause sync to "क्या आपके कस्टमर भी दिन भर (3).mp3" (29,250 ms)
+        return [
+          { id: 1, key: "hook", label: "1. Hook", durationMs: 4130, speechStartMs: 300, speechEndMs: 3960, headerType: "pill", headerText: t.hookBanner, subtitle: "क्या आपके कस्टमर भी दिन भर फ़ोन करके पूछते हैं — मेरे कपड़े तैयार हैं क्या?", cloneVoice: t.cloneVoiceScenes[0] },
+          { id: 2, key: "multi_shop", label: "2. 1 QR", durationMs: 2870, speechStartMs: 170, speechEndMs: 2170, headerType: "yellow_left", headerText: "बस 1 QR", subtitle: "अपनी दुकान पर बस एक QR कोड लगा दो!", cloneVoice: t.cloneVoiceScenes[1] },
+          { id: 3, key: "customer_enter", label: "3. Scan", durationMs: 5150, speechStartMs: 700, speechEndMs: 4340, headerType: "pill", headerText: "नए ऑर्डर पे बस QR स्कैन", subtitle: "कस्टमर आता है, हर नए ऑर्डर पे QR स्कैन करता है", cloneVoice: t.cloneVoiceScenes[2] },
+          { id: 4, key: "mobile_flow", label: "4. Check-In", durationMs: 1750, speechStartMs: 810, speechEndMs: 1590, headerType: "pills_3", pills: ["QR Scan ✓", "WhatsApp जुड़े ✓", "भाषा चुनें ✓"], subtitle: "कोई नया ऐप नहीं!", cloneVoice: t.cloneVoiceScenes[3] },
+          { id: 5, key: "shopkeeper_complete", label: "5. Complete", durationMs: 3730, speechStartMs: 160, speechEndMs: 3560, headerType: "dual_callout", bannerText: "तैयार होते ही 1 टैप 📲", badgeText: "नंबर सेव ❌", subtitle: "कपड़े तैयार होते ही दुकानदार सिर्फ़ Completed बटन दबाता है!", cloneVoice: t.cloneVoiceScenes[4] },
+          { id: 6, key: "customer_notify", label: "6. Alert+Review", durationMs: 4910, speechStartMs: 170, speechEndMs: 4170, headerType: "yellow_left", headerText: "तुरंत अलर्ट + रिव्यू ⭐", subtitle: "कस्टमर को तैयार का अलर्ट और Google Review लिंक अपने आप!", cloneVoice: t.cloneVoiceScenes[5] },
+          { id: 7, key: "outro_cta", label: "7. CTA", durationMs: 6710, speechStartMs: 740, speechEndMs: 6710, headerType: "yellow_center", headerText: "पहला डेमो चाहिए?", ctaText: `कमेंट करो "${CONFIG.ctaKeyword}"`, followText: "⚠️ पहले Follow करो — वरना डेमो नहीं मिलेगा!", dmText: "", handleText: CONFIG.contactPhone ? `${CONFIG.creatorHandle} • ${CONFIG.contactPhone}` : CONFIG.creatorHandle, subtitle: `अपनी टेलर दुकान पे FREE डेमो देखना है? अभी कमेंट करो ${CONFIG.ctaKeyword} — और हाँ, Follow करना मत भूलना वरना डेमो नहीं मिलेगा!`, cloneVoice: t.cloneVoiceScenes[7] }
+        ];
+      }
       return [
         { id: 1, key: "hook", label: "1. Hook", durationMs: 3000, headerType: "pill", headerText: t.hookBanner, subtitle: "क्योंकि हर दुकान की एक ही परेशानी है", cloneVoice: t.cloneVoiceScenes[0] },
-        { id: 2, key: "multi_shop", label: "2. 4 Shops", durationMs: 3000, headerType: "yellow_left", headerText: "QR", subtitle: "आज मार्केट की चार दुकानों पे Notifier QR लगा दिया", cloneVoice: t.cloneVoiceScenes[1] },
-        { id: 3, key: "customer_enter", label: "3. Scan", durationMs: 3000, headerType: "pill", headerText: "1st टाइम सिर्फ QR स्कैन", subtitle: "ग्राहक आता है, बस QR स्कैन करता है", cloneVoice: t.cloneVoiceScenes[2] },
-        { id: 4, key: "mobile_flow", label: "4. WhatsApp", durationMs: 3500, headerType: "pills_3", pills: ["Photo ✓", "QR Scan ✓", "भाषा चुनें ✓"], subtitle: "फ़ोटो, QR चेक-इन और भाषा — सब WhatsApp पे।", cloneVoice: t.cloneVoiceScenes[3] },
-        { id: 5, key: "desktop_dashboard", label: "5. 1-Tap", durationMs: 3500, headerType: "dual_callout", bannerText: "सीधा WhatsApp अलर्ट 📲", badgeText: "नंबर सेव ❌", subtitle: "न नंबर सेव, न कॉल की झंझट — सीधा WhatsApp पे!", cloneVoice: t.cloneVoiceScenes[4] },
-        { id: 6, key: "future_vision", label: "6. Vision", durationMs: 3500, headerType: "yellow_left", headerText: "पर सोचो...", subtitle: "पर सोचो, ग्राहक समय पे आए और Google Review भी बढ़े?", cloneVoice: t.cloneVoiceScenes[5] },
-        { id: 7, key: "teaser_lock", label: "7. Teaser", durationMs: 3500, headerType: "yellow_center", headerText: "अगला धमाका 💥", cardTitle: "Online Pay + Auto Alert", stampText: "पहले किसको? 👀", subtitle: "अगला धमाका — और सबसे पहले उन्हें मिलेगा, जिनके पास QR लगा है।", cloneVoice: t.cloneVoiceScenes[6] },
-        { id: 8, key: "outro_cta", label: "8. CTA", durationMs: 3500, headerType: "yellow_center", headerText: "FREE डेमो चाहिए?", ctaText: `कमेंट करो "${CONFIG.ctaKeyword}"`, dmText: "📩 50 Free Alerts — मैं खुद सेटअप करूँगा", handleText: `${CONFIG.creatorHandle} • ${CONFIG.contactPhone}`, subtitle: `अपनी दुकान पे FREE डेमो चाहिए? अभी कमेंट करो ${CONFIG.ctaKeyword}!`, cloneVoice: t.cloneVoiceScenes[7] }
+        { id: 2, key: "multi_shop", label: "2. 1 QR", durationMs: 3000, headerType: "yellow_left", headerText: "बस 1 QR", subtitle: "कोई भी दुकान हो — बस एक Notifier QR लगा दो!", cloneVoice: t.cloneVoiceScenes[1] },
+        { id: 3, key: "customer_enter", label: "3. Scan", durationMs: 3000, headerType: "pill", headerText: "नए ऑर्डर पे बस QR स्कैन", subtitle: "ग्राहक आता है, हर नए ऑर्डर पे QR स्कैन करता है", cloneVoice: t.cloneVoiceScenes[2] },
+        { id: 4, key: "mobile_flow", label: "4. Check-In", durationMs: 3500, headerType: "pills_3", pills: ["QR Scan ✓", "WhatsApp जुड़े ✓", "भाषा चुनें ✓"], subtitle: "बस QR स्कैन और भाषा चुनें — कोई ऐप नहीं!", cloneVoice: t.cloneVoiceScenes[3] },
+        { id: 5, key: "shopkeeper_complete", label: "5. Complete", durationMs: 3500, headerType: "dual_callout", bannerText: "तैयार होते ही 1 टैप 📲", badgeText: "नंबर सेव ❌", subtitle: "तैयार होते ही दुकानदार बस Completed दबाए!", cloneVoice: t.cloneVoiceScenes[4] },
+        { id: 6, key: "customer_notify", label: "6. Alert+Review", durationMs: 3500, headerType: "yellow_left", headerText: "तुरंत अलर्ट + रिव्यू ⭐", subtitle: "ग्राहक को WhatsApp अलर्ट और Google Review लिंक!", cloneVoice: t.cloneVoiceScenes[5] },
+        { id: 7, key: "zero_app_benefits", label: "7. Built For", durationMs: 3500, headerType: "yellow_center", headerText: "अभी शुरुआत की है! 🚀", cardTitle: "1 WhatsApp बॉट • 3 भाषाएं", stampText: "हर दुकान के लिए ✓", subtitle: "हमने अभी शुरुआत की है — हर दुकान के लिए 1 WhatsApp बॉट!", cloneVoice: t.cloneVoiceScenes[6] },
+        { id: 8, key: "outro_cta", label: "8. CTA", durationMs: 3500, headerType: "yellow_center", headerText: "पहला डेमो चाहिए?", ctaText: `कमेंट करो "${CONFIG.ctaKeyword}"`, followText: "⚠️ पहले Follow करो — वरना डेमो नहीं मिलेगा!", dmText: "", handleText: CONFIG.contactPhone ? `${CONFIG.creatorHandle} • ${CONFIG.contactPhone}` : CONFIG.creatorHandle, subtitle: `अपनी दुकान पे FREE डेमो देखना है? अभी कमेंट करो ${CONFIG.ctaKeyword} — और हाँ, Follow करना मत भूलना वरना डेमो नहीं मिलेगा!`, cloneVoice: t.cloneVoiceScenes[7] }
       ];
     }
 
     let currentBiz = "tailor";
-    let SCENES = buildScenesForBiz(currentBiz);
+    const DEFAULT_AUDIO_BY_BIZ = {};
+    const SCENES_BY_BIZ = {};
+    Object.keys(THEMES).forEach((id) => { SCENES_BY_BIZ[id] = buildScenesForBiz(id); });
+    let SCENES = SCENES_BY_BIZ[currentBiz];
+    const audioByBiz = {};
+    Object.keys(DEFAULT_AUDIO_BY_BIZ).forEach((id) => { audioByBiz[id] = { ...DEFAULT_AUDIO_BY_BIZ[id] }; });
     const WIPE_MS = 620;
 
     const MOTION_STATE = {
@@ -989,8 +1046,8 @@
     function svgShopBackground(blurred, bizId) {
       const t = THEMES[bizId] || THEMES.tailor;
       const blurFilter = blurred ? 'filter="url(#shopBlur)"' : "";
-      const chalkRows = t.chalkItems.map(([item, price], idx) =>
-        `<text x="655" y="${655 + idx * 75}">${escapeXml(item)}</text><text x="955" y="${655 + idx * 75}" text-anchor="end">${escapeXml(price)}</text>`
+      const boardRows = (t.boardLines || []).map((line, idx) =>
+        `<text x="646" y="${655 + idx * 74}">${escapeXml(line)}</text>`
       ).join("");
 
       const wallBgMap = {
@@ -1151,14 +1208,14 @@
 
             ${leftPropSvg}
 
-            <!-- Chalkboard Rate List (Right) -->
+            <!-- Shared WhatsApp Bot Info Board (Right — No Rate List / No Pricing) -->
             <rect x="595" y="475" width="420" height="530" rx="18" fill="${cnt.body}" stroke="#1C1410" stroke-width="6"/>
             <rect x="619" y="499" width="372" height="482" rx="10" fill="#263238" stroke="#1C1410" stroke-width="5"/>
-            <text x="805" y="566" text-anchor="middle" font-family="Baloo 2, Noto Sans Devanagari, sans-serif" font-size="46" font-weight="800" fill="#FFD23F">रेट लिस्ट</text>
+            <text x="805" y="566" text-anchor="middle" font-family="Baloo 2, Noto Sans Devanagari, sans-serif" font-size="42" font-weight="800" fill="#FFD23F">${escapeXml(t.boardTitle || "Notifier बॉट")}</text>
             <line x1="655" y1="588" x2="955" y2="588" stroke="#F5F5F5" stroke-width="4" stroke-dasharray="10 8" opacity="0.6"/>
-            <g font-family="Baloo 2, Noto Sans Devanagari, sans-serif" font-size="35" font-weight="700" fill="#F5F5F5">${chalkRows}</g>
-            <rect x="650" y="920" width="310" height="40" rx="10" fill="#3B9A6E"/>
-            <text x="805" y="949" text-anchor="middle" font-family="Baloo 2, Noto Sans Devanagari, sans-serif" font-size="24" font-weight="800" fill="#FFFFFF">WhatsApp अलर्ट उपलब्ध ✓</text>
+            <g font-family="Baloo 2, Noto Sans Devanagari, sans-serif" font-size="31" font-weight="700" fill="#F5F5F5">${boardRows}</g>
+            <rect x="642" y="920" width="326" height="40" rx="10" fill="#3B9A6E"/>
+            <text x="805" y="949" text-anchor="middle" font-family="Baloo 2, Noto Sans Devanagari, sans-serif" font-size="23" font-weight="800" fill="#FFFFFF">Shared WhatsApp बॉट ✓</text>
 
             <!-- Business-Specific Counter -->
             <rect x="0" y="1310" width="1080" height="610" fill="${cnt.body}"/>
@@ -1278,10 +1335,10 @@
     /* Separate Business-Specific Character Designs (Different Faces, Hair, Glasses & Wardrobes!) */
     function svgShopkeeper(expression, bizId = currentBiz) {
       const styleMap = {
-        tailor:   { skin: "#B5775B", shade: "#965B42", shirt: "#9D174D", shirtShade: "#730D36", collar: "#F9A8D4", face: "femaleBun", facialHair: "bindi", glasses: "none", headgear: "bun", prop: "inchTape" },
+        tailor:   { skin: "#A5694F", shade: "#8A523B", shirt: "#9D174D", shirtShade: "#730D36", collar: "#F9A8D4", face: "oval", facialHair: "none", glasses: "none", headgear: "partedDark", prop: "inchTape" },
         car_wash: { skin: "#A5694F", shade: "#8A523B", shirt: "#0369A1", shirtShade: "#075985", collar: "#7DD3FC", face: "broad", facialHair: "goatee", glasses: "none", headgear: "capBlue", prop: "apronCyan" },
         laundry:  { skin: "#AD7055", shade: "#8F563D", shirt: "#0F766E", shirtShade: "#115E59", collar: "#5EEAD4", face: "oval", facialHair: "mustacheSilver", glasses: "round", headgear: "partedSilver", prop: "hangerBadge" },
-        garage:   { skin: "#965B42", shade: "#7A442E", shirt: "#C2410C", shirtShade: "#9A3412", collar: "#FDBA74", face: "square", facialHair: "fullBeard", glasses: "none", headgear: "bandRed", prop: "wrenchPocket" },
+        garage:   { skin: "#965B42", shade: "#7A442E", shirt: "#C2410C", shirtShade: "#9A3412", collar: "#FDBA74", face: "square", facialHair: "none", glasses: "none", headgear: "bandRed", prop: "wrenchPocket" },
         repair:   { skin: "#B07358", shade: "#8E5840", shirt: "#6D28D9", shirtShade: "#5B21B6", collar: "#C4B5FD", face: "slim", facialHair: "none", glasses: "rect", headgear: "loupeSpiky", prop: "screwdriverPocket" }
       };
       const st = styleMap[bizId] || styleMap.tailor;
@@ -1336,6 +1393,10 @@
           <path d="M94 134 C88 64 128 24 181 24 C234 24 274 64 268 134 C246 84 210 74 181 92 C152 74 116 84 94 134 Z" fill="#1C1410"/>
           <circle cx="94" cy="176" r="8" fill="#FFD23F" stroke="#1C1410" stroke-width="3"/>
           <circle cx="268" cy="176" r="8" fill="#FFD23F" stroke="#1C1410" stroke-width="3"/>`;
+      } else if (st.headgear === "partedDark") {
+        headgearSvg = `
+          <path d="M94 128 C88 60 126 22 184 22 C242 22 274 62 268 128 C252 86 220 74 181 78 C142 82 108 94 94 128 Z" fill="#1C1410"/>
+          <path d="M114 78 Q150 54 190 60" fill="none" stroke="#334155" stroke-width="5" stroke-linecap="round"/>`;
       } else if (st.headgear === "capBlue") {
         headgearSvg = `
           <path d="M94 128 C88 64 126 24 184 24 C242 24 274 64 268 128 C256 90 226 78 181 78 C136 78 106 92 94 128 Z" fill="#1C1410"/>
@@ -1533,19 +1594,42 @@
         </svg>`;
     }
 
+    function svgGoogleReviewCard(bizId = currentBiz) {
+      const t = THEMES[bizId] || THEMES.tailor;
+      return `
+        <svg width="260" height="270" viewBox="0 0 260 270" xmlns="http://www.w3.org/2000/svg">
+          <rect x="14" y="20" width="232" height="230" rx="26" fill="#FFFFFF" stroke="#1C1410" stroke-width="6"/>
+          <rect x="14" y="20" width="232" height="58" rx="18" fill="${t.primary}" stroke="#1C1410" stroke-width="5"/>
+          <text x="130" y="57" text-anchor="middle" font-family="Baloo 2, Noto Sans Devanagari, sans-serif" font-size="24" font-weight="900" fill="#FFFFFF">Google Review</text>
+          <!-- 5 Gold Stars -->
+          <g fill="#FFD23F" stroke="#1C1410" stroke-width="3" stroke-linejoin="round">
+            <path d="M46 105 L52 117 L65 119 L55 128 L58 141 L46 134 L34 141 L37 128 L27 119 L40 117 Z"/>
+            <path d="M88 105 L94 117 L107 119 L97 128 L100 141 L88 134 L76 141 L79 128 L69 119 L82 117 Z"/>
+            <path d="M130 105 L136 117 L149 119 L139 128 L142 141 L130 134 L118 141 L121 128 L111 119 L124 117 Z"/>
+            <path d="M172 105 L178 117 L191 119 L181 128 L184 141 L172 134 L160 141 L163 128 L153 119 L166 117 Z"/>
+            <path d="M214 105 L220 117 L233 119 L223 128 L226 141 L214 134 L202 141 L205 128 L195 119 L208 117 Z"/>
+          </g>
+          <rect x="34" y="164" width="192" height="54" rx="27" fill="#3B9A6E" stroke="#1C1410" stroke-width="4"/>
+          <text x="130" y="198" text-anchor="middle" font-family="Baloo 2, Noto Sans Devanagari, sans-serif" font-size="22" font-weight="900" fill="#FFFFFF">1-Tap लिंक ✓</text>
+          <!-- Sparkles -->
+          <path d="M24 22 L30 6 L36 22 L52 28 L36 34 L30 50 L24 34 L8 28 Z" fill="#FFD23F" stroke="#1C1410" stroke-width="3"/>
+          <path d="M234 218 L239 204 L244 218 L258 223 L244 228 L239 242 L234 228 L220 223 Z" fill="#FFD23F" stroke="#1C1410" stroke-width="3"/>
+        </svg>`;
+    }
+
     function svgMiniPhoneVision(bizId = currentBiz) {
       const t = THEMES[bizId] || THEMES.tailor;
       return `
         <svg width="210" height="270" viewBox="0 0 210 270" xmlns="http://www.w3.org/2000/svg">
           <rect x="18" y="10" width="174" height="250" rx="28" fill="#1C1410" stroke="#1C1410" stroke-width="5"/>
           <rect x="28" y="24" width="154" height="222" rx="20" fill="#FFFFFF"/>
-          <rect x="28" y="24" width="154" height="46" rx="14" fill="#3B9A6E"/>
+          <rect x="28" y="24" width="154" height="46" rx="14" fill="#075E54"/>
           <text x="105" y="55" text-anchor="middle" font-family="Baloo 2, Noto Sans Devanagari, sans-serif" font-size="22" font-weight="800" fill="#FFFFFF">WhatsApp</text>
           <rect x="42" y="86" width="126" height="74" rx="12" fill="#E8F5E9" stroke="#3B9A6E" stroke-width="3"/>
           <text x="105" y="118" text-anchor="middle" font-family="Baloo 2, Noto Sans Devanagari, sans-serif" font-size="21" font-weight="800" fill="#1C1410">ऑर्डर तैयार!</text>
           <text x="105" y="146" text-anchor="middle" font-family="Baloo 2, sans-serif" font-size="18" font-weight="800" fill="#3B9A6E">${escapeXml(t.sampleOrder)} ✓</text>
-          <rect x="44" y="178" width="122" height="48" rx="24" fill="#FFD23F" stroke="#1C1410" stroke-width="4"/>
-          <text x="105" y="209" text-anchor="middle" font-family="Baloo 2, sans-serif" font-size="18" font-weight="900" fill="#1C1410">⭐ Rate Shop</text>
+          <rect x="38" y="178" width="134" height="48" rx="24" fill="#FFD23F" stroke="#1C1410" stroke-width="4"/>
+          <text x="105" y="209" text-anchor="middle" font-family="Baloo 2, sans-serif" font-size="17" font-weight="900" fill="#1C1410">⭐ Rate the Shop</text>
         </svg>`;
     }
 
@@ -1689,11 +1773,18 @@
       return clipLe(clipGe(pts, s0), s1);
     }
 
+    function getSubtitleActiveIdx(scene, elapsedMs, durMs, wordCount) {
+      if (!wordCount) return -1;
+      const sStart = Number.isFinite(Number(scene.speechStartMs)) ? Number(scene.speechStartMs) : 0;
+      const sEnd = Number.isFinite(Number(scene.speechEndMs)) ? Number(scene.speechEndMs) : durMs * 0.88;
+      if (elapsedMs < sStart) return -1;
+      const prog = clamp((elapsedMs - sStart) / Math.max(300, sEnd - sStart), 0, 0.999);
+      return Math.min(wordCount - 1, Math.floor(prog * wordCount));
+    }
+
     function renderDomSubtitles(scene, elapsedMs, durMs) {
       const words = String(scene.subtitle || "").trim().split(/\s+/).filter(Boolean);
-      const activeDur = durMs * 0.88;
-      const prog = clamp(elapsedMs / Math.max(400, activeDur), 0, 1);
-      const activeIdx = words.length ? Math.min(words.length - 1, Math.floor(prog * words.length)) : -1;
+      const activeIdx = getSubtitleActiveIdx(scene, elapsedMs, durMs, words.length);
       const key = `${scene.id}:${scene.subtitle}`;
       if (subLayer.dataset.sceneKey !== key) {
         subLayer.dataset.sceneKey = key;
@@ -1707,7 +1798,6 @@
         return `<div class="scene-header-wrap"><div class="top-banner-pill anim-spring">${escapeXml(scene.headerText)}</div></div>`;
       } else if (scene.headerType === "yellow_left") {
         let txt = scene.headerText;
-        if (scene.key === "multi_shop") txt = `${scene.headerText} #${Math.min(4, Math.floor(elapsedMs / 650) + 1)}`;
         return `<div class="scene-header-wrap align-left"><div class="yellow-display-header" id="dynYellowHeader">${escapeXml(txt)}</div></div>`;
       } else if (scene.headerType === "yellow_center") {
         return `<div class="scene-header-wrap"><div class="yellow-display-header anim-spring" style="text-align:center;">${escapeXml(scene.headerText)}</div></div>`;
@@ -1746,77 +1836,70 @@
         charLayer.innerHTML = `<div style="position:absolute; right:40px; bottom:200px;"><div class="char-bob-wrap"><div class="anim-char-right">${svgCustomer("entering", currentBiz)}</div></div></div>`;
       } else if (scene.key === "mobile_flow") {
         bgLayer.innerHTML = svgShopBackground(true, currentBiz);
-        const pillsHtml = (scene.pills || []).map((p, i) => `<div class="green-step-pill anim-spring" style="animation-delay:${i * 220}ms;">${escapeXml(p)}</div>`).join("");
+        const stepDelay = Math.min(180, Math.round((scene.durationMs || 3500) * 0.065));
+        const pillsHtml = (scene.pills || []).map((p, i) => `<div class="green-step-pill anim-spring" style="animation-delay:${i * stepDelay}ms;">${escapeXml(p)}</div>`).join("");
         centerLayer.innerHTML = `
           <div class="strip-3-pills">${pillsHtml}</div>
           <div class="phone-mockup-wrap">
-            <div class="phone-mockup anim-spring" style="animation-delay:120ms;">
+            <div class="phone-mockup anim-spring" style="animation-delay:${Math.min(120, stepDelay)}ms;">
               <div class="phone-screen">
                 <div class="phone-notch"></div>
-                <div class="phone-header">
+                <div class="phone-header" style="background:#075E54;">
                   <span>${escapeXml(t.sampleShop)}</span>
-                  <span style="font-size:23px; background:rgba(0,0,0,0.22); padding:4px 14px; border-radius:999px;">${escapeXml(CONFIG.brandName)}</span>
+                  <span style="font-size:22px; background:rgba(255,255,255,0.18); padding:4px 14px; border-radius:999px;">WhatsApp</span>
                 </div>
-                <div class="phone-body">
-                  <div class="ui-box-card" style="display:flex; justify-content:space-between; align-items:center;">
+                <div class="phone-body" style="background:#EFEAE2;">
+                  <div class="ui-box-card" style="background:#FFFFFF; display:flex; justify-content:space-between; align-items:center;">
                     <div>
-                      <div style="font-size:33px; font-weight:900; color:#1C1410;">🧾 ${escapeXml(t.sampleOrder)}</div>
-                      <div style="font-size:25px; font-weight:700; color:#475569;">${escapeXml(t.sampleMeta)}</div>
+                      <div style="font-size:32px; font-weight:900; color:#1C1410;">✅ चेक-इन पक्का!</div>
+                      <div style="font-size:25px; font-weight:700; color:#475569;">${escapeXml(t.sampleOrder)} • ${escapeXml(t.sampleMeta)}</div>
                     </div>
-                    <div style="background:#3B9A6E; color:#fff; padding:8px 18px; border-radius:999px; font-size:24px; font-weight:800; border:3px solid #1C1410; white-space:nowrap;">स्कैन ✓</div>
+                    <div style="background:#3B9A6E; color:#fff; padding:8px 18px; border-radius:999px; font-size:23px; font-weight:800; border:3px solid #1C1410; white-space:nowrap;">स्कैन ✓</div>
                   </div>
-                  <div class="ui-box-card" style="display:flex; justify-content:space-between; align-items:center;">
-                    <span style="font-size:30px; font-weight:800; color:#1C1410;">भाषा चुनें</span>
-                    <div style="display:flex; gap:8px; font-size:24px; font-weight:800;">
-                      <span style="background:#fff; border:3px solid #1C1410; padding:6px 14px; border-radius:12px;">EN</span>
-                      <span style="background:#fff; border:3px solid #1C1410; padding:6px 14px; border-radius:12px;">मराठी</span>
-                      <span style="background:#FFD23F; border:3px solid #1C1410; padding:6px 14px; border-radius:12px;">हिन्दी ✓</span>
+                  <div class="ui-box-card" style="background:#FFFFFF;">
+                    <div style="font-size:28px; font-weight:800; color:#1C1410; margin-bottom:12px;">अपनी भाषा चुनें (1 टैप):</div>
+                    <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:10px; font-size:25px; font-weight:800; text-align:center;">
+                      <span style="background:#fff; border:3px solid #1C1410; padding:10px 8px; border-radius:14px;">English</span>
+                      <span style="background:#fff; border:3px solid #1C1410; padding:10px 8px; border-radius:14px;">मराठी</span>
+                      <span style="background:#FFD23F; border:3px solid #1C1410; padding:10px 8px; border-radius:14px;">हिन्दी ✓</span>
                     </div>
                   </div>
-                  <div style="display:flex; justify-content:space-between; align-items:center; padding:4px 8px;">
-                    <span style="font-size:32px; font-weight:800; color:#475569;">खर्च</span>
-                    <span style="font-size:38px; font-weight:900; color:${t.primary};">${escapeXml(t.samplePrice)}</span>
-                  </div>
-                  <div style="background:#3B9A6E; color:#FFFFFF; text-align:center; padding:20px; border-radius:22px; border:5px solid #1C1410; font-size:36px; font-weight:900; box-shadow:0 6px 0 #1C1410;">WhatsApp पे जुड़ें ✓</div>
+                  <div style="background:#3B9A6E; color:#FFFFFF; text-align:center; padding:18px; border-radius:22px; border:5px solid #1C1410; font-size:33px; font-weight:900; box-shadow:0 6px 0 #1C1410;">कोई ऐप डाउनलोड नहीं ✓</div>
                 </div>
               </div>
             </div>
           </div>`;
         charLayer.innerHTML = `<div style="position:absolute; right:26px; bottom:190px;"><div class="char-bob-wrap"><div class="anim-char-up">${svgCustomer("happy", currentBiz)}</div></div></div>`;
-      } else if (scene.key === "desktop_dashboard") {
+      } else if (scene.key === "shopkeeper_complete") {
         bgLayer.innerHTML = svgShopBackground(false, currentBiz);
         centerLayer.innerHTML = `
-          <div class="monitor-unit">
-            <div class="anim-spring">
-              <div class="monitor-screen-frame">
-                <div class="monitor-inner">
-                  <div style="background:${t.primary}; color:#FFFFFF; padding:16px 22px; font-size:28px; font-weight:900; border-bottom:4px solid #1C1410; display:flex; justify-content:space-between;">
-                    <span>${escapeXml(CONFIG.brandName)} — नए ऑर्डर</span><span>● Live</span>
+          <div class="phone-mockup-wrap" style="left:330px; top:395px; width:640px;">
+            <div class="phone-mockup anim-spring" style="transform:rotate(2deg); width:640px;">
+              <div class="phone-screen">
+                <div class="phone-notch"></div>
+                <div class="phone-header" style="background:#075E54;">
+                  <span>${escapeXml(CONFIG.brandName)} WhatsApp बॉट</span>
+                  <span style="font-size:22px; background:rgba(255,255,255,0.18); padding:4px 14px; border-radius:999px;">● Staff</span>
+                </div>
+                <div class="phone-body" style="background:#EFEAE2;">
+                  <div class="ui-box-card" style="background:#FFFFFF;">
+                    <div style="font-size:33px; font-weight:900; color:#1C1410;"><span style="display:inline-block; width:16px; height:16px; background:#3B9A6E; border-radius:50%; margin-right:8px;"></span>${escapeXml(t.sampleOrder)} (${escapeXml(t.sampleCustomer)})</div>
+                    <div style="font-size:25px; font-weight:700; color:#475569; margin-top:6px;">Status: Ongoing • काम पूरा?</div>
                   </div>
-                  <div style="padding:22px; background:#FFFDF9; display:flex; flex-direction:column; gap:16px;">
-                    <div style="background:#F5EFE6; border:4px solid #1C1410; border-radius:20px; padding:18px; display:flex; justify-content:space-between; align-items:center; gap:12px;">
-                      <div>
-                        <div style="font-size:32px; font-weight:900; color:#1C1410;"><span style="display:inline-block; width:16px; height:16px; background:#3B9A6E; border-radius:50%; margin-right:8px;"></span>${escapeXml(t.sampleOrder)}</div>
-                        <div style="font-size:23px; font-weight:700; color:#475569; margin-top:4px;">${escapeXml(t.sampleCustomer)} • हिन्दी अलर्ट • अभी</div>
-                      </div>
-                      <div style="position:relative; flex-shrink:0;">
-                        <div style="position:absolute; inset:-10px; border:5px solid #3B9A6E; border-radius:22px; animation:clickRing 1.3s ease-out infinite;"></div>
-                        <div style="background:#3B9A6E; color:#FFFFFF; border:4px solid #1C1410; border-radius:16px; padding:12px 20px; font-size:26px; font-weight:900; box-shadow:0 5px 0 #1C1410; white-space:nowrap;">✓ Completed</div>
-                      </div>
+                  <div style="display:grid; grid-template-columns:1.35fr 0.65fr; gap:14px; align-items:center;">
+                    <div style="position:relative;">
+                      <div style="position:absolute; inset:-10px; border:5px solid #3B9A6E; border-radius:24px; animation:clickRing 1.3s ease-out infinite;"></div>
+                      <div style="background:#3B9A6E; color:#FFFFFF; border:5px solid #1C1410; border-radius:18px; padding:18px 16px; font-size:32px; font-weight:900; text-align:center; box-shadow:0 6px 0 #1C1410;">✓ Completed</div>
                     </div>
-                    <div style="display:flex; justify-content:space-between; font-size:23px; font-weight:800; color:#3B9A6E; padding:0 4px;">
-                      <span>✓ ग्राहक को अलर्ट गया</span><span>⭐ Google Review लिंक</span>
-                    </div>
+                    <div style="background:#FFFFFF; color:#1C1410; border:4px solid #1C1410; border-radius:18px; padding:18px 12px; font-size:28px; font-weight:900; text-align:center; box-shadow:0 5px 0 #1C1410;">📞 Call</div>
                   </div>
+                  <div style="font-size:24px; font-weight:800; color:#075E54; text-align:center;">न नंबर सेव, न कॉल — 1 टैप में ग्राहक को अलर्ट!</div>
                 </div>
               </div>
-              <div class="monitor-stand"></div>
-              <div class="monitor-base"></div>
             </div>
-          </div>
-          <div style="position:absolute; right:26px; top:735px; transform:scale(0.95); transform-origin:bottom right;"><div class="anim-spring">${svgPrinter(false, currentBiz)}</div></div>`;
-        charLayer.innerHTML = `<div style="position:absolute; left:40px; bottom:210px;"><div class="char-bob-wrap"><div class="anim-char-up">${svgShopkeeper("relaxed", currentBiz)}</div></div></div>`;
-      } else if (scene.key === "future_vision") {
+          </div>`;
+        charLayer.innerHTML = `<div style="position:absolute; left:36px; bottom:210px;"><div class="char-bob-wrap"><div class="anim-char-up">${svgShopkeeper("relaxed", currentBiz)}</div></div></div>`;
+      } else if (scene.key === "customer_notify") {
         bgLayer.innerHTML = svgNightSky(false);
         centerLayer.innerHTML = `
           <div style="position:absolute; left:70px; top:340px; width:940px; height:760px;">
@@ -1827,16 +1910,16 @@
                 <circle cx="742" cy="680" r="22" fill="#FFFFFF" stroke="#1C1410" stroke-width="6"/>
                 <circle cx="792" cy="730" r="14" fill="#FFFFFF" stroke="#1C1410" stroke-width="5"/>
               </svg>
-              <div style="position:absolute; left:115px; top:165px; text-align:center;">${svgMiniPhoneVision(currentBiz)}<div style="font-size:32px; font-weight:900; color:#1C1410; margin-top:4px;">ऑटो अलर्ट</div></div>
-              <svg width="170" height="120" viewBox="0 0 170 120" style="position:absolute; left:345px; top:235px;">
+              <div style="position:absolute; left:115px; top:165px; text-align:center;">${svgMiniPhoneVision(currentBiz)}<div style="font-size:30px; font-weight:900; color:#1C1410; margin-top:4px;">Order Ready अलर्ट</div></div>
+              <svg width="170" height="120" viewBox="0 0 170 120" style="position:absolute; left:340px; top:235px;">
                 <path d="M12 80 Q85 10 144 58" fill="none" stroke="#F26522" stroke-width="14" stroke-linecap="round"/>
                 <path d="M124 32 L156 64 L112 76" fill="none" stroke="#F26522" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
               </svg>
-              <div style="position:absolute; right:95px; top:170px; text-align:center;">${svgPrinter(true, currentBiz)}<div style="font-size:32px; font-weight:900; color:#3B9A6E; margin-top:-6px;">Google रिव्यू बूस्ट!</div></div>
+              <div style="position:absolute; right:105px; top:165px; text-align:center;">${svgGoogleReviewCard(currentBiz)}<div style="font-size:30px; font-weight:900; color:#3B9A6E; margin-top:4px;">1-टैप रिव्यू लिंक!</div></div>
             </div>
           </div>`;
         charLayer.innerHTML = `<div style="position:absolute; right:40px; bottom:210px;"><div class="char-bob-wrap"><div class="anim-char-up">${svgShopkeeper("thinking", currentBiz)}</div></div></div>`;
-      } else if (scene.key === "teaser_lock") {
+      } else if (scene.key === "zero_app_benefits") {
         bgLayer.innerHTML = svgNightSky(true);
         const colors = [t.primary, "#2E86DE", "#3B9A6E", "#8E44AD"];
         const cardsHtml = t.shops4.map((name, i) => `
@@ -1852,27 +1935,28 @@
         centerLayer.innerHTML = `
           <div class="teaser-stamp-wrap"><div class="teaser-stamp anim-spring" style="animation-delay:180ms;">${escapeXml(scene.stampText)}</div></div>
           <div class="teaser-card-wrap">
-            <div class="teaser-card anim-spring">
-              <svg width="890" height="520" viewBox="0 0 890 520" style="position:absolute; inset:0; pointer-events:none;">
-                <line x1="-20" y1="30" x2="910" y2="490" stroke="#94A3B8" stroke-width="22" stroke-dasharray="32 14"/>
-                <line x1="-20" y1="30" x2="910" y2="490" stroke="#1C1410" stroke-width="6" stroke-dasharray="32 14"/>
-                <line x1="910" y1="30" x2="-20" y2="490" stroke="#94A3B8" stroke-width="22" stroke-dasharray="32 14"/>
-                <line x1="910" y1="30" x2="-20" y2="490" stroke="#1C1410" stroke-width="6" stroke-dasharray="32 14"/>
-              </svg>
-              <div style="position:relative; z-index:2; margin-top:10px;">${svgPadlock()}</div>
-              <div style="position:relative; z-index:2; font-size:52px; font-weight:900; color:#FFFFFF; -webkit-text-stroke:4px #1C1410; paint-order:stroke fill;">${escapeXml(scene.cardTitle)}</div>
+            <div class="teaser-card anim-spring" style="gap:20px; padding:32px;">
+              <div style="font-size:58px; font-weight:900; color:#FFD23F; -webkit-text-stroke:4px #1C1410; paint-order:stroke fill; text-align:center;">${escapeXml(scene.cardTitle)}</div>
+              <div style="display:flex; gap:18px; flex-wrap:wrap; justify-content:center;">
+                <span style="background:#3B9A6E; color:#FFFFFF; border:4px solid #1C1410; border-radius:999px; padding:12px 26px; font-size:30px; font-weight:900;">✓ कोई ऐप नहीं</span>
+                <span style="background:#FFFFFF; color:#1C1410; border:4px solid #1C1410; border-radius:999px; padding:12px 26px; font-size:30px; font-weight:900;">✓ हर ऑर्डर पे QR</span>
+                <span style="background:${t.primary}; color:#FFFFFF; border:4px solid #FFD23F; border-radius:999px; padding:12px 26px; font-size:30px; font-weight:900;">⭐ Google Review</span>
+              </div>
             </div>
           </div>
           <div class="shop-4-row">${cardsHtml}</div>`;
         charLayer.innerHTML = "";
       } else if (scene.key === "outro_cta") {
         bgLayer.innerHTML = svgShopBackground(true, currentBiz) + `<div style="position:absolute; inset:0;">${svgSunburstOverlay()}</div>`;
+        const followText = scene.followText || "⚠️ पहले Follow करो — वरना डेमो नहीं मिलेगा!";
+        const dmPillHtml = scene.dmText ? `<div class="anim-spring" style="animation-delay:210ms; background:#FFFFFF; color:#1C1410; border:5px solid #1C1410; border-radius:999px; padding:13px 34px; font-size:29px; font-weight:900; box-shadow:0 6px 0 #1C1410; white-space:nowrap;">${escapeXml(scene.dmText)}</div>` : "";
         centerLayer.innerHTML = `
-          <div style="position:absolute; left:350px; top:315px; width:380px; filter:drop-shadow(0 0 28px rgba(255,210,63,0.75));"><div class="anim-spring">${svgQRStandee(currentBiz)}</div></div>
-          <div style="position:absolute; left:120px; top:805px; width:840px; display:flex; flex-direction:column; align-items:center; gap:20px;">
-            <div class="anim-pulse" style="background:${t.primary}; color:#FFFFFF; border:6px solid #1C1410; border-radius:999px; padding:20px 58px; font-size:54px; font-weight:900; box-shadow:0 9px 0 #1C1410;">${escapeXml(scene.ctaText)}</div>
-            <div class="anim-spring" style="animation-delay:150ms; background:#FFFFFF; color:#1C1410; border:5px solid #1C1410; border-radius:999px; padding:16px 44px; font-size:36px; font-weight:900; box-shadow:0 7px 0 #1C1410;">${escapeXml(scene.dmText)}</div>
-            <div class="anim-spring" style="animation-delay:280ms; background:#141824; color:#FFFFFF; border:5px solid #FFD23F; border-radius:999px; padding:14px 40px; font-size:32px; font-weight:800; box-shadow:0 6px 0 #1C1410;">${escapeXml(scene.handleText)}</div>
+          <div style="position:absolute; left:350px; top:310px; width:380px; filter:drop-shadow(0 0 28px rgba(255,210,63,0.75));"><div class="anim-spring">${svgQRStandee(currentBiz)}</div></div>
+          <div style="position:absolute; left:90px; top:804px; width:900px; display:flex; flex-direction:column; align-items:center; gap:18px;">
+            <div class="anim-pulse" style="background:${t.primary}; color:#FFFFFF; border:6px solid #1C1410; border-radius:999px; padding:18px 56px; font-size:52px; font-weight:900; box-shadow:0 8px 0 #1C1410;">${escapeXml(scene.ctaText)}</div>
+            <div class="anim-spring" style="animation-delay:120ms; background:#FFD23F; color:#1C1410; border:5px solid #1C1410; border-radius:999px; padding:14px 36px; font-size:32px; font-weight:900; box-shadow:0 6px 0 #1C1410; white-space:nowrap;">${escapeXml(followText)}</div>
+            ${dmPillHtml}
+            <div class="anim-spring" style="animation-delay:240ms; background:#141824; color:#FFFFFF; border:5px solid #FFD23F; border-radius:999px; padding:14px 42px; font-size:32px; font-weight:800; box-shadow:0 6px 0 #1C1410;">${escapeXml(scene.handleText)}</div>
           </div>`;
         charLayer.innerHTML = `
           <div style="position:absolute; left:24px; bottom:200px;"><div class="char-bob-wrap"><div class="anim-char-up">${svgPresenter("waving", currentBiz)}</div></div></div>
@@ -1897,7 +1981,7 @@
 
       if (st.scene.key === "multi_shop") {
         const hdr = document.getElementById("dynYellowHeader");
-        if (hdr) hdr.textContent = `${st.scene.headerText} #${Math.min(4, Math.floor(st.sceneElapsedMs / 650) + 1)}`;
+        if (hdr) hdr.textContent = st.scene.headerText;
       }
 
       if (st.inWipe) {
@@ -1935,7 +2019,21 @@
       if (svgImgCache.has(cacheKey)) return Promise.resolve(svgImgCache.get(cacheKey));
       return new Promise((resolve) => {
         const img = new Image();
-        img.onload = () => { svgImgCache.set(cacheKey, img); resolve(img); };
+        img.onload = async () => {
+          try { if (img.decode) await img.decode(); } catch (_) {}
+          try {
+            const w = img.naturalWidth || 1080;
+            const h = img.naturalHeight || 1920;
+            const off = document.createElement("canvas");
+            off.width = w; off.height = h;
+            off.getContext("2d").drawImage(img, 0, 0, w, h);
+            svgImgCache.set(cacheKey, off);
+            resolve(off);
+          } catch (_) {
+            svgImgCache.set(cacheKey, img);
+            resolve(img);
+          }
+        };
         img.onerror = () => resolve(null);
         img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svgMarkup)}`;
       });
@@ -1951,8 +2049,7 @@
         svgToImage(`common:bgNightRays`, svgNightSky(true)),
         svgToImage(`common:sunburst`, svgSunburstOverlay()),
         svgToImage(`${bizId}:qrStandee`, svgQRStandee(bizId)),
-        svgToImage(`${bizId}:printerPlain`, svgPrinter(false, bizId)),
-        svgToImage(`${bizId}:printerSpark`, svgPrinter(true, bizId)),
+        svgToImage(`${bizId}:reviewCard`, svgGoogleReviewCard(bizId)),
         svgToImage(`${bizId}:sk_worried`, svgShopkeeper("worried", bizId)),
         svgToImage(`${bizId}:sk_relaxed`, svgShopkeeper("relaxed", bizId)),
         svgToImage(`${bizId}:sk_thinking`, svgShopkeeper("thinking", bizId)),
@@ -2084,7 +2181,6 @@
         ctx.restore();
       } else if (scene.headerType === "yellow_left") {
         let txt = scene.headerText;
-        if (scene.key === "multi_shop") txt = `${scene.headerText} #${Math.min(4, Math.floor(elapsedMs / 650) + 1)}`;
         drawOutlinedText(ctx, txt, 56, 198, `900 72px ${FONT}`, "#FFD23F", "#1C1410", 7, 7, "left");
       } else if (scene.headerType === "yellow_center") {
         drawOutlinedText(ctx, scene.headerText, 540, 198, `900 72px ${FONT}`, "#FFD23F", "#1C1410", 7, 7, "center");
@@ -2108,7 +2204,7 @@
       const words = String(scene.subtitle || "").trim().split(/\s+/).filter(Boolean);
       if (!words.length) return;
       const FONT = '"Baloo 2", "Noto Sans Devanagari", sans-serif';
-      const activeIdx = Math.min(words.length - 1, Math.floor(clamp(elapsedMs / Math.max(400, durMs * 0.88), 0, 1) * words.length));
+      const activeIdx = getSubtitleActiveIdx(scene, elapsedMs, durMs, words.length);
 
       ctx.save();
       ctx.font = `900 56px ${FONT}`;
@@ -2151,8 +2247,8 @@
       // 1. Background + optional Camera Zoom
       const bgMap = {
         hook: `${currentBiz}:bgBlur`, multi_shop: `${currentBiz}:bgStreet`, customer_enter: `${currentBiz}:bgSharp`,
-        mobile_flow: `${currentBiz}:bgBlur`, desktop_dashboard: `${currentBiz}:bgSharp`,
-        future_vision: `common:bgNight`, teaser_lock: `common:bgNightRays`, outro_cta: `${currentBiz}:bgBlur`
+        mobile_flow: `${currentBiz}:bgBlur`, shopkeeper_complete: `${currentBiz}:bgSharp`,
+        customer_notify: `common:bgNight`, zero_app_benefits: `common:bgNightRays`, outro_cta: `${currentBiz}:bgBlur`
       };
       const bgImg = svgImgCache.get(bgMap[scene.key] || `${currentBiz}:bgSharp`);
       if (bgImg) {
@@ -2199,11 +2295,13 @@
         if (cu) ctx.drawImage(cu, 1080 - 40 - 356 + (1 - easeOutBack(ce / 480)) * 180, 1920 - 200 - 410 + bobY, 356, 410);
       } else if (scene.key === "mobile_flow") {
         const pills = scene.pills || [];
+        const stepDelay = Math.min(180, Math.round(dur * 0.065));
+        const animLen = Math.min(360, Math.round(dur * 0.25));
         ctx.save(); ctx.font = `800 32px ${FONT}`;
         const widths = pills.map((p) => ctx.measureText(p).width + 56);
         let px = 540 - (widths.reduce((a, b) => a + b, 0) + (pills.length - 1) * 16) / 2;
         pills.forEach((p, i) => {
-          const ps = easeOutBack((ce - i * 220) / 360);
+          const ps = easeOutBack((ce - i * stepDelay) / animLen);
           if (ps > 0.02) {
             ctx.save(); ctx.translate(px + widths[i] / 2, 348); ctx.scale(ps, ps);
             drawBox(ctx, -widths[i] / 2, -32, widths[i], 64, 32, "#3B9A6E", "#1C1410", 4, 6);
@@ -2214,71 +2312,73 @@
         });
         ctx.restore();
 
-        const phScale = easeOutBack((ce - 120) / 420);
+        const phScale = easeOutBack((ce - Math.min(120, stepDelay)) / Math.min(420, Math.round(dur * 0.28)));
         ctx.save(); ctx.translate(540, 770); ctx.rotate(-4 * Math.PI / 180); ctx.scale(phScale, phScale);
         drawBox(ctx, -315, -340, 630, 680, 56, "#1C1410", "#1C1410", 5, 0);
-        drawBox(ctx, -295, -320, 590, 640, 40, "#FFFDF9", "#1C1410", 4, 0);
+        drawBox(ctx, -295, -320, 590, 640, 40, "#EFEAE2", "#1C1410", 4, 0);
         drawBox(ctx, -95, -320, 190, 24, 12, "#1C1410", "#1C1410", 0, 0);
-        drawBox(ctx, -295, -288, 590, 82, 0, t.primary, "#1C1410", 4, 0);
+        drawBox(ctx, -295, -288, 590, 82, 0, "#075E54", "#1C1410", 4, 0);
         ctx.font = `800 29px ${FONT}`; ctx.fillStyle = "#FFFFFF"; ctx.textAlign = "left"; ctx.textBaseline = "middle";
         ctx.fillText(t.sampleShop, -270, -247);
-        ctx.textAlign = "right"; ctx.fillText(CONFIG.brandName, 270, -247);
+        ctx.textAlign = "right"; ctx.fillText("WhatsApp", 270, -247);
 
-        drawBox(ctx, -268, -180, 536, 118, 22, "#F5EFE6", "#1C1410", 4, 0);
-        ctx.textAlign = "left"; ctx.font = `900 33px ${FONT}`; ctx.fillStyle = "#1C1410";
-        ctx.fillText(`🧾 ${t.sampleOrder}`, -242, -138);
-        ctx.font = `700 25px ${FONT}`; ctx.fillStyle = "#475569"; ctx.fillText(t.sampleMeta, -242, -94);
+        drawBox(ctx, -268, -180, 536, 118, 22, "#FFFFFF", "#1C1410", 4, 0);
+        ctx.textAlign = "left"; ctx.font = `900 32px ${FONT}`; ctx.fillStyle = "#1C1410";
+        ctx.fillText("✅ चेक-इन पक्का!", -242, -138);
+        ctx.font = `700 25px ${FONT}`; ctx.fillStyle = "#475569"; ctx.fillText(`${t.sampleOrder} • ${t.sampleMeta}`, -242, -94);
         drawBox(ctx, 115, -150, 130, 52, 26, "#3B9A6E", "#1C1410", 3, 0);
-        ctx.fillStyle = "#FFFFFF"; ctx.textAlign = "center"; ctx.font = `800 24px ${FONT}`; ctx.fillText("स्कैन ✓", 180, -123);
+        ctx.fillStyle = "#FFFFFF"; ctx.textAlign = "center"; ctx.font = `800 23px ${FONT}`; ctx.fillText("स्कैन ✓", 180, -123);
 
-        drawBox(ctx, -268, -40, 536, 102, 22, "#F5EFE6", "#1C1410", 4, 0);
-        ctx.textAlign = "left"; ctx.font = `800 30px ${FONT}`; ctx.fillStyle = "#1C1410"; ctx.fillText("भाषा चुनें", -242, 11);
-        drawBox(ctx, -56, -14, 70, 50, 12, "#FFFFFF", "#1C1410", 3, 0);
-        drawBox(ctx, 24, -14, 96, 50, 12, "#FFFFFF", "#1C1410", 3, 0);
-        drawBox(ctx, 130, -14, 118, 50, 12, "#FFD23F", "#1C1410", 3, 0);
-        ctx.font = `800 23px ${FONT}`; ctx.textAlign = "center";
-        ctx.fillText("EN", -21, 12); ctx.fillText("मराठी", 72, 12); ctx.fillText("हिन्दी ✓", 189, 12);
+        drawBox(ctx, -268, -40, 536, 165, 22, "#FFFFFF", "#1C1410", 4, 0);
+        ctx.textAlign = "left"; ctx.font = `800 28px ${FONT}`; ctx.fillStyle = "#1C1410"; ctx.fillText("अपनी भाषा चुनें (1 टैप):", -242, -2);
+        drawBox(ctx, -242, 34, 148, 60, 14, "#FFFFFF", "#1C1410", 3, 0);
+        drawBox(ctx, -76, 34, 148, 60, 14, "#FFFFFF", "#1C1410", 3, 0);
+        drawBox(ctx, 90, 34, 152, 60, 14, "#FFD23F", "#1C1410", 3, 0);
+        ctx.font = `800 24px ${FONT}`; ctx.textAlign = "center";
+        ctx.fillText("English", -168, 65); ctx.fillText("मराठी", -2, 65); ctx.fillText("हिन्दी ✓", 166, 65);
 
-        ctx.textAlign = "left"; ctx.font = `800 32px ${FONT}`; ctx.fillStyle = "#475569"; ctx.fillText("खर्च", -255, 118);
-        ctx.textAlign = "right"; ctx.font = `900 38px ${FONT}`; ctx.fillStyle = t.primary; ctx.fillText(t.samplePrice, 255, 118);
         drawBox(ctx, -268, 175, 536, 98, 22, "#3B9A6E", "#1C1410", 5, 6);
-        ctx.fillStyle = "#FFFFFF"; ctx.textAlign = "center"; ctx.font = `900 36px ${FONT}`; ctx.fillText("WhatsApp पे जुड़ें ✓", 0, 226);
+        ctx.fillStyle = "#FFFFFF"; ctx.textAlign = "center"; ctx.font = `900 33px ${FONT}`; ctx.fillText("कोई ऐप डाउनलोड नहीं ✓", 0, 226);
         ctx.restore();
 
         const cuH = svgImgCache.get(`${currentBiz}:cu_happy`);
         if (cuH) ctx.drawImage(cuH, 1080 - 26 - 356, 1920 - 190 - 410 + (1 - charPop) * 120 + bobY, 356, 410);
-      } else if (scene.key === "desktop_dashboard") {
+      } else if (scene.key === "shopkeeper_complete") {
         const sc = easeOutBack(ce / 420);
-        ctx.save(); ctx.translate(364, 650); ctx.scale(sc, sc);
-        drawBox(ctx, -320, -205, 640, 350, 28, "#1C1410", "#1C1410", 5, 0);
-        drawBox(ctx, -304, -189, 608, 318, 16, "#FFFDF9", "#1C1410", 3, 0);
-        drawBox(ctx, -304, -189, 608, 70, 14, t.primary, "#1C1410", 4, 0);
-        ctx.font = `900 28px ${FONT}`; ctx.fillStyle = "#FFFFFF"; ctx.textAlign = "left"; ctx.textBaseline = "middle";
-        ctx.fillText(`${CONFIG.brandName} — नए ऑर्डर`, -280, -154); ctx.textAlign = "right"; ctx.fillText("● Live", 280, -154);
+        ctx.save(); ctx.translate(650, 735); ctx.rotate(2 * Math.PI / 180); ctx.scale(sc, sc);
+        drawBox(ctx, -320, -340, 640, 680, 56, "#1C1410", "#1C1410", 5, 0);
+        drawBox(ctx, -300, -320, 600, 640, 40, "#EFEAE2", "#1C1410", 4, 0);
+        drawBox(ctx, -95, -320, 190, 24, 12, "#1C1410", "#1C1410", 0, 0);
+        drawBox(ctx, -300, -288, 600, 82, 0, "#075E54", "#1C1410", 4, 0);
+        ctx.font = `800 29px ${FONT}`; ctx.fillStyle = "#FFFFFF"; ctx.textAlign = "left"; ctx.textBaseline = "middle";
+        ctx.fillText(`${CONFIG.brandName} WhatsApp बॉट`, -274, -247);
+        ctx.textAlign = "right"; ctx.fillText("● Staff", 274, -247);
 
-        drawBox(ctx, -280, -94, 560, 134, 20, "#F5EFE6", "#1C1410", 4, 0);
-        ctx.fillStyle = "#3B9A6E"; ctx.beginPath(); ctx.arc(-250, -45, 9, 0, Math.PI * 2); ctx.fill();
-        ctx.textAlign = "left"; ctx.font = `900 32px ${FONT}`; ctx.fillStyle = "#1C1410"; ctx.fillText(t.sampleOrder, -230, -44);
-        ctx.font = `700 23px ${FONT}`; ctx.fillStyle = "#475569"; ctx.fillText(`${t.sampleCustomer} • हिन्दी अलर्ट • अभी`, -254, 2);
+        drawBox(ctx, -272, -172, 544, 130, 22, "#FFFFFF", "#1C1410", 4, 0);
+        ctx.fillStyle = "#3B9A6E"; ctx.beginPath(); ctx.arc(-242, -124, 9, 0, Math.PI * 2); ctx.fill();
+        ctx.textAlign = "left"; ctx.font = `900 33px ${FONT}`; ctx.fillStyle = "#1C1410";
+        ctx.fillText(`${t.sampleOrder} (${t.sampleCustomer})`, -222, -123);
+        ctx.font = `700 25px ${FONT}`; ctx.fillStyle = "#475569";
+        ctx.fillText("Status: Ongoing • काम पूरा?", -246, -74);
 
         const ringP = (ce % 1300) / 1300;
         ctx.save(); ctx.globalAlpha = 1 - ringP; ctx.strokeStyle = "#3B9A6E"; ctx.lineWidth = 5;
-        roundRectPath(ctx, 44 - ringP * 24, -66 - ringP * 24, 212 + ringP * 48, 78 + ringP * 48, 22); ctx.stroke(); ctx.restore();
-        drawBox(ctx, 44, -66, 212, 78, 16, "#3B9A6E", "#1C1410", 4, 5);
-        ctx.fillStyle = "#FFFFFF"; ctx.textAlign = "center"; ctx.font = `900 26px ${FONT}`; ctx.fillText("✓ Completed", 150, -26);
+        roundRectPath(ctx, -272 - ringP * 20, -10 - ringP * 20, 340 + ringP * 40, 94 + ringP * 40, 24); ctx.stroke(); ctx.restore();
+        drawBox(ctx, -272, -10, 340, 94, 18, "#3B9A6E", "#1C1410", 5, 6);
+        ctx.fillStyle = "#FFFFFF"; ctx.textAlign = "center"; ctx.font = `900 32px ${FONT}`;
+        ctx.fillText("✓ Completed", -102, 38);
 
-        ctx.font = `800 23px ${FONT}`; ctx.fillStyle = "#3B9A6E";
-        ctx.textAlign = "left"; ctx.fillText("✓ ग्राहक को अलर्ट गया", -274, 88);
-        ctx.textAlign = "right"; ctx.fillText("⭐ Google Review लिंक", 274, 88);
-        drawBox(ctx, -55, 145, 110, 58, 0, "#475569", "#1C1410", 5, 0);
-        drawBox(ctx, -120, 203, 240, 24, 12, "#334155", "#1C1410", 5, 0);
+        drawBox(ctx, 84, -10, 188, 94, 18, "#FFFFFF", "#1C1410", 4, 5);
+        ctx.fillStyle = "#1C1410"; ctx.font = `900 28px ${FONT}`;
+        ctx.fillText("📞 Call", 178, 38);
+
+        ctx.font = `800 24px ${FONT}`; ctx.fillStyle = "#075E54";
+        ctx.fillText("न नंबर सेव, न कॉल — 1 टैप में ग्राहक को अलर्ट!", 0, 146);
         ctx.restore();
 
-        const prn = svgImgCache.get(`${currentBiz}:printerPlain`);
-        if (prn) ctx.drawImage(prn, 1080 - 26 - 314, 750, 314, 275);
         const skR = svgImgCache.get(`${currentBiz}:sk_relaxed`);
-        if (skR) ctx.drawImage(skR, 40, 1920 - 210 - 410 + (1 - charPop) * 120 + bobY, 362, 410);
-      } else if (scene.key === "future_vision") {
+        if (skR) ctx.drawImage(skR, 36, 1920 - 210 - 410 + (1 - charPop) * 120 + bobY, 362, 410);
+      } else if (scene.key === "customer_notify") {
         const cs = easeOutBack(ce / 440);
         ctx.save(); ctx.translate(540, 700); ctx.scale(cs, cs); ctx.translate(-470, -360);
         ctx.save();
@@ -2290,37 +2390,39 @@
         ctx.restore();
         const mp = svgImgCache.get(`${currentBiz}:miniPhone`);
         if (mp) ctx.drawImage(mp, 115, 165, 210, 270);
-        ctx.font = `900 32px ${FONT}`; ctx.fillStyle = "#1C1410"; ctx.textAlign = "center"; ctx.fillText("ऑटो अलर्ट", 220, 464);
+        ctx.font = `900 30px ${FONT}`; ctx.fillStyle = "#1C1410"; ctx.textAlign = "center"; ctx.fillText("Order Ready अलर्ट", 220, 464);
 
         ctx.save(); ctx.strokeStyle = "#F26522"; ctx.lineWidth = 14; ctx.lineCap = "round"; ctx.lineJoin = "round";
-        ctx.beginPath(); ctx.moveTo(357, 315); ctx.quadraticCurveTo(430, 245, 489, 293); ctx.stroke();
-        ctx.beginPath(); ctx.moveTo(469, 267); ctx.lineTo(501, 299); ctx.lineTo(457, 311); ctx.stroke(); ctx.restore();
+        ctx.beginPath(); ctx.moveTo(352, 315); ctx.quadraticCurveTo(425, 245, 484, 293); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(464, 267); ctx.lineTo(496, 299); ctx.lineTo(452, 311); ctx.stroke(); ctx.restore();
 
-        const prnS = svgImgCache.get(`${currentBiz}:printerSpark`);
-        if (prnS) ctx.drawImage(prnS, 515, 170, 330, 290);
-        ctx.fillStyle = "#3B9A6E"; ctx.fillText("Google रिव्यू बूस्ट!", 680, 482);
+        const rev = svgImgCache.get(`${currentBiz}:reviewCard`);
+        if (rev) ctx.drawImage(rev, 575, 165, 260, 270);
+        ctx.fillStyle = "#3B9A6E"; ctx.fillText("1-टैप रिव्यू लिंक!", 705, 464);
         ctx.restore();
 
         const skT = svgImgCache.get(`${currentBiz}:sk_thinking`);
         if (skT) ctx.drawImage(skT, 1080 - 40 - 362, 1920 - 210 - 410 + (1 - charPop) * 120 + bobY, 362, 410);
-      } else if (scene.key === "teaser_lock") {
+      } else if (scene.key === "zero_app_benefits") {
         const cScale = easeOutBack(ce / 420);
         ctx.save(); ctx.translate(540, 625); ctx.scale(cScale, cScale);
         drawBox(ctx, -445, -260, 890, 520, 36, "#1E2436", "#FFD23F", 7, 0);
-        ctx.save(); roundRectPath(ctx, -445, -260, 890, 520, 36); ctx.clip();
-        ctx.setLineDash([32, 14]); ctx.lineWidth = 22; ctx.strokeStyle = "#94A3B8";
-        ctx.beginPath(); ctx.moveTo(-465, -230); ctx.lineTo(465, 230); ctx.moveTo(465, -230); ctx.lineTo(-465, 230); ctx.stroke();
-        ctx.lineWidth = 6; ctx.strokeStyle = "#1C1410"; ctx.stroke(); ctx.restore();
-        const pad = svgImgCache.get("common:padlock");
-        if (pad) ctx.drawImage(pad, -80, -155, 160, 180);
-        drawOutlinedText(ctx, scene.cardTitle, 0, 128, `900 52px ${FONT}`, "#FFFFFF", "#1C1410", 4, 0, "center");
+        drawOutlinedText(ctx, scene.cardTitle, 0, -56, `900 58px ${FONT}`, "#FFD23F", "#1C1410", 4, 0, "center");
+
+        drawBox(ctx, -390, 34, 248, 72, 36, "#3B9A6E", "#1C1410", 4, 0);
+        drawBox(ctx, -124, 34, 256, 72, 36, "#FFFFFF", "#1C1410", 4, 0);
+        drawBox(ctx, 150, 34, 248, 72, 36, t.primary, "#FFD23F", 4, 0);
+        ctx.font = `900 28px ${FONT}`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.fillStyle = "#FFFFFF"; ctx.fillText("✓ कोई ऐप नहीं", -266, 71);
+        ctx.fillStyle = "#1C1410"; ctx.fillText("✓ हर ऑर्डर पे QR", 4, 71);
+        ctx.fillStyle = "#FFFFFF"; ctx.fillText("⭐ Google Review", 274, 71);
         ctx.restore();
 
         const stScale = easeOutBack((ce - 180) / 360);
         if (stScale > 0.02) {
-          ctx.save(); ctx.translate(840, 375); ctx.rotate(10 * Math.PI / 180); ctx.scale(stScale, stScale);
-          drawBox(ctx, -160, -38, 320, 76, 18, "#D94E34", "#1C1410", 5, 6);
-          ctx.font = `900 36px ${FONT}`; ctx.fillStyle = "#FFD23F"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+          ctx.save(); ctx.translate(825, 375); ctx.rotate(10 * Math.PI / 180); ctx.scale(stScale, stScale);
+          drawBox(ctx, -175, -38, 350, 76, 18, "#D94E34", "#1C1410", 5, 6);
+          ctx.font = `900 32px ${FONT}`; ctx.fillStyle = "#FFD23F"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
           ctx.fillText(scene.stampText, 0, 1); ctx.restore();
         }
 
@@ -2348,21 +2450,29 @@
         if (stnd) {
           const sc = easeOutBack(ce / 420);
           ctx.save(); ctx.shadowColor = "rgba(255, 210, 63, 0.75)"; ctx.shadowBlur = 28;
-          ctx.translate(540, 550); ctx.scale(sc, sc); ctx.drawImage(stnd, -190, -235, 380, 470); ctx.restore();
+          ctx.translate(540, 545); ctx.scale(sc, sc); ctx.drawImage(stnd, -190, -235, 380, 470); ctx.restore();
         }
         const pulse = 1 + 0.045 * Math.sin((ce / 1500) * Math.PI * 2);
-        ctx.save(); ctx.translate(540, 860); ctx.scale(pulse, pulse);
-        drawBox(ctx, -310, -54, 620, 108, 54, t.primary, "#1C1410", 6, 9);
+        ctx.save(); ctx.translate(540, 855); ctx.scale(pulse, pulse);
+        drawBox(ctx, -310, -50, 620, 100, 50, t.primary, "#1C1410", 6, 8);
         ctx.font = `900 52px ${FONT}`; ctx.fillStyle = "#FFFFFF"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(scene.ctaText, 0, 2);
         ctx.restore();
 
-        drawBox(ctx, 130, 945, 820, 82, 41, "#FFFFFF", "#1C1410", 5, 7);
-        ctx.save(); ctx.font = `900 35px ${FONT}`; ctx.fillStyle = "#1C1410"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-        ctx.fillText(scene.dmText, 540, 987); ctx.restore();
+        const followText = scene.followText || "⚠️ पहले Follow करो — वरना डेमो नहीं मिलेगा!";
+        drawBox(ctx, 90, 926, 900, 76, 38, "#FFD23F", "#1C1410", 5, 6);
+        ctx.save(); ctx.font = `900 32px ${FONT}`; ctx.fillStyle = "#1C1410"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.fillText(followText, 540, 965); ctx.restore();
 
-        drawBox(ctx, 160, 1050, 760, 74, 37, "#141824", "#FFD23F", 5, 6);
+        let handleY = 1022;
+        if (scene.dmText) {
+          drawBox(ctx, 110, 1022, 860, 72, 36, "#FFFFFF", "#1C1410", 5, 6);
+          ctx.save(); ctx.font = `900 29px ${FONT}`; ctx.fillStyle = "#1C1410"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+          ctx.fillText(scene.dmText, 540, 1059); ctx.restore();
+          handleY = 1112;
+        }
+        drawBox(ctx, 180, handleY, 720, 70, 35, "#141824", "#FFD23F", 5, 6);
         ctx.save(); ctx.font = `800 32px ${FONT}`; ctx.fillStyle = "#FFFFFF"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-        ctx.fillText(scene.handleText, 540, 1088); ctx.restore();
+        ctx.fillText(scene.handleText, 540, handleY + 36); ctx.restore();
 
         const prW = svgImgCache.get(`${currentBiz}:pr_waving`), skR = svgImgCache.get(`${currentBiz}:sk_relaxed`);
         if (prW) ctx.drawImage(prW, 24, 1920 - 200 - 410 + (1 - charPop) * 120 + bobY, 390, 410);
@@ -2410,6 +2520,7 @@
     const chkWipe = document.getElementById("chkWipe");
     const chkBounce = document.getElementById("chkBounce");
     const chkCamera = document.getElementById("chkCamera");
+    const selectVideoFormat = document.getElementById("selectVideoFormat");
     const selectFps = document.getElementById("selectFps");
 
     const btnDownloadCurrentPng = document.getElementById("btnDownloadCurrentPng");
@@ -2429,12 +2540,17 @@
     const selectScriptMode = document.getElementById("selectScriptMode");
     const voiceScriptOutput = document.getElementById("voiceScriptOutput");
     const btnCopyVoiceScript = document.getElementById("btnCopyVoiceScript");
+    const btnCopyAllVoiceScripts = document.getElementById("btnCopyAllVoiceScripts");
     const btnDownloadVoiceScript = document.getElementById("btnDownloadVoiceScript");
     const voiceScriptStatus = document.getElementById("voiceScriptStatus");
 
     const scriptDrawerToggle = document.getElementById("scriptDrawerToggle");
     const scriptDrawerBody = document.getElementById("scriptDrawerBody");
     const scriptDrawerArrow = document.getElementById("scriptDrawerArrow");
+    const pageCaptionBadge = document.getElementById("pageCaptionBadge");
+    const pageHeaderInput = document.getElementById("pageHeaderInput");
+    const pageSubtitleInput = document.getElementById("pageSubtitleInput");
+    const btnResetPageCaption = document.getElementById("btnResetPageCaption");
     const jsonEditor = document.getElementById("jsonEditor");
     const btnApplyJson = document.getElementById("btnApplyJson");
     const btnResetJson = document.getElementById("btnResetJson");
@@ -2491,13 +2607,36 @@
       renderDomAtTime(currentTimeMs);
     }
 
+    function loadBizAudioState(bizId) {
+      const saved = audioByBiz[bizId];
+      previewAudio.pause();
+      if (saved && saved.url) {
+        uploadedAudioUrl = saved.url;
+        uploadedAudioDuration = saved.duration || 0;
+        previewAudio.src = saved.url;
+        btnClearAudio.style.display = "inline-block";
+        btnSyncAudio.disabled = !(uploadedAudioDuration > 0);
+        audioStatus.textContent = uploadedAudioDuration > 0
+          ? `[${THEMES[bizId].label}] ${saved.name} (${uploadedAudioDuration.toFixed(1)}s • muxes)`
+          : `[${THEMES[bizId].label}] Loaded: ${saved.name}`;
+      } else {
+        uploadedAudioUrl = null;
+        uploadedAudioDuration = 0;
+        previewAudio.removeAttribute("src");
+        btnClearAudio.style.display = "none";
+        btnSyncAudio.disabled = true;
+        audioStatus.textContent = `Optional: attach ${THEMES[bizId].label} CloneVoice .mp3/.wav`;
+      }
+    }
+
     async function switchBusiness(bizId) {
       if (!THEMES[bizId] || isRecording) return;
       pausePlayback();
       currentBiz = bizId;
-      SCENES = buildScenesForBiz(bizId);
+      SCENES = SCENES_BY_BIZ[bizId] || (SCENES_BY_BIZ[bizId] = buildScenesForBiz(bizId));
       lastRenderedSceneKey = "";
       applyThemeCss(bizId);
+      loadBizAudioState(bizId);
       syncEditorFromState();
       syncVoiceScriptOutput();
       rebuildScenePills();
@@ -2520,6 +2659,24 @@
       scrubber.max = String(getTotalDurationMs());
     }
 
+    let lastSyncedPageKey = "";
+    function syncPageCaptionEditor(sceneIndex, force = false) {
+      const sc = SCENES[sceneIndex];
+      if (!sc) return;
+      const key = `${currentBiz}:${sceneIndex}`;
+      if (!force && lastSyncedPageKey === key) return;
+      lastSyncedPageKey = key;
+      pageCaptionBadge.textContent = `✏️ Scene ${sceneIndex + 1} / ${SCENES.length} (${sc.label || sc.key})`;
+      const hdrVal = sc.headerType === "dual_callout" ? (sc.bannerText || "") : (sc.headerText || (Array.isArray(sc.pills) ? sc.pills.join(" | ") : ""));
+      if (document.activeElement !== pageHeaderInput || force) {
+        pageHeaderInput.value = hdrVal;
+        pageHeaderInput.disabled = sc.headerType === "pills_3";
+      }
+      if (document.activeElement !== pageSubtitleInput || force) {
+        pageSubtitleInput.value = sc.subtitle || "";
+      }
+    }
+
     function updateChrome(st) {
       scrubber.value = String(Math.round(st.globalTimeMs));
       const spdTag = Math.abs(MOTION_STATE.speed - 1) > 0.02 ? ` (${MOTION_STATE.speed.toFixed(2)}×)` : "";
@@ -2527,6 +2684,7 @@
       metaTimeEl.textContent = `${formatSec(st.globalTimeMs)} / ${formatSec(st.totalDurationMs)}`;
       metaSlideEl.textContent = `Scene ${st.sceneIndex + 1} / ${SCENES.length}`;
       slidePillsEl.querySelectorAll(".slide-pill").forEach((el, i) => el.classList.toggle("active", i === st.sceneIndex));
+      syncPageCaptionEditor(st.sceneIndex);
     }
 
     function seekTo(ms) {
@@ -2591,6 +2749,46 @@
     speedSlider.addEventListener("input", (e) => applySpeed(e.target.value));
     document.querySelectorAll(".speed-preset").forEach((b) => b.addEventListener("click", () => applySpeed(b.dataset.speed)));
 
+    pageHeaderInput.addEventListener("input", () => {
+      if (isRecording) return;
+      const idx = getTimelineState(currentTimeMs).sceneIndex;
+      const sc = SCENES[idx];
+      if (!sc) return;
+      if (sc.headerType === "dual_callout") sc.bannerText = pageHeaderInput.value;
+      else if (sc.headerType !== "pills_3") sc.headerText = pageHeaderInput.value;
+      lastRenderedSceneKey = "";
+      renderDomAtTime(currentTimeMs);
+      syncEditorFromState();
+    });
+
+    pageSubtitleInput.addEventListener("input", () => {
+      if (isRecording) return;
+      const idx = getTimelineState(currentTimeMs).sceneIndex;
+      const sc = SCENES[idx];
+      if (!sc) return;
+      sc.subtitle = pageSubtitleInput.value;
+      sc.cloneVoice = toCloneVoiceText(sc.subtitle);
+      renderDomAtTime(currentTimeMs);
+      syncVoiceScriptOutput();
+      syncEditorFromState();
+    });
+
+    btnResetPageCaption.addEventListener("click", () => {
+      if (isRecording) return;
+      const idx = getTimelineState(currentTimeMs).sceneIndex;
+      const def = buildScenesForBiz(currentBiz)[idx];
+      if (!def || !SCENES[idx]) return;
+      SCENES[idx].subtitle = def.subtitle;
+      SCENES[idx].cloneVoice = def.cloneVoice;
+      if (def.headerText !== undefined) SCENES[idx].headerText = def.headerText;
+      if (def.bannerText !== undefined) SCENES[idx].bannerText = def.bannerText;
+      lastRenderedSceneKey = "";
+      syncPageCaptionEditor(idx, true);
+      renderDomAtTime(currentTimeMs);
+      syncVoiceScriptOutput();
+      syncEditorFromState();
+    });
+
     btnPlayPause.addEventListener("click", () => { if (!isRecording) (isPlaying ? pausePlayback : startPlayback)(); });
     btnRestart.addEventListener("click", () => { if (!isRecording) { seekTo(0); startPlayback(); } });
     btnPrev.addEventListener("click", () => {
@@ -2646,97 +2844,345 @@
       btnDownloadAllPngs.disabled = false;
     });
 
-    /* ---------- Audio Upload & 30/60fps WebM Recorder ---------- */
+    /* ---------- Audio Upload (Per-Business) & 30/60fps WebM Recorder ---------- */
     btnAddAudio.addEventListener("click", () => audioInput.click());
     audioInput.addEventListener("change", () => {
       const f = audioInput.files && audioInput.files[0];
       if (!f) return;
-      if (uploadedAudioUrl) URL.revokeObjectURL(uploadedAudioUrl);
-      uploadedAudioUrl = URL.createObjectURL(f); previewAudio.src = uploadedAudioUrl;
-      btnClearAudio.style.display = "inline-block"; audioStatus.textContent = `Loaded: ${f.name}`;
+      const prev = audioByBiz[currentBiz];
+      if (prev && prev.url && prev.url.startsWith("blob:")) URL.revokeObjectURL(prev.url);
+      const url = URL.createObjectURL(f);
+      audioByBiz[currentBiz] = { url, name: f.name, duration: 0 };
+      uploadedAudioUrl = url;
+      uploadedAudioDuration = 0;
+      previewAudio.src = url;
+      btnClearAudio.style.display = "inline-block";
+      btnSyncAudio.disabled = true;
+      audioStatus.textContent = `[${THEMES[currentBiz].label}] Loaded: ${f.name}`;
+      audioInput.value = "";
     });
     previewAudio.addEventListener("loadedmetadata", () => {
       if (Number.isFinite(previewAudio.duration) && previewAudio.duration > 0) {
-        uploadedAudioDuration = previewAudio.duration; btnSyncAudio.disabled = false;
-        audioStatus.textContent = `Audio ready (${uploadedAudioDuration.toFixed(1)}s • muxes into .webm)`;
+        uploadedAudioDuration = previewAudio.duration;
+        if (audioByBiz[currentBiz]) audioByBiz[currentBiz].duration = uploadedAudioDuration;
+        btnSyncAudio.disabled = false;
+        audioStatus.textContent = `[${THEMES[currentBiz].label}] ${audioByBiz[currentBiz]?.name || "Audio"} (${uploadedAudioDuration.toFixed(1)}s • muxes)`;
       }
     });
     btnClearAudio.addEventListener("click", () => {
-      if (uploadedAudioUrl) URL.revokeObjectURL(uploadedAudioUrl);
-      uploadedAudioUrl = null; uploadedAudioDuration = 0; previewAudio.pause(); previewAudio.removeAttribute("src");
-      audioInput.value = ""; btnClearAudio.style.display = "none"; btnSyncAudio.disabled = true;
-      audioStatus.textContent = "Optional: attach CloneVoice .mp3/.wav to mux into .webm";
+      const prev = audioByBiz[currentBiz];
+      if (prev && prev.url && prev.url.startsWith("blob:")) URL.revokeObjectURL(prev.url);
+      delete audioByBiz[currentBiz];
+      loadBizAudioState(currentBiz);
     });
-    btnSyncAudio.addEventListener("click", () => {
+    btnSyncAudio.addEventListener("click", async () => {
       if (!uploadedAudioDuration) return;
       const targetMs = Math.max(SCENES.length * 1000, Math.round(uploadedAudioDuration * 1000));
-      const ratio = targetMs / getTotalDurationMs();
-      let acc = 0;
-      SCENES.forEach((s, i) => {
-        if (i === SCENES.length - 1) s.durationMs = Math.max(1000, targetMs - acc);
-        else { s.durationMs = Math.max(1000, Math.round((s.durationMs || 3000) * ratio / 50) * 50); acc += s.durationMs; }
-      });
+      let syncedByPauses = false;
+      try {
+        const resp = await fetch(uploadedAudioUrl);
+        const arr = await resp.arrayBuffer();
+        const octx = new OfflineAudioContext(1, 44100, 44100);
+        const buf = await octx.decodeAudioData(arr);
+        const ch = buf.getChannelData(0), sr = buf.sampleRate, step = Math.floor(sr * 0.02), rms = [];
+        for (let i = 0; i < ch.length; i += step) {
+          let s = 0, end = Math.min(ch.length, i + step);
+          for (let j = i; j < end; j++) s += ch[j] * ch[j];
+          rms.push(Math.sqrt(s / (end - i)));
+        }
+        const segs = []; let inS = false, st = 0, sil = 0;
+        for (let k = 0; k < rms.length; k++) {
+          const t = k * 20;
+          if (rms[k] > 0.012) { if (!inS) { inS = true; st = t; } sil = 0; }
+          else if (inS) { sil += 20; if (sil >= 280) { segs.push({ startMs: st, endMs: t - sil + 40 }); inS = false; sil = 0; } }
+        }
+        if (inS) segs.push({ startMs: st, endMs: targetMs });
+        // Merge very short bursts (<500ms) or split if segs match SCENES.length
+        while (segs.length > SCENES.length) {
+          let minGap = Infinity, minIdx = 0;
+          for (let i = 0; i < segs.length - 1; i++) {
+            const g = segs[i + 1].startMs - segs[i].endMs;
+            if (g < minGap) { minGap = g; minIdx = i; }
+          }
+          segs.splice(minIdx, 2, { startMs: segs[minIdx].startMs, endMs: segs[minIdx + 1].endMs });
+        }
+        if (segs.length === SCENES.length) {
+          let prevCut = 0;
+          SCENES.forEach((sc, i) => {
+            const nextCut = i === SCENES.length - 1
+              ? targetMs
+              : Math.round((segs[i].endMs + segs[i + 1].startMs) / 2);
+            sc.durationMs = Math.max(800, nextCut - prevCut);
+            sc.speechStartMs = Math.max(0, segs[i].startMs - prevCut);
+            sc.speechEndMs = Math.max(sc.speechStartMs + 300, segs[i].endMs - prevCut);
+            prevCut = nextCut;
+          });
+          syncedByPauses = true;
+        }
+      } catch (_) {}
+
+      if (!syncedByPauses) {
+        const ratio = targetMs / getTotalDurationMs();
+        let acc = 0;
+        SCENES.forEach((s, i) => {
+          if (i === SCENES.length - 1) s.durationMs = Math.max(1000, targetMs - acc);
+          else { s.durationMs = Math.max(1000, Math.round((s.durationMs || 3000) * ratio / 50) * 50); acc += s.durationMs; }
+          if (s.speechStartMs != null && Number.isFinite(Number(s.speechStartMs))) s.speechStartMs = Math.round(s.speechStartMs * ratio);
+          if (s.speechEndMs != null && Number.isFinite(Number(s.speechEndMs))) s.speechEndMs = Math.round(s.speechEndMs * ratio);
+        });
+      }
+
       syncEditorFromState(); syncVoiceScriptOutput(); rebuildScenePills(); seekTo(0);
-      exportStatus.textContent = `Synced 8 scenes to ${(targetMs / 1000).toFixed(1)}s voiceover.`;
+      exportStatus.textContent = syncedByPauses
+        ? `Pause-synced ${SCENES.length} scenes to ${(targetMs / 1000).toFixed(2)}s audio!`
+        : `Scaled ${SCENES.length} scenes to ${(targetMs / 1000).toFixed(2)}s audio.`;
     });
 
+    selectVideoFormat.addEventListener("change", () => {
+      const fmt = selectVideoFormat.value;
+      btnRecordVideo.textContent = `● Record Full Video (.${fmt})`;
+    });
+
+    function pickVideoMime(preferFormat, hasAudio) {
+      const mp4Mimes = hasAudio
+        ? ["video/mp4;codecs=avc1.42E01E,mp4a.40.2", "video/mp4;codecs=avc1,mp4a.40.2", "video/mp4"]
+        : ["video/mp4;codecs=avc1.42E01E", "video/mp4;codecs=avc1", "video/mp4"];
+      const webmMimes = hasAudio
+        ? ["video/webm;codecs=vp9,opus", "video/webm;codecs=vp8,opus", "video/webm"]
+        : ["video/webm;codecs=vp9", "video/webm;codecs=vp8", "video/webm"];
+      if (preferFormat === "mp4") {
+        const hit = mp4Mimes.find((m) => MediaRecorder.isTypeSupported(m));
+        if (hit) return { mimeType: hit, ext: "mp4" };
+      }
+      const webmHit = webmMimes.find((m) => MediaRecorder.isTypeSupported(m)) || "video/webm";
+      return { mimeType: webmHit, ext: "webm" };
+    }
+
+    async function ensureMp4EndDuration(blob, expectedMs) {
+      try {
+        const buf = await blob.arrayBuffer();
+        const view = new DataView(buf);
+        const u8 = new Uint8Array(buf);
+        const readTag = (p) => String.fromCharCode(u8[p], u8[p + 1], u8[p + 2], u8[p + 3]);
+        const patchBoxes = (start, end) => {
+          let p = start;
+          while (p + 8 <= end) {
+            const sz = view.getUint32(p, false);
+            if (sz < 8 || p + sz > end) break;
+            const tag = readTag(p + 4);
+            if (tag === "moov" || tag === "trak" || tag === "mdia") {
+              patchBoxes(p + 8, p + sz);
+            } else if ((tag === "mvhd" || tag === "mdhd") && p + 36 <= p + sz) {
+              const ver = u8[p + 8];
+              const ts = view.getUint32(ver === 1 ? p + 28 : p + 20, false);
+              if (ts > 0) {
+                const targetDur = Math.round((expectedMs / 1000) * ts);
+                if (ver === 1 && p + 40 <= p + sz) {
+                  const cur = Number(view.getBigUint64(p + 32, false));
+                  if (cur === 0 || cur < targetDur * 0.9) view.setBigUint64(p + 32, BigInt(targetDur), false);
+                } else if (ver === 0 && p + 28 <= p + sz) {
+                  const cur = view.getUint32(p + 24, false);
+                  if (cur === 0 || cur < targetDur * 0.9) view.setUint32(p + 24, targetDur, false);
+                }
+              }
+            } else if (tag === "tkhd" && p + 36 <= p + sz) {
+              const ver = u8[p + 8];
+              const targetDur = Math.round(expectedMs);
+              if (ver === 1 && p + 44 <= p + sz) {
+                const cur = Number(view.getBigUint64(p + 36, false));
+                if (cur === 0 || cur < targetDur * 0.9) view.setBigUint64(p + 36, BigInt(targetDur), false);
+              } else if (ver === 0 && p + 32 <= p + sz) {
+                const cur = view.getUint32(p + 28, false);
+                if (cur === 0 || cur < targetDur * 0.9) view.setUint32(p + 28, targetDur, false);
+              }
+            }
+            p += sz;
+          }
+        };
+        patchBoxes(0, u8.length);
+        return new Blob([buf], { type: blob.type });
+      } catch (_) {
+        return blob;
+      }
+    }
+
+    let activeStopRecording = null;
     btnRecordVideo.addEventListener("click", async () => {
-      if (isRecording) return;
+      if (isRecording) {
+        if (typeof activeStopRecording === "function") activeStopRecording();
+        return;
+      }
       if (typeof MediaRecorder === "undefined" || !exportCanvas.captureStream) {
-        exportStatus.className = "status-line error"; exportStatus.textContent = "MediaRecorder not supported."; return;
+        exportStatus.className = "status-line error"; exportStatus.textContent = "MediaRecorder not supported in this browser."; return;
       }
-      pausePlayback(); isRecording = true; btnRecordVideo.disabled = true; btnPlayPause.disabled = true;
-      exportStatus.className = "status-line"; exportStatus.textContent = "Preparing 1080×1920 assets & starting recording...";
-      await document.fonts.ready;
-      await preloadSvgAssets(currentBiz);
+      pausePlayback(); isRecording = true; btnPlayPause.disabled = true;
+      btnRecordVideo.textContent = "■ Stop & Save Early";
+      exportStatus.className = "status-line"; exportStatus.textContent = "Preparing 1080×1920 assets & audio...";
 
-      const fps = Number(selectFps.value) || 30;
-      const totalMs = getTotalDurationMs();
-      const ctx = exportCanvas.getContext("2d");
-      renderFrameToCanvas(ctx, 0); renderDomAtTime(0);
-
-      const canvasStream = exportCanvas.captureStream(fps);
-      let combinedStream = canvasStream, audioCtx = null, audioEl = null;
-      if (uploadedAudioUrl) {
-        try {
-          audioEl = new Audio(uploadedAudioUrl);
-          audioEl.playbackRate = MOTION_STATE.speed; audioEl.preservesPitch = true;
-          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-          const source = audioCtx.createMediaElementSource(audioEl);
-          const dest = audioCtx.createMediaStreamDestination();
-          source.connect(dest); source.connect(audioCtx.destination);
-          combinedStream = new MediaStream([...canvasStream.getVideoTracks(), ...dest.stream.getAudioTracks()]);
-        } catch (_) { audioEl = null; }
-      }
-
-      const mimes = audioEl ? ["video/webm;codecs=vp9,opus", "video/webm;codecs=vp8,opus", "video/webm"] : ["video/webm;codecs=vp9", "video/webm;codecs=vp8", "video/webm"];
-      const mimeType = mimes.find((m) => MediaRecorder.isTypeSupported(m)) || "video/webm";
-      const chunks = [];
-      const recorder = new MediaRecorder(combinedStream, { mimeType, videoBitsPerSecond: 6_500_000 });
-      recorder.ondataavailable = (ev) => { if (ev.data && ev.data.size > 0) chunks.push(ev.data); };
-      recorder.onstop = () => {
-        if (audioEl) { audioEl.pause(); audioEl.currentTime = 0; }
+      let audioCtx = null, audioEl = null, pumpTimer = null, rafRecId = null;
+      const resetRecordingUi = () => {
+        if (pumpTimer) clearInterval(pumpTimer);
+        if (rafRecId) cancelAnimationFrame(rafRecId);
+        if (audioEl) { try { audioEl.pause(); audioEl.currentTime = 0; } catch (_) {} }
         if (audioCtx) audioCtx.close().catch(() => {});
-        const blob = new Blob(chunks, { type: mimeType });
-        downloadBlob(blob, `notifier-${currentBiz}-cartoon-1080x1920.webm`);
-        isRecording = false; btnRecordVideo.disabled = false; btnPlayPause.disabled = false;
-        exportStatus.textContent = `Downloaded .webm (${(blob.size / (1024 * 1024)).toFixed(2)} MB)!`;
+        activeStopRecording = null;
+        isRecording = false;
+        btnRecordVideo.disabled = false;
+        btnPlayPause.disabled = false;
+        btnRecordVideo.textContent = `● Record Full Video (.${selectVideoFormat.value})`;
       };
 
-      recorder.start(250);
-      if (audioEl) await audioEl.play().catch(() => {});
+      try {
+        // Unlock AudioContext synchronously on user gesture before awaiting fonts/SVGs
+        if (uploadedAudioUrl) {
+          try {
+            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+          } catch (_) { audioCtx = null; }
+        }
 
-      const startPerf = performance.now();
-      const stepFrame = () => {
-        const elapsed = (performance.now() - startPerf) * MOTION_STATE.speed;
-        const clamped = Math.min(elapsed, totalMs);
-        currentTimeMs = clamped;
-        renderFrameToCanvas(ctx, clamped); renderDomAtTime(clamped);
-        exportStatus.textContent = `Recording .webm (${fps}fps): ${Math.round((clamped / totalMs) * 100)}%`;
-        if (elapsed < totalMs) requestAnimationFrame(stepFrame);
-        else setTimeout(() => { if (recorder.state !== "inactive") recorder.stop(); }, 180);
-      };
-      requestAnimationFrame(stepFrame);
+        await document.fonts.ready;
+        await preloadSvgAssets(currentBiz);
+
+        const fps = Number(selectFps.value) || 30;
+        const totalMs = getTotalDurationMs();
+        const ctx = exportCanvas.getContext("2d");
+        renderFrameToCanvas(ctx, 0); renderDomAtTime(0);
+
+        const canvasStream = exportCanvas.captureStream(fps);
+        const videoTrack = canvasStream.getVideoTracks()[0];
+        let combinedStream = canvasStream, audioTargetMs = totalMs;
+
+        if (uploadedAudioUrl && audioCtx) {
+          try {
+            audioEl = new Audio(uploadedAudioUrl);
+            audioEl.playbackRate = MOTION_STATE.speed;
+            audioEl.preservesPitch = true;
+            await new Promise((res) => {
+              if (audioEl.readyState >= 1 && Number.isFinite(audioEl.duration)) return res();
+              const t = setTimeout(res, 2500);
+              audioEl.addEventListener("loadedmetadata", () => { clearTimeout(t); res(); }, { once: true });
+              audioEl.addEventListener("error", () => { clearTimeout(t); res(); }, { once: true });
+            });
+            if (Number.isFinite(audioEl.duration) && audioEl.duration > 0) {
+              audioTargetMs = Math.round((audioEl.duration * 1000) / MOTION_STATE.speed);
+            }
+            if (audioCtx.state === "suspended") await audioCtx.resume();
+            const source = audioCtx.createMediaElementSource(audioEl);
+            const dest = audioCtx.createMediaStreamDestination();
+            source.connect(dest);
+            source.connect(audioCtx.destination);
+            combinedStream = new MediaStream([...canvasStream.getVideoTracks(), ...dest.stream.getAudioTracks()]);
+          } catch (_) { audioEl = null; }
+        }
+
+        const finalTargetMs = Math.max(totalMs, audioTargetMs);
+        const { mimeType, ext } = pickVideoMime(selectVideoFormat.value, Boolean(audioEl));
+        const chunks = [];
+        const recorder = new MediaRecorder(combinedStream, { mimeType, videoBitsPerSecond: 3_500_000 });
+        let recordWallStart = performance.now();
+
+        recorder.ondataavailable = (ev) => { if (ev.data && ev.data.size > 0) chunks.push(ev.data); };
+        recorder.onerror = (ev) => {
+          exportStatus.className = "status-line error";
+          exportStatus.textContent = `Recording error: ${(ev && ev.error && ev.error.message) || "encoder stalled"}`;
+          resetRecordingUi();
+        };
+        recorder.onstop = async () => {
+          const wallDur = Math.round(performance.now() - recordWallStart);
+          try {
+            let blob = new Blob(chunks, { type: mimeType });
+            if (ext === "mp4" && blob.size > 0) blob = await ensureMp4EndDuration(blob, Math.max(finalTargetMs, wallDur));
+            downloadBlob(blob, `notifier-${currentBiz}-cartoon-1080x1920.${ext}`);
+            exportStatus.className = "status-line";
+            exportStatus.textContent = `Downloaded .${ext} (${(finalTargetMs / 1000).toFixed(1)}s • ${(blob.size / (1024 * 1024)).toFixed(2)} MB)!`;
+          } catch (err) {
+            exportStatus.className = "status-line error";
+            exportStatus.textContent = `Export finalize error: ${err.message}`;
+          } finally {
+            resetRecordingUi();
+          }
+        };
+
+        let audioStarted = false;
+        if (audioEl) {
+          audioEl.currentTime = 0;
+          try { await audioEl.play(); audioStarted = !audioEl.paused; } catch (_) { audioStarted = false; }
+        }
+
+        recordWallStart = performance.now();
+        recorder.start(500);
+
+        const startPerf = performance.now();
+        const frameMs = Math.max(16, Math.round(1000 / fps));
+        let stopped = false, lastRecScene = -1, lastAudioAdv = 0, lastAudioCheckWall = startPerf, lastFrameWall = 0;
+
+        const finishRecording = () => {
+          if (stopped) return;
+          stopped = true;
+          if (pumpTimer) clearInterval(pumpTimer);
+          if (rafRecId) cancelAnimationFrame(rafRecId);
+          renderFrameToCanvas(ctx, totalMs);
+          renderDomAtTime(totalMs);
+          if (videoTrack && typeof videoTrack.requestFrame === "function") videoTrack.requestFrame();
+          setTimeout(() => { if (recorder.state !== "inactive") recorder.stop(); }, 250);
+        };
+        activeStopRecording = finishRecording;
+
+        const stepFrame = () => {
+          if (stopped) return;
+          const nowWall = performance.now();
+          if (lastFrameWall && (nowWall - lastFrameWall) < frameMs - 4) return;
+          lastFrameWall = nowWall;
+          const wallElapsed = (nowWall - startPerf) * MOTION_STATE.speed;
+
+          // If audio playback gets blocked/paused mid-export, fall back cleanly to wall clock instead of freezing
+          if (audioStarted && audioEl && !audioEl.paused && audioEl.currentTime > lastAudioAdv + 0.005) {
+            lastAudioAdv = audioEl.currentTime;
+            lastAudioCheckWall = nowWall;
+          } else if (audioStarted && (nowWall - lastAudioCheckWall) > 1800) {
+            audioStarted = false;
+          }
+
+          const audioElapsed = (audioStarted && audioEl) ? audioEl.currentTime * 1000 : wallElapsed;
+          const tMs = Math.min(totalMs, Math.max(0, audioElapsed));
+          currentTimeMs = tMs;
+
+          renderFrameToCanvas(ctx, tMs);
+          if (videoTrack && typeof videoTrack.requestFrame === "function") videoTrack.requestFrame();
+
+          const st = getTimelineState(tMs);
+          if (st.sceneIndex !== lastRecScene) {
+            lastRecScene = st.sceneIndex;
+            renderDomAtTime(tMs);
+          } else {
+            updateChrome(st);
+          }
+
+          const progressRatio = (audioStarted && audioEl && audioEl.duration > 0)
+            ? clamp(audioEl.currentTime / audioEl.duration, 0, 1)
+            : clamp(wallElapsed / finalTargetMs, 0, 1);
+          exportStatus.textContent = `Recording .${ext} (${fps}fps): ${Math.round(progressRatio * 100)}% (${(tMs / 1000).toFixed(1)}s / ${(finalTargetMs / 1000).toFixed(1)}s)`;
+
+          const audioDone = !audioStarted || !audioEl || audioEl.ended || (Number.isFinite(audioEl.duration) && audioEl.currentTime >= audioEl.duration - 0.03);
+          const videoDone = audioStarted ? audioDone : (wallElapsed >= finalTargetMs);
+          const safetyDone = (nowWall - startPerf) >= (finalTargetMs + 3000);
+
+          if (videoDone || safetyDone) finishRecording();
+        };
+
+        pumpTimer = setInterval(stepFrame, frameMs);
+        const rafTick = () => {
+          if (stopped) return;
+          stepFrame();
+          rafRecId = requestAnimationFrame(rafTick);
+        };
+        rafRecId = requestAnimationFrame(rafTick);
+      } catch (err) {
+        exportStatus.className = "status-line error";
+        exportStatus.textContent = `Could not start recording: ${err.message}`;
+        resetRecordingUi();
+      }
     });
 
     /* ---------- CloneVoice Script & JSON Editor Drawers ---------- */
@@ -2748,6 +3194,15 @@
     btnCopyVoiceScript.addEventListener("click", async () => {
       try { await navigator.clipboard.writeText(voiceScriptOutput.value); } catch (_) { voiceScriptOutput.select(); document.execCommand("copy"); }
       voiceScriptStatus.textContent = `Copied CloneVoice script for ${currentBiz}!`;
+    });
+    btnCopyAllVoiceScripts.addEventListener("click", async () => {
+      const allTxt = Object.keys(THEMES).map((id) => {
+        const th = THEMES[id];
+        const lines = (SCENES_BY_BIZ[id] || []).map((sc) => sc.cloneVoice || sc.subtitle).join("\n");
+        return `=== ${th.label} (${id}) ===\n${lines}`;
+      }).join("\n\n");
+      try { await navigator.clipboard.writeText(allTxt); } catch (_) {}
+      voiceScriptStatus.textContent = "Copied all 5 shops CloneVoice scripts!";
     });
     btnDownloadVoiceScript.addEventListener("click", () => {
       downloadBlob(new Blob([voiceScriptOutput.value + "\n"], { type: "text/plain;charset=utf-8" }), `notifier-${currentBiz}-clonevoice-script.txt`);
@@ -2810,8 +3265,9 @@
       document.getElementById("brandHandleText").textContent = CONFIG.creatorHandle;
       document.getElementById("brandSubtagText").textContent = `${CONFIG.brandName} • ${CONFIG.city}`;
 
-      SCENES = buildScenesForBiz(currentBiz);
+      SCENES = SCENES_BY_BIZ[currentBiz];
       applyThemeCss(currentBiz);
+      loadBizAudioState(currentBiz);
       syncEditorFromState();
       syncVoiceScriptOutput();
       rebuildScenePills();
