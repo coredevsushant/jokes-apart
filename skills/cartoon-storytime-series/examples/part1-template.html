@@ -1,0 +1,3778 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>बालकनी और AC का झगड़ा — 9:16 Cartoon Storytime Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Noto+Sans+Devanagari:wght@700;800&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --terracotta: #C86D4A;
+    --teal-wall: #5B7B84;
+    --sky: #CFE4F2;
+    --heat-tint: rgba(255, 87, 34, 0.35);
+    --anger-tint: rgba(229, 57, 53, 0.32);
+    --yellow: #FFD23F;
+    --red: #E53935;
+    --ink: #1C1410;
+    --sub-bg: rgba(15, 18, 22, 0.85);
+    --ui-bg: #101318;
+    --ui-panel: #171B22;
+    --ui-card: #1F252E;
+    --ui-border: #2C3442;
+    --ui-text: #F2F5F8;
+    --ui-muted: #9AA6B8;
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    background: var(--ui-bg);
+    color: var(--ui-text);
+    font-family: 'Baloo 2', 'Noto Sans Devanagari', sans-serif;
+    overflow: hidden;
+  }
+
+  .app-shell {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 410px;
+    height: 100vh;
+    width: 100vw;
+  }
+
+  /* Left preview stage holder */
+  .stage-viewport {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    background:
+      radial-gradient(circle at 25% 20%, rgba(200, 109, 74, 0.14), transparent 45%),
+      radial-gradient(circle at 80% 80%, rgba(91, 123, 132, 0.18), transparent 48%),
+      #0B0E12;
+    overflow: hidden;
+  }
+
+  .stage-scale-wrap {
+    position: relative;
+    border-radius: 18px;
+    box-shadow: 0 28px 80px rgba(0, 0, 0, 0.65), 0 0 0 2px rgba(255, 255, 255, 0.08);
+    overflow: hidden;
+    background: var(--sky);
+    flex-shrink: 0;
+  }
+
+  /* Logical 1080x1920 stage scaled via JS transform */
+  #stage {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 1080px;
+    height: 1920px;
+    transform-origin: top left;
+    overflow: hidden;
+    background: var(--sky);
+    font-family: 'Noto Sans Devanagari', 'Baloo 2', sans-serif;
+    user-select: none;
+  }
+
+  .scene-layer {
+    position: absolute;
+    inset: 0;
+    width: 1080px;
+    height: 1920px;
+    overflow: hidden;
+  }
+
+  .camera-rig {
+    position: absolute;
+    inset: 0;
+    width: 1080px;
+    height: 1920px;
+    transform-origin: center center;
+    will-change: transform;
+  }
+
+  .layer-svg {
+    position: absolute;
+    inset: 0;
+    width: 1080px;
+    height: 1920px;
+  }
+  .layer-svg svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .char-slot {
+    position: absolute;
+    pointer-events: none;
+    will-change: transform;
+  }
+  .char-slot svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  .tint-overlay {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.12s linear;
+  }
+  .tint-heat {
+    background:
+      radial-gradient(circle at 80% 42%, rgba(255, 138, 0, 0.42), rgba(255, 87, 34, 0.35) 55%, rgba(229, 57, 53, 0.38));
+    mix-blend-mode: multiply;
+  }
+  .tint-heat-glow {
+    background: rgba(255, 87, 34, 0.35);
+  }
+  .tint-anger {
+    background: rgba(229, 57, 53, 0.32);
+  }
+  .vignette {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: radial-gradient(circle at 50% 46%, transparent 56%, rgba(28, 20, 16, 0.34) 100%);
+  }
+
+  /* Animated overlays */
+  .overlay-slot {
+    position: absolute;
+    pointer-events: none;
+  }
+
+  @keyframes springPop {
+    0% { transform: scale(0.25); opacity: 0; }
+    52% { transform: scale(1.09); opacity: 1; }
+    74% { transform: scale(0.95); opacity: 1; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+  @keyframes wobble {
+    0%, 100% { transform: rotate(-1.6deg) scale(1); }
+    50% { transform: rotate(1.6deg) scale(1.02); }
+  }
+  @keyframes shakeHard {
+    0%, 100% { transform: translate(0px, 0px); }
+    20% { transform: translate(-7px, 4px); }
+    40% { transform: translate(7px, -4px); }
+    60% { transform: translate(-5px, -5px); }
+    80% { transform: translate(6px, 3px); }
+  }
+  @keyframes heatDrift {
+    0% { transform: translateX(0px); opacity: 0.92; }
+    50% { transform: translateX(-28px); opacity: 1; }
+    100% { transform: translateX(-56px); opacity: 0.85; }
+  }
+  @keyframes heatRise {
+    0%, 100% { transform: translateY(0px) scaleY(1); }
+    50% { transform: translateY(-16px) scaleY(1.05); }
+  }
+  @keyframes fanSpin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+  @keyframes tearFall {
+    0% { transform: translateY(0px); opacity: 0.95; }
+    100% { transform: translateY(38px); opacity: 0.25; }
+  }
+  @keyframes charBob {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-10px); }
+  }
+  @keyframes badgePulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+  }
+
+  .spring-in {
+    animation: springPop 0.52s cubic-bezier(0.22, 1.32, 0.36, 1) forwards;
+    transform-origin: center center;
+  }
+  .bob-soft {
+    animation: charBob 2.1s ease-in-out infinite;
+  }
+  .shake-angry {
+    animation: shakeHard 0.24s linear infinite;
+  }
+
+  /* Comic pop-up "नहीं!" */
+  .comic-burst-wrap {
+    position: absolute;
+    left: 590px;
+    top: 390px;
+    width: 430px;
+    height: 360px;
+  }
+  .comic-burst {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+  .comic-burst svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .comic-burst-text {
+    position: relative;
+    z-index: 2;
+    font-family: 'Noto Sans Devanagari', 'Baloo 2', sans-serif;
+    font-weight: 800;
+    font-size: 98px;
+    color: var(--red);
+    -webkit-text-stroke: 4px var(--ink);
+    paint-order: stroke fill;
+    text-shadow: 0 7px 0 var(--ink);
+    transform: rotate(-7deg);
+    line-height: 1;
+    margin-top: 8px;
+  }
+
+  /* Top-left warning sign "पुलिस केस" */
+  .police-sign-wrap {
+    position: absolute;
+    left: 54px;
+    top: 96px;
+    width: 420px;
+  }
+  .police-sign {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding: 20px 30px;
+    background: #FFF9E6;
+    border: 8px solid var(--red);
+    border-radius: 26px;
+    box-shadow: 0 12px 0 var(--ink), 0 0 0 5px var(--ink);
+    animation: badgePulse 0.9s ease-in-out infinite;
+  }
+  .police-sign-icon {
+    width: 82px;
+    height: 82px;
+    flex-shrink: 0;
+  }
+  .police-sign-text {
+    font-family: 'Noto Sans Devanagari', 'Baloo 2', sans-serif;
+    font-weight: 800;
+    font-size: 56px;
+    color: var(--red);
+    line-height: 1.05;
+    white-space: nowrap;
+  }
+
+  /* Thermometer wrapper (Scene 3) */
+  .thermo-wrap {
+    position: absolute;
+    left: 770px;
+    top: 340px;
+    width: 240px;
+    height: 760px;
+  }
+
+  /* Dilemma card wrapper (Scene 7 & 8) */
+  .dilemma-wrap {
+    position: absolute;
+    left: 200px;
+    top: 470px;
+    width: 680px;
+    height: 660px;
+  }
+
+  /* Scene title tag subtle corner (optional top safe pill) */
+  .story-chip {
+    position: absolute;
+    top: 44px;
+    right: 44px;
+    background: rgba(28, 20, 16, 0.72);
+    color: var(--yellow);
+    border: 4px solid var(--ink);
+    border-radius: 999px;
+    padding: 10px 26px;
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: 0.2px;
+    z-index: 25;
+  }
+
+  /* Subtitles strictly in bottom 18% safe zone (1920 * 0.18 = 345.6px) */
+  .subtitle-safe {
+    position: absolute;
+    left: 64px;
+    right: 64px;
+    bottom: 66px;
+    min-height: 140px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 40;
+    pointer-events: none;
+  }
+  .subtitle-box {
+    max-width: 952px;
+    background: var(--sub-bg);
+    border: 4px solid rgba(255, 255, 255, 0.16);
+    border-radius: 20px;
+    padding: 24px 36px;
+    text-align: center;
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+    backdrop-filter: blur(6px);
+  }
+  .subtitle-words {
+    font-family: 'Noto Sans Devanagari', 'Baloo 2', sans-serif;
+    font-size: 46px;
+    font-weight: 800;
+    line-height: 1.38;
+    color: #FFFFFF;
+    display: inline;
+  }
+  .subtitle-word {
+    display: inline-block;
+    margin: 0 6px;
+    transition: color 0.08s ease, transform 0.08s ease;
+    color: #FFFFFF;
+  }
+  .subtitle-word.active {
+    color: var(--yellow);
+    transform: scale(1.07);
+    text-shadow: 0 3px 0 rgba(28, 20, 16, 0.9);
+  }
+  .subtitle-word.spoken {
+    color: #FFF4CC;
+  }
+
+  /* Right dark studio controls toolbar */
+  .controls-panel {
+    background: var(--ui-panel);
+    border-left: 1px solid var(--ui-border);
+    padding: 18px 18px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    overflow-y: auto;
+    height: 100vh;
+  }
+
+  .studio-header {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    border-bottom: 1px solid var(--ui-border);
+    padding-bottom: 12px;
+  }
+  .studio-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    width: fit-content;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--yellow);
+    background: rgba(255, 210, 63, 0.12);
+    border: 1px solid rgba(255, 210, 63, 0.3);
+    border-radius: 999px;
+    padding: 2px 10px;
+  }
+  .studio-title {
+    margin: 4px 0 0;
+    font-size: 21px;
+    font-weight: 800;
+    color: #FFFFFF;
+    line-height: 1.25;
+  }
+  .studio-sub {
+    font-size: 12.5px;
+    color: var(--ui-muted);
+  }
+
+  .panel-card {
+    background: var(--ui-card);
+    border: 1px solid var(--ui-border);
+    border-radius: 14px;
+    padding: 13px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .panel-label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ui-muted);
+  }
+  .timer-pill {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12.5px;
+    color: var(--yellow);
+    background: rgba(0, 0, 0, 0.35);
+    padding: 3px 9px;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 210, 63, 0.22);
+  }
+
+  .btn-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .btn-row-4 {
+    display: grid;
+    grid-template-columns: 1.35fr 1fr 0.75fr 0.75fr;
+    gap: 7px;
+  }
+  button, .file-btn {
+    appearance: none;
+    border: 1px solid var(--ui-border);
+    background: #272E3B;
+    color: #F4F7FA;
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 700;
+    border-radius: 10px;
+    padding: 9px 11px;
+    cursor: pointer;
+    transition: transform 0.08s ease, background 0.14s ease, border-color 0.14s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    text-align: center;
+    line-height: 1.2;
+  }
+  button:hover:not(:disabled), .file-btn:hover {
+    background: #313A4A;
+    border-color: #46536A;
+  }
+  button:active:not(:disabled), .file-btn:active {
+    transform: translateY(1px);
+  }
+  button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  .btn-primary {
+    background: var(--yellow);
+    color: #1A1410;
+    border-color: #E0B221;
+  }
+  .btn-primary:hover:not(:disabled) {
+    background: #FFE066;
+    border-color: #E6BB2B;
+  }
+  .btn-danger {
+    background: var(--red);
+    color: #FFFFFF;
+    border-color: #C62828;
+  }
+  .btn-danger:hover:not(:disabled) {
+    background: #EF5350;
+  }
+  .btn-accent {
+    background: #3B9AE1;
+    color: #FFFFFF;
+    border-color: #2A7AB7;
+  }
+  .btn-accent:hover:not(:disabled) {
+    background: #52AAE8;
+  }
+
+  .scene-pills {
+    display: grid;
+    grid-template-columns: repeat(10, 1fr);
+    gap: 5px;
+  }
+  .scene-pill {
+    padding: 7px 0;
+    border-radius: 8px;
+    font-size: 12.5px;
+    font-weight: 800;
+    background: #141921;
+    border: 1px solid var(--ui-border);
+    color: var(--ui-muted);
+  }
+  .top-pill-wrap {
+    position: absolute;
+    left: 52px;
+    top: 98px;
+  }
+  .top-pill-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+    padding: 18px 38px;
+    border-radius: 999px;
+    border: 8px solid var(--ink);
+    box-shadow: 0 12px 0 var(--ink);
+    font-family: 'Noto Sans Devanagari', 'Baloo 2', sans-serif;
+    font-weight: 800;
+    font-size: 58px;
+    line-height: 1.05;
+    white-space: nowrap;
+  }
+  .top-pill-badge.yellow {
+    background: var(--yellow);
+    color: var(--ink);
+  }
+  .top-pill-badge.red {
+    background: var(--red);
+    color: #FFFFFF;
+  }
+  .top-pill-badge.dark {
+    background: #1C1410;
+    color: var(--yellow);
+    border-color: var(--yellow);
+  }
+  .burst-left {
+    position: absolute;
+    left: 44px;
+    top: 340px;
+    width: 430px;
+    height: 360px;
+  }
+  .sfx-pop-wrap {
+    position: absolute;
+    left: 54px;
+    top: 260px;
+  }
+  .sfx-pop-text {
+    font-family: 'Noto Sans Devanagari', 'Baloo 2', sans-serif;
+    font-weight: 800;
+    font-size: 108px;
+    color: var(--yellow);
+    -webkit-text-stroke: 8px var(--ink);
+    paint-order: stroke fill;
+    text-shadow: 0 10px 0 var(--ink);
+    transform: rotate(-8deg);
+    line-height: 1;
+  }
+  .sfx-pop-text.blue { color: #5CE1FF; }
+  .sfx-pop-text.red { color: #FF5252; }
+  .sfx-pop-text.orange { color: #FF8A3D; }
+  @keyframes dripFall {
+    0% { transform: translateY(0px) scale(0.95); opacity: 0.98; }
+    85% { transform: translateY(250px) scale(1.08); opacity: 1; }
+    100% { transform: translateY(290px) scale(0.75); opacity: 0; }
+  }
+  @keyframes smokeRise {
+    0% { transform: translateY(0px) scale(0.8); opacity: 0.85; }
+    100% { transform: translateY(-130px) scale(1.45); opacity: 0; }
+  }
+  @keyframes rewindFlicker {
+    0%, 100% { opacity: 1; transform: translateX(0); }
+    50% { opacity: 0.86; transform: translateX(-8px); }
+  }
+  .rewind-screen {
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      rgba(20, 26, 38, 0.94) 0px,
+      rgba(20, 26, 38, 0.94) 10px,
+      rgba(34, 44, 62, 0.94) 10px,
+      rgba(34, 44, 62, 0.94) 20px
+    );
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .rewind-card {
+    background: #10141C;
+    border: 10px solid var(--yellow);
+    border-radius: 36px;
+    padding: 58px 72px;
+    text-align: center;
+    box-shadow: 0 22px 0 rgba(0, 0, 0, 0.55);
+    animation: rewindFlicker 0.28s linear infinite;
+  }
+  .rewind-icon {
+    font-size: 132px;
+    color: var(--yellow);
+    line-height: 1;
+    margin-bottom: 18px;
+  }
+  .rewind-title {
+    font-size: 76px;
+    font-weight: 800;
+    color: #FFFFFF;
+    letter-spacing: 2px;
+  }
+  .secret-wrap {
+    position: absolute;
+    left: 190px;
+    top: 230px;
+    width: 700px;
+    height: 620px;
+  }
+  .endcard-wrap {
+    position: absolute;
+    left: 90px;
+    top: 260px;
+    width: 900px;
+  }
+  .endcard-box {
+    background: #FFFFFF;
+    border: 10px solid var(--ink);
+    border-radius: 42px;
+    padding: 46px 46px 52px;
+    box-shadow: 0 20px 0 rgba(28, 20, 16, 0.34);
+    text-align: center;
+  }
+  .endcard-heading {
+    display: inline-block;
+    background: var(--yellow);
+    color: var(--ink);
+    border: 7px solid var(--ink);
+    border-radius: 999px;
+    padding: 12px 46px;
+    font-size: 62px;
+    font-weight: 800;
+    margin-bottom: 24px;
+  }
+  .endcard-q {
+    font-size: 148px;
+    font-weight: 800;
+    color: var(--red);
+    line-height: 1.05;
+    -webkit-text-stroke: 6px var(--ink);
+    paint-order: stroke fill;
+    text-shadow: 0 9px 0 var(--ink);
+    margin: 8px 0 34px;
+  }
+  .endcard-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px;
+    justify-content: center;
+  }
+  .endcard-chip {
+    background: #EEF6FB;
+    border: 6px solid var(--ink);
+    border-radius: 999px;
+    padding: 14px 32px;
+    font-size: 40px;
+    font-weight: 800;
+    color: var(--ink);
+    box-shadow: 0 7px 0 var(--ink);
+  }
+  .endcard-chip.hi {
+    background: #3B9AE1;
+    color: #FFFFFF;
+  }
+  .endcard-chip.warn {
+    background: #FFE066;
+    color: var(--ink);
+  }
+  .scene-pill.active {
+    background: var(--yellow);
+    color: #1A1410;
+    border-color: #E0B221;
+  }
+
+  .scrub-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  #scrubber {
+    width: 100%;
+    accent-color: var(--yellow);
+    cursor: pointer;
+  }
+  .scene-caption-preview {
+    font-size: 13px;
+    color: #DDE4EE;
+    background: rgba(0, 0, 0, 0.25);
+    border-radius: 8px;
+    padding: 7px 10px;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    line-height: 1.35;
+  }
+
+  .file-btn {
+    position: relative;
+    overflow: hidden;
+    width: 100%;
+  }
+  .file-btn input[type="file"] {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+  .audio-status {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 12px;
+    color: var(--ui-muted);
+  }
+  .audio-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .btn-mini {
+    padding: 4px 8px;
+    font-size: 11.5px;
+    border-radius: 7px;
+  }
+
+  .status-line {
+    font-size: 12.5px;
+    color: #8FE0A2;
+    min-height: 18px;
+    line-height: 1.3;
+  }
+  .status-line.error {
+    color: #FF8A80;
+  }
+  .status-line.busy {
+    color: var(--yellow);
+  }
+
+  .progress-track {
+    width: 100%;
+    height: 7px;
+    border-radius: 999px;
+    background: #11151C;
+    overflow: hidden;
+    border: 1px solid var(--ui-border);
+    display: none;
+  }
+  .progress-track.show { display: block; }
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #FF7043, var(--yellow));
+    transition: width 0.08s linear;
+  }
+
+  /* Collapsible JSON editor */
+  details.editor-details {
+    background: var(--ui-card);
+    border: 1px solid var(--ui-border);
+    border-radius: 14px;
+    overflow: hidden;
+  }
+  details.editor-details summary {
+    padding: 12px 13px;
+    font-size: 12.5px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--ui-muted);
+    cursor: pointer;
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  details.editor-details summary::after {
+    content: "▾";
+    font-size: 14px;
+    transition: transform 0.16s ease;
+  }
+  details.editor-details[open] summary::after {
+    transform: rotate(180deg);
+  }
+  .editor-body {
+    padding: 0 13px 13px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  #jsonEditor {
+    width: 100%;
+    min-height: 220px;
+    resize: vertical;
+    background: #0F1319;
+    color: #DDF0FF;
+    border: 1px solid var(--ui-border);
+    border-radius: 10px;
+    padding: 10px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 11.5px;
+    line-height: 1.45;
+  }
+
+  @media (max-width: 980px) {
+    html, body { overflow: auto; height: auto; }
+    .app-shell {
+      grid-template-columns: 1fr;
+      grid-template-rows: 72vh auto;
+      height: auto;
+      min-height: 100vh;
+    }
+    .controls-panel {
+      height: auto;
+      border-left: none;
+      border-top: 1px solid var(--ui-border);
+    }
+  }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <!-- STAGE VIEWPORT -->
+  <main class="stage-viewport" id="stageViewport">
+    <div class="stage-scale-wrap" id="stageScaleWrap">
+      <div id="stage" aria-label="9:16 cartoon storytime stage">
+        <div class="scene-layer" id="sceneLayer"></div>
+        <div class="tint-overlay tint-heat-glow" id="heatTint"></div>
+        <div class="tint-overlay tint-anger" id="angerTint"></div>
+        <div class="vignette"></div>
+        <div class="story-chip" id="storyChip">बालकनी और AC का झगड़ा</div>
+        <div class="subtitle-safe">
+          <div class="subtitle-box">
+            <div class="subtitle-words" id="subtitleWords"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- STUDIO TOOLBAR OUTSIDE STAGE -->
+  <aside class="controls-panel" aria-label="Studio controls">
+    <div class="studio-header">
+      <span class="studio-badge">9:16 Cartoon Storytime • 1080×1920</span>
+      <h1 class="studio-title">बालकनी और AC का झगड़ा</h1>
+      <div class="studio-sub">मोहन vs रामलाल • Inline SVG + Offscreen Canvas Export</div>
+    </div>
+
+    <!-- Playback -->
+    <section class="panel-card">
+      <div class="panel-label">
+        <span>Playback</span>
+        <span class="timer-pill" id="timerDisplay">00.0s / 30.4s</span>
+      </div>
+      <div class="btn-row-4">
+        <button id="btnPlayPause" class="btn-primary">▶ Play</button>
+        <button id="btnRestart">↺ Restart</button>
+        <button id="btnPrev" title="Previous Scene">◀</button>
+        <button id="btnNext" title="Next Scene">▶</button>
+      </div>
+      <div class="scrub-wrap">
+        <input id="scrubber" type="range" min="0" max="30400" value="0" step="20" aria-label="Timeline scrubber" />
+      </div>
+      <div class="scene-pills" id="scenePills"></div>
+      <div class="scene-caption-preview" id="sceneInfoPreview">Scene 1 — Opening Hook</div>
+    </section>
+
+    <!-- Voiceover Upload -->
+    <section class="panel-card">
+      <div class="panel-label">
+        <span>Voiceover Audio</span>
+        <span id="audioDurationLabel" style="font-size:11px;color:#8FE0A2;"></span>
+      </div>
+      <label class="file-btn">
+        🎙 Upload Voiceover (.mp3 / .wav)
+        <input id="voiceoverInput" type="file" accept=".mp3,.wav,audio/mpeg,audio/wav,audio/*" />
+      </label>
+      <div class="audio-status">
+        <span class="audio-name" id="audioName">No voiceover loaded (silent export)</span>
+        <button id="btnClearAudio" class="btn-mini" style="display:none;">Remove</button>
+      </div>
+    </section>
+
+    <!-- Exports -->
+    <section class="panel-card">
+      <div class="panel-label">
+        <span>Exports (1080×1920)</span>
+        <span style="font-size:11px;color:var(--ui-muted);">30 fps WebM</span>
+      </div>
+      <div class="btn-row">
+        <button id="btnExportPng">🖼 Current PNG</button>
+        <button id="btnExportAllPng">📦 All 20 PNGs</button>
+      </div>
+      <button id="btnRecordWebm" class="btn-danger">● Record Full Video (.webm)</button>
+      <div class="progress-track" id="progressTrack"><div class="progress-fill" id="progressFill"></div></div>
+      <div class="status-line" id="statusLine">Ready.</div>
+    </section>
+
+    <!-- Collapsible JSON Live Editor -->
+    <details class="editor-details" id="editorDetails">
+      <summary>Live SCENES JSON Editor</summary>
+      <div class="editor-body">
+        <textarea id="jsonEditor" spellcheck="false" aria-label="SCENES JSON editor"></textarea>
+        <div class="btn-row">
+          <button id="btnApplyJson" class="btn-accent">✓ Apply</button>
+          <button id="btnResetJson">↺ Defaults</button>
+        </div>
+        <div class="status-line" id="jsonStatus"></div>
+      </div>
+    </details>
+  </aside>
+</div>
+
+<!-- Offscreen export canvas -->
+<canvas id="exportCanvas" width="1080" height="1920" style="display:none;"></canvas>
+
+<script>
+(() => {
+  "use strict";
+
+  const STAGE_W = 1080;
+  const STAGE_H = 1920;
+  const STORY_TITLE = "बालकनी और AC का झगड़ा";
+
+  // Palette constants matching spec
+  const PAL = {
+    terracotta: "#C86D4A",
+    terracottaDark: "#A35032",
+    terracottaLight: "#DC8460",
+    teal: "#5B7B84",
+    tealDark: "#405A62",
+    tealLight: "#7698A2",
+    sky: "#CFE4F2",
+    heatTint: "rgba(255, 87, 34, 0.35)",
+    angerTint: "rgba(229, 57, 53, 0.32)",
+    yellow: "#FFD23F",
+    red: "#E53935",
+    ink: "#1C1410",
+    skyBlueShirt: "#3B9AE1",
+    maroonVest: "#7A1E2C",
+    subBg: "rgba(15, 18, 22, 0.85)"
+  };
+
+  // Audio-synced 20-scene storyboard mapped to Ramlal's AC vs Mohan's Balcony.mp3 (29,896ms)
+  const EMBEDDED_VOICEOVER_NAME = "Ramlal's AC vs Mohan's Balcony.mp3";
+  const EMBEDDED_VOICEOVER_B64 = ""; /*__EMBED_MP3_HERE__*/
+
+  const DEFAULT_SCENES = [
+    {
+      id: 1, key: "opening_hook", title: "Opening Hook",
+      start: 0, end: 3130, type: "alley_protagonist", mood: "shocked",
+      tint: "none", overlay: "none", zoomFrom: 1.0, zoomTo: 1.06,
+      subtitle: "मोहन के पड़ोसी ने अपनी AC का मुंह सीधा मोहन की बालकनी की तरफ लगवा दिया।"
+    },
+    {
+      id: 2, key: "next_day_flash", title: "Next Day Teaser",
+      start: 3130, end: 4600, type: "alley_protagonist", mood: "shocked",
+      tint: "none", overlay: "pill_next_day", pillText: "अगला दिन", pillTone: "yellow",
+      zoomFrom: 1.02, zoomTo: 1.08,
+      subtitle: "लेकिन अगले ही दिन वही पड़ोसी खुद"
+    },
+    {
+      id: 3, key: "remove_teaser", title: "Remove AC!",
+      start: 4600, end: 6140, type: "medium_antagonist", mood: "angry",
+      tint: "none", overlay: "burst_left", burstText: "हटाओ!",
+      zoomFrom: 1.0, zoomTo: 1.09,
+      subtitle: "अपना AC हटवाने को तैयार हो गया।"
+    },
+    {
+      id: 4, key: "rewind", title: "Rewind Flash",
+      start: 6140, end: 6520, type: "rewind", mood: "none",
+      tint: "none", overlay: "none", zoomFrom: 1.0, zoomTo: 1.04,
+      subtitle: ""
+    },
+    {
+      id: 5, key: "meet_ramlal", title: "Meet Ramlal",
+      start: 6520, end: 8120, type: "medium_antagonist", mood: "defensive",
+      tint: "none", overlay: "pill_ramlal", pillText: "रामलाल", pillTone: "dark",
+      zoomFrom: 1.0, zoomTo: 1.05,
+      subtitle: "पड़ोसी का नाम था रामलाल,"
+    },
+    {
+      id: 6, key: "ramlal_attitude", title: "Ramlal Attitude",
+      start: 8120, end: 9380, type: "medium_antagonist", mood: "defensive",
+      tint: "none", overlay: "none", zoomFrom: 1.04, zoomTo: 1.11,
+      subtitle: "और अकड़ ऐसी, जैसे पूरी कॉलोनी उसी की हो।"
+    },
+    {
+      id: 7, key: "hot_air", title: "Hot Air Blast",
+      start: 9380, end: 10540, type: "ac_closeup", mood: "none",
+      tint: "none", overlay: "sfx_heat", sfxText: "फूँss!", sfxTone: "orange",
+      zoomFrom: 1.0, zoomTo: 1.08,
+      subtitle: "अब गर्म हवा भी मोहन की,"
+    },
+    {
+      id: 8, key: "dripping_water", title: "Dripping Water",
+      start: 10540, end: 11820, type: "ac_drips", mood: "none",
+      tint: "none", overlay: "sfx_drip", sfxText: "टप! टप!", sfxTone: "blue",
+      zoomFrom: 1.02, zoomTo: 1.09,
+      subtitle: "और टपकता पानी भी मोहन का!"
+    },
+    {
+      id: 9, key: "tandoor_reaction", title: "Tandoor Reaction",
+      start: 11820, end: 13460, type: "medium_protagonist", mood: "overheated",
+      tint: "heat", overlay: "thermometer_tandoor",
+      zoomFrom: 1.0, zoomTo: 1.08,
+      subtitle: "मोहन की बालकनी पूरा तंदूर बन गई।"
+    },
+    {
+      id: 10, key: "ramlal_setup", title: "Complaint & Setup",
+      start: 13460, end: 15780, type: "medium_antagonist", mood: "defensive",
+      tint: "none", overlay: "none", zoomFrom: 1.0, zoomTo: 1.06,
+      subtitle: "जब मोहन ने शिकायत की, तो रामलाल सीना तानकर बोला,"
+    },
+    {
+      id: 11, key: "police_case", title: "Police Case Warning",
+      start: 15780, end: 17450, type: "medium_antagonist", mood: "angry",
+      tint: "anger", overlay: "police_sign",
+      zoomFrom: 1.02, zoomTo: 1.11,
+      subtitle: "हाथ लगाया तो सीधा पुलिस केस कर दूंगा!"
+    },
+    {
+      id: 12, key: "dilemma_break", title: "Dilemma 1: Break AC",
+      start: 17450, end: 18650, type: "alley_card", mood: "none",
+      tint: "none", overlay: "card_hammer", cardType: "hammer-ac", cardLabel: "तोड़ना",
+      zoomFrom: 1.0, zoomTo: 1.04,
+      subtitle: "अब मोहन न AC तोड़ सकता था,"
+    },
+    {
+      id: 13, key: "dilemma_wire", title: "Dilemma 2: Cut Wire",
+      start: 18650, end: 19780, type: "alley_card", mood: "none",
+      tint: "none", overlay: "card_scissors", cardType: "scissors-wire", cardLabel: "तार काटना",
+      zoomFrom: 1.0, zoomTo: 1.05,
+      subtitle: "न तार काट सकता था,"
+    },
+    {
+      id: 14, key: "dilemma_wall", title: "Dilemma 3: Touch Wall",
+      start: 19780, end: 21070, type: "alley_protagonist_card", mood: "crying",
+      tint: "none", overlay: "card_hand", cardType: "hand-wall", cardLabel: "दीवार छूना",
+      zoomFrom: 1.0, zoomTo: 1.06,
+      subtitle: "न रामलाल की दीवार छू सकता था।"
+    },
+    {
+      id: 15, key: "next_day_clever", title: "Without Touching",
+      start: 21070, end: 23520, type: "alley_protagonist", mood: "clever",
+      tint: "none", overlay: "pill_next_day", pillText: "अगला दिन", pillTone: "yellow",
+      zoomFrom: 1.0, zoomTo: 1.06,
+      subtitle: "लेकिन अगले दिन, रामलाल की किसी चीज़ को हाथ लगाए बिना,"
+    },
+    {
+      id: 16, key: "secret_twist", title: "The Secret Twist",
+      start: 23520, end: 24700, type: "secret_scene", mood: "clever",
+      tint: "none", overlay: "secret_card",
+      zoomFrom: 1.0, zoomTo: 1.07,
+      subtitle: "मोहन ने सिर्फ़ एक काम किया।"
+    },
+    {
+      id: 17, key: "ac_shutdown", title: "AC Shuts Off",
+      start: 24700, end: 26070, type: "ac_off", mood: "none",
+      tint: "none", overlay: "sfx_off", sfxText: "फिर बंद! / टक!", sfxTone: "red",
+      zoomFrom: 1.0, zoomTo: 1.07,
+      subtitle: "AC बार-बार खुद बंद होने लगा,"
+    },
+    {
+      id: 18, key: "ramlal_panic", title: "Ramlal Panics!",
+      start: 26070, end: 27570, type: "medium_antagonist", mood: "angry",
+      tint: "anger", overlay: "burst_left", burstText: "भागो!",
+      zoomFrom: 1.02, zoomTo: 1.12,
+      subtitle: "और रामलाल उसे हटवाने दौड़ पड़ा!"
+    },
+    {
+      id: 19, key: "mystery_question", title: "What Did He Do?",
+      start: 27570, end: 28900, type: "secret_scene", mood: "clever",
+      tint: "none", overlay: "secret_card",
+      zoomFrom: 1.03, zoomTo: 1.09,
+      subtitle: "आख़िर मोहन ने ऐसा क्या किया?"
+    },
+    {
+      id: 20, key: "end_card", title: "Comment End Card",
+      start: 28900, end: 30400, type: "end_card", mood: "none",
+      tint: "none", overlay: "none",
+      zoomFrom: 1.0, zoomTo: 1.04,
+      subtitle: "जवाब कमेंट में लिखो।"
+    }
+  ];
+
+  let SCENES = cloneScenes(DEFAULT_SCENES);
+
+  function cloneScenes(arr) {
+    return JSON.parse(JSON.stringify(arr));
+  }
+
+  function getTotalDuration() {
+    if (!SCENES.length) return 26000;
+    return Math.max(...SCENES.map(s => Number(s.end) || 0));
+  }
+
+  function escapeXml(str) {
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  // =========================================================================
+  // 2. INLINE SVG BUILDER FUNCTIONS (Zero external URLs)
+  // =========================================================================
+
+  /**
+   * Foreground left terracotta balcony railing + potted plants helper
+   * used both inside svgAlley() and layered cleanly in front of मोहन when
+   * standing inside the left balcony.
+   */
+  function svgLeftBalconyFrontMarkup() {
+    return `
+      <!-- Left Balcony Floor Slab -->
+      <polygon points="0,1275 430,1245 430,1298 0,1345" fill="#7D685E" stroke="#1C1410" stroke-width="5" stroke-linejoin="round"/>
+      <polygon points="0,1345 430,1298 430,1334 0,1388" fill="#5B4B44" stroke="#1C1410" stroke-width="5" stroke-linejoin="round"/>
+
+      <!-- Dark Iron Balcony Railing -->
+      <g stroke="#1C1410" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+        <!-- Vertical iron bars -->
+        <rect x="26" y="1088" width="16" height="240" fill="#2A2626"/>
+        <rect x="86" y="1083" width="16" height="238" fill="#2A2626"/>
+        <rect x="146" y="1078" width="16" height="236" fill="#2A2626"/>
+        <rect x="206" y="1073" width="16" height="234" fill="#2A2626"/>
+        <rect x="266" y="1068" width="16" height="232" fill="#2A2626"/>
+        <rect x="326" y="1063" width="16" height="230" fill="#2A2626"/>
+        <rect x="386" y="1058" width="18" height="228" fill="#2A2626"/>
+        <!-- Ornamental diamond scrollwork -->
+        <polygon points="64,1152 84,1184 64,1216 44,1184" fill="none" stroke="#221E1D" stroke-width="7"/>
+        <polygon points="184,1142 204,1174 184,1206 164,1174" fill="none" stroke="#221E1D" stroke-width="7"/>
+        <polygon points="304,1132 324,1164 304,1196 284,1164" fill="none" stroke="#221E1D" stroke-width="7"/>
+        <!-- Mid horizontal bar -->
+        <polygon points="0,1212 418,1180 418,1198 0,1232" fill="#322E2D"/>
+        <!-- Top handrail -->
+        <polygon points="0,1076 426,1044 426,1072 0,1104" fill="#3A3534"/>
+      </g>
+
+      <!-- Potted Plant 1 (left terracotta pot) -->
+      <g>
+        <path d="M52,1268 C26,1234 24,1190 54,1182 C70,1178 76,1194 78,1212" fill="#4E9F3D" stroke="#1C1410" stroke-width="5" stroke-linejoin="round"/>
+        <path d="M90,1265 C120,1226 128,1182 96,1172 C80,1168 74,1188 74,1210" fill="#68BC4E" stroke="#1C1410" stroke-width="5" stroke-linejoin="round"/>
+        <path d="M72,1258 C56,1204 68,1152 82,1144 C96,1152 96,1202 82,1258" fill="#3A862F" stroke="#1C1410" stroke-width="5" stroke-linejoin="round"/>
+        <circle cx="84" cy="1174" r="10" fill="#FF9F1C" stroke="#1C1410" stroke-width="4"/>
+        <polygon points="44,1256 106,1252 96,1316 54,1320" fill="#C95E38" stroke="#1C1410" stroke-width="5" stroke-linejoin="round"/>
+        <rect x="38" y="1244" width="74" height="18" rx="6" transform="rotate(-3 75 1253)" fill="#DF744C" stroke="#1C1410" stroke-width="5"/>
+      </g>
+
+      <!-- Potted Plant 2 (hanging railing pot shifted right to clear Mohan's face) -->
+      <g transform="translate(80, -6)">
+        <path d="M238,1080 C210,1040 202,996 228,990 C244,986 250,1006 252,1030" fill="#5CB244" stroke="#1C1410" stroke-width="5" stroke-linejoin="round"/>
+        <path d="M268,1076 C298,1038 308,994 282,986 C264,982 258,1006 258,1030" fill="#77CD59" stroke="#1C1410" stroke-width="5" stroke-linejoin="round"/>
+        <path d="M254,1068 C240,1022 252,970 264,966 C278,972 278,1020 264,1068" fill="#3C872E" stroke="#1C1410" stroke-width="5" stroke-linejoin="round"/>
+        <path d="M222,1072 Q212,1124 226,1152" fill="none" stroke="#3A862F" stroke-width="8" stroke-linecap="round"/>
+        <circle cx="222" cy="1128" r="9" fill="#FF7043" stroke="#1C1410" stroke-width="4"/>
+        <polygon points="224,1054 288,1049 278,1104 234,1108" fill="#C95E38" stroke="#1C1410" stroke-width="5" stroke-linejoin="round"/>
+        <rect x="218" y="1042" width="76" height="17" rx="6" transform="rotate(-4 256 1050)" fill="#E0764E" stroke="#1C1410" stroke-width="5"/>
+      </g>
+
+      <!-- Potted Plant 3 (right corner ledge pot) -->
+      <g>
+        <path d="M352,1246 C332,1210 330,1176 352,1170 C366,1168 370,1186 368,1208" fill="#4A9C3B" stroke="#1C1410" stroke-width="5"/>
+        <path d="M372,1244 C394,1210 402,1174 382,1168 C368,1166 366,1186 366,1206" fill="#6AC050" stroke="#1C1410" stroke-width="5"/>
+        <polygon points="340,1232 396,1228 388,1282 348,1285" fill="#B95230" stroke="#1C1410" stroke-width="5" stroke-linejoin="round"/>
+        <rect x="334" y="1222" width="66" height="15" rx="5" transform="rotate(-4 367 1229)" fill="#D96D45" stroke="#1C1410" stroke-width="5"/>
+      </g>
+    `;
+  }
+
+  /**
+   * 1) svgAlley(): Narrow alleyway between left terracotta building
+   *    (dark balcony railing + potted plants) and right teal building
+   *    (maroon balcony railing + wall-mounted white AC unit).
+   */
+  function svgAlley() {
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920" width="1080" height="1920">
+      <defs>
+        <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#B9D8EC"/>
+          <stop offset="65%" stop-color="#CFE4F2"/>
+          <stop offset="100%" stop-color="#EAF4FA"/>
+        </linearGradient>
+        <linearGradient id="alleyGlow" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#DCECF6"/>
+          <stop offset="100%" stop-color="#B3A091"/>
+        </linearGradient>
+        <linearGradient id="acHeatCone" x1="1" y1="0.5" x2="0" y2="0.5">
+          <stop offset="0%" stop-color="#FF5722" stop-opacity="0.48"/>
+          <stop offset="100%" stop-color="#FF9800" stop-opacity="0"/>
+        </linearGradient>
+      </defs>
+
+      <!-- Sky -->
+      <rect x="0" y="0" width="1080" height="1920" fill="url(#skyGrad)"/>
+
+      <!-- Flat Cartoon Sun & Clouds -->
+      <circle cx="535" cy="245" r="78" fill="#FFF3B0" opacity="0.9"/>
+      <circle cx="535" cy="245" r="56" fill="#FFE066" opacity="0.95"/>
+      <g fill="#FFFFFF" opacity="0.92" stroke="#AFCADF" stroke-width="4">
+        <path d="M350,360 Q365,310 415,318 Q445,275 495,305 Q535,295 548,332 Q580,336 572,366 Z"/>
+        <path d="M510,500 Q522,462 560,468 Q585,436 626,456 Q658,452 666,482 Q690,486 686,506 Z"/>
+      </g>
+
+      <!-- Distant Narrow Alley End Wall & Street -->
+      <rect x="330" y="420" width="420" height="1500" fill="url(#alleyGlow)"/>
+      <!-- Distant sunlit pastel building -->
+      <rect x="392" y="760" width="296" height="650" fill="#E3D2BE" stroke="#1C1410" stroke-width="5"/>
+      <rect x="448" y="838" width="66" height="92" rx="6" fill="#9BB6C4" stroke="#1C1410" stroke-width="4"/>
+      <rect x="564" y="838" width="66" height="92" rx="6" fill="#9BB6C4" stroke="#1C1410" stroke-width="4"/>
+      <rect x="448" y="998" width="66" height="92" rx="6" fill="#9BB6C4" stroke="#1C1410" stroke-width="4"/>
+      <rect x="564" y="998" width="66" height="92" rx="6" fill="#9BB6C4" stroke="#1C1410" stroke-width="4"/>
+      <!-- Ground lane in perspective -->
+      <polygon points="280,1920 405,1405 675,1405 800,1920" fill="#8C8279" stroke="#1C1410" stroke-width="5"/>
+      <polygon points="335,1920 432,1405 648,1405 745,1920" fill="#A69B90"/>
+      <line x1="540" y1="1420" x2="540" y2="1920" stroke="#7A7067" stroke-width="5" stroke-dasharray="30 24"/>
+      <!-- Ground shadows -->
+      <polygon points="280,1920 405,1405 468,1405 390,1920" fill="#6F655D" opacity="0.55"/>
+
+      <!-- Overhead Electric Wires crisscrossing alley -->
+      <path d="M290,340 Q540,425 760,310" fill="none" stroke="#1C1410" stroke-width="5"/>
+      <path d="M290,368 Q540,468 760,348" fill="none" stroke="#1C1410" stroke-width="4"/>
+      <path d="M310,605 Q540,668 745,585" fill="none" stroke="#1C1410" stroke-width="4"/>
+
+      <!-- LEFT BUILDING (Terracotta #C86D4A) -->
+      <g>
+        <!-- Main front/side facade -->
+        <polygon points="0,0 285,0 325,135 325,1920 0,1920" fill="#C86D4A" stroke="#1C1410" stroke-width="6" stroke-linejoin="round"/>
+        <!-- Perspective inner side face facing alley -->
+        <polygon points="325,135 426,260 426,1540 325,1920" fill="#A35032" stroke="#1C1410" stroke-width="6" stroke-linejoin="round"/>
+        <!-- Sunlit left highlight strip -->
+        <rect x="0" y="0" width="44" height="1920" fill="#DC8460" opacity="0.65"/>
+        <!-- Roof cornice -->
+        <polygon points="0,120 342,102 342,158 0,180" fill="#9E4B2F" stroke="#1C1410" stroke-width="5" stroke-linejoin="round"/>
+        <!-- Decorative floor belt -->
+        <polygon points="0,680 325,650 325,686 0,718" fill="#E39773" stroke="#1C1410" stroke-width="5"/>
+        <!-- Subtle plaster bricks -->
+        <g fill="#B35C3C" opacity="0.6">
+          <rect x="48" y="250" width="58" height="22" rx="3"/>
+          <rect x="116" y="250" width="44" height="22" rx="3"/>
+          <rect x="195" y="490" width="56" height="22" rx="3"/>
+          <rect x="62" y="1490" width="66" height="24" rx="3"/>
+          <rect x="138" y="1524" width="50" height="24" rx="3"/>
+          <rect x="196" y="1645" width="64" height="24" rx="3"/>
+        </g>
+
+        <!-- Upper Window on Terracotta Building -->
+        <rect x="82" y="280" width="154" height="220" rx="8" fill="#2A4656" stroke="#1C1410" stroke-width="6"/>
+        <rect x="96" y="294" width="60" height="192" fill="#467289" stroke="#1C1410" stroke-width="4"/>
+        <rect x="162" y="294" width="60" height="192" fill="#365B6E" stroke="#1C1410" stroke-width="4"/>
+        <line x1="96" y1="390" x2="222" y2="390" stroke="#1C1410" stroke-width="5"/>
+        <!-- Wooden shutters -->
+        <rect x="44" y="280" width="38" height="220" fill="#6F3E2A" stroke="#1C1410" stroke-width="5"/>
+        <rect x="236" y="280" width="38" height="220" fill="#6F3E2A" stroke="#1C1410" stroke-width="5"/>
+        <!-- Window sunshade chajja -->
+        <polygon points="34,274 284,264 294,292 28,302" fill="#DF8F6C" stroke="#1C1410" stroke-width="5"/>
+
+        <!-- Balcony Back Doorway (Mohan stands in front of this!) -->
+        <rect x="68" y="795" width="176" height="465" rx="6" fill="#3E2A22" stroke="#1C1410" stroke-width="6"/>
+        <rect x="82" y="810" width="148" height="440" fill="#5D3E31" stroke="#1C1410" stroke-width="4"/>
+        <rect x="98" y="838" width="116" height="142" fill="#89B4C7" stroke="#1C1410" stroke-width="4"/>
+        <circle cx="212" cy="1065" r="8" fill="#FFD23F" stroke="#1C1410" stroke-width="3"/>
+
+        <!-- Lower Floor Door -->
+        <rect x="78" y="1465" width="150" height="310" rx="6" fill="#523326" stroke="#1C1410" stroke-width="6"/>
+        <line x1="153" y1="1465" x2="153" y2="1775" stroke="#1C1410" stroke-width="5"/>
+
+        <!-- Foreground Balcony Slab + Dark Railing + Potted Plants -->
+        ${svgLeftBalconyFrontMarkup()}
+      </g>
+
+      <!-- RIGHT BUILDING (Teal-Grey #5B7B84) -->
+      <g>
+        <!-- Main front/side facade -->
+        <polygon points="755,0 1080,0 1080,1920 715,1920 715,120" fill="#5B7B84" stroke="#1C1410" stroke-width="6" stroke-linejoin="round"/>
+        <!-- Perspective inner side face facing alley -->
+        <polygon points="715,120 622,250 622,1520 715,1920" fill="#405A62" stroke="#1C1410" stroke-width="6" stroke-linejoin="round"/>
+        <!-- Cool right highlight strip -->
+        <rect x="1034" y="0" width="46" height="1920" fill="#7698A2" opacity="0.6"/>
+        <!-- Roof parapet cornice -->
+        <polygon points="700,98 1080,118 1080,174 700,152" fill="#3B535B" stroke="#1C1410" stroke-width="5" stroke-linejoin="round"/>
+        <!-- Floor belt -->
+        <polygon points="715,638 1080,666 1080,702 715,674" fill="#7C9BA4" stroke="#1C1410" stroke-width="5"/>
+
+        <!-- Subtle stucco details -->
+        <g fill="#49656E" opacity="0.6">
+          <rect x="815" y="210" width="70" height="18" rx="4"/>
+          <rect x="895" y="455" width="60" height="18" rx="4"/>
+          <rect x="830" y="1510" width="72" height="20" rx="4"/>
+          <rect x="920" y="1620" width="58" height="20" rx="4"/>
+        </g>
+
+        <!-- Vertical PVC Pipe -->
+        <rect x="742" y="152" width="22" height="1768" fill="#8B9FA6" stroke="#1C1410" stroke-width="4"/>
+
+        <!-- Upper Window on Teal Building -->
+        <rect x="820" y="275" width="166" height="218" rx="8" fill="#2A4047" stroke="#1C1410" stroke-width="6"/>
+        <rect x="836" y="290" width="64" height="188" fill="#5D8491" stroke="#1C1410" stroke-width="4"/>
+        <rect x="908" y="290" width="64" height="188" fill="#466B77" stroke="#1C1410" stroke-width="4"/>
+        <line x1="836" y1="384" x2="972" y2="384" stroke="#1C1410" stroke-width="5"/>
+        <polygon points="796,266 1012,276 1018,304 790,294" fill="#7C9BA4" stroke="#1C1410" stroke-width="5"/>
+
+        <!-- Right Balcony Back Door -->
+        <rect x="838" y="795" width="168" height="440" rx="6" fill="#32474E" stroke="#1C1410" stroke-width="6"/>
+        <rect x="854" y="814" width="136" height="406" fill="#4E6D76" stroke="#1C1410" stroke-width="4"/>
+        <rect x="872" y="842" width="100" height="132" fill="#9BBDC7" stroke="#1C1410" stroke-width="4"/>
+
+        <!-- Right Maroon Balcony Railing -->
+        <polygon points="650,1222 1080,1258 1080,1308 650,1274" fill="#596E75" stroke="#1C1410" stroke-width="5" stroke-linejoin="round"/>
+        <polygon points="650,1274 1080,1308 1080,1346 650,1310" fill="#3C4E54" stroke="#1C1410" stroke-width="5" stroke-linejoin="round"/>
+        <g stroke="#1C1410" stroke-width="5" stroke-linejoin="round">
+          <rect x="668" y="1038" width="18" height="226" fill="#7A1E2C"/>
+          <rect x="732" y="1044" width="16" height="226" fill="#7A1E2C"/>
+          <rect x="794" y="1050" width="16" height="226" fill="#7A1E2C"/>
+          <rect x="856" y="1055" width="16" height="226" fill="#7A1E2C"/>
+          <rect x="918" y="1060" width="16" height="226" fill="#7A1E2C"/>
+          <rect x="980" y="1066" width="16" height="226" fill="#7A1E2C"/>
+          <rect x="1042" y="1072" width="16" height="226" fill="#7A1E2C"/>
+          <!-- Maroon rail circles -->
+          <circle cx="708" cy="1152" r="21" fill="none" stroke="#5A141E" stroke-width="7"/>
+          <circle cx="834" cy="1164" r="21" fill="none" stroke="#5A141E" stroke-width="7"/>
+          <circle cx="958" cy="1174" r="21" fill="none" stroke="#5A141E" stroke-width="7"/>
+          <!-- Mid bar -->
+          <polygon points="658,1180 1080,1212 1080,1232 658,1198" fill="#631622"/>
+          <!-- Top maroon handrail -->
+          <polygon points="652,1022 1080,1058 1080,1086 652,1050" fill="#922637"/>
+        </g>
+
+        <!-- Wall-Mounted White AC Outdoor Unit facing LEFT toward Mohan -->
+        <g id="alleyAC">
+          <!-- Heat glow cone pointing left -->
+          <polygon points="562,920 350,835 350,1135 562,1045" fill="url(#acHeatCone)"/>
+          <!-- Tiny animated orange wave lines -->
+          <g fill="none" stroke="#FF5722" stroke-width="7" stroke-linecap="round" opacity="0.88">
+            <path d="M542,934 Q504,912 468,936 Q432,958 398,932"/>
+            <path d="M542,980 Q502,958 466,982 Q430,1004 394,978" stroke="#FF8A3D"/>
+            <path d="M542,1026 Q506,1006 472,1028 Q436,1050 404,1024"/>
+          </g>
+          <!-- Iron L-Brackets -->
+          <path d="M568,1072 L718,1084 L718,1104 L568,1090 Z" fill="#3B3A39" stroke="#1C1410" stroke-width="5"/>
+          <path d="M688,1090 L718,1090 L718,1168 L698,1168 Z" fill="#2A2928" stroke="#1C1410" stroke-width="4"/>
+          <!-- AC Pipe into wall -->
+          <path d="M730,965 Q756,965 760,992 L760,1065 Q760,1082 728,1082" fill="none" stroke="#E5E9EC" stroke-width="14" stroke-linecap="round"/>
+          <path d="M730,965 Q756,965 760,992 L760,1065 Q760,1082 728,1082" fill="none" stroke="#1C1410" stroke-width="4" stroke-linecap="round"/>
+          <!-- Main white unit box (angled facing left) -->
+          <polygon points="562,902 726,912 726,1084 562,1072" fill="#F6F8F9" stroke="#1C1410" stroke-width="6" stroke-linejoin="round"/>
+          <polygon points="726,912 758,926 758,1094 726,1084" fill="#CBD4D9" stroke="#1C1410" stroke-width="5" stroke-linejoin="round"/>
+          <!-- Dark fan grille -->
+          <circle cx="626" cy="990" r="56" fill="#2B3238" stroke="#1C1410" stroke-width="5"/>
+          <g fill="#535D66" stroke="#1C1410" stroke-width="3">
+            <ellipse cx="626" cy="962" rx="13" ry="24"/>
+            <ellipse cx="601" cy="1004" rx="13" ry="24" transform="rotate(-120 601 1004)"/>
+            <ellipse cx="651" cy="1004" rx="13" ry="24" transform="rotate(120 651 1004)"/>
+          </g>
+          <circle cx="626" cy="990" r="13" fill="#DDE4E8" stroke="#1C1410" stroke-width="4"/>
+          <g stroke="#1C1410" stroke-width="3" opacity="0.65">
+            <line x1="572" y1="974" x2="680" y2="974"/>
+            <line x1="570" y1="990" x2="682" y2="990"/>
+            <line x1="572" y1="1006" x2="680" y2="1006"/>
+          </g>
+          <!-- Side louver panel & red LED -->
+          <rect x="692" y="948" width="24" height="90" rx="4" fill="#D5DEE3" stroke="#1C1410" stroke-width="3"/>
+          <circle cx="704" cy="932" r="5" fill="#E53935" stroke="#1C1410" stroke-width="2"/>
+        </g>
+
+        <!-- Lower Door -->
+        <rect x="838" y="1470" width="152" height="310" rx="6" fill="#2F4249" stroke="#1C1410" stroke-width="6"/>
+        <line x1="914" y1="1470" x2="914" y2="1780" stroke="#1C1410" stroke-width="5"/>
+      </g>
+    </svg>`;
+  }
+
+  /**
+   * Foreground-only left balcony overlay SVG for Wide Alley scenes
+   * so मोहन appears standing naturally INSIDE the balcony behind the railing.
+   */
+  function svgLeftBalconyFront() {
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920" width="1080" height="1920">
+      ${svgLeftBalconyFrontMarkup()}
+    </svg>`;
+  }
+
+  /**
+   * 2) svgProtagonist(mood): Bust of मोहन
+   *    (young man, dark hair, sky-blue shirt #3B9AE1)
+   *    moods: "shocked", "overheated", "distressed", "crying"
+   */
+  function svgProtagonist(mood = "shocked") {
+    const isHeat = mood === "overheated";
+    const isShock = mood === "shocked";
+    const isDistress = mood === "distressed";
+    const isClever = mood === "clever";
+    const isCry = mood === "crying";
+
+    // Brows
+    let brows = "";
+    if (isShock) {
+      brows = `
+        <path d="M134,138 Q160,118 184,134" fill="none" stroke="#1C1410" stroke-width="8" stroke-linecap="round"/>
+        <path d="M236,134 Q262,118 286,138" fill="none" stroke="#1C1410" stroke-width="8" stroke-linecap="round"/>`;
+    } else if (isHeat) {
+      brows = `
+        <path d="M136,154 L184,166" fill="none" stroke="#1C1410" stroke-width="8" stroke-linecap="round"/>
+        <path d="M284,154 L236,166" fill="none" stroke="#1C1410" stroke-width="8" stroke-linecap="round"/>`;
+    } else if (isDistress) {
+      brows = `
+        <path d="M132,162 Q158,142 184,148" fill="none" stroke="#1C1410" stroke-width="8" stroke-linecap="round"/>
+        <path d="M236,148 Q262,142 288,162" fill="none" stroke="#1C1410" stroke-width="8" stroke-linecap="round"/>`;
+    } else if (isClever) {
+      brows = `
+        <path d="M136,154 Q162,144 186,154" fill="none" stroke="#1C1410" stroke-width="8" stroke-linecap="round"/>
+        <path d="M236,142 Q262,122 288,142" fill="none" stroke="#1C1410" stroke-width="8" stroke-linecap="round"/>`;
+    } else {
+      // crying
+      brows = `
+        <path d="M134,168 Q158,146 184,152" fill="none" stroke="#1C1410" stroke-width="8" stroke-linecap="round"/>
+        <path d="M236,152 Q262,146 286,168" fill="none" stroke="#1C1410" stroke-width="8" stroke-linecap="round"/>`;
+    }
+
+    // Eyes
+    let eyes = "";
+    if (isShock) {
+      eyes = `
+        <ellipse cx="160" cy="176" rx="22" ry="25" fill="#FFFFFF" stroke="#1C1410" stroke-width="5"/>
+        <circle cx="163" cy="178" r="7" fill="#1C1410"/>
+        <circle cx="158" cy="171" r="3" fill="#FFFFFF"/>
+        <ellipse cx="260" cy="176" rx="22" ry="25" fill="#FFFFFF" stroke="#1C1410" stroke-width="5"/>
+        <circle cx="257" cy="178" r="7" fill="#1C1410"/>
+        <circle cx="252" cy="171" r="3" fill="#FFFFFF"/>`;
+    } else if (isHeat) {
+      eyes = `
+        <path d="M138,180 Q160,196 182,180" fill="none" stroke="#1C1410" stroke-width="7" stroke-linecap="round"/>
+        <path d="M238,180 Q260,196 282,180" fill="none" stroke="#1C1410" stroke-width="7" stroke-linecap="round"/>
+        <path d="M144,196 Q160,204 176,196" fill="none" stroke="#8C4830" stroke-width="4" stroke-linecap="round"/>
+        <path d="M244,196 Q260,204 276,196" fill="none" stroke="#8C4830" stroke-width="4" stroke-linecap="round"/>`;
+    } else if (isDistress) {
+      eyes = `
+        <ellipse cx="160" cy="178" rx="18" ry="20" fill="#FFFFFF" stroke="#1C1410" stroke-width="5"/>
+        <circle cx="167" cy="179" r="8" fill="#1C1410"/>
+        <circle cx="164" cy="174" r="3" fill="#FFFFFF"/>
+        <ellipse cx="260" cy="178" rx="18" ry="20" fill="#FFFFFF" stroke="#1C1410" stroke-width="5"/>
+        <circle cx="267" cy="179" r="8" fill="#1C1410"/>
+        <circle cx="264" cy="174" r="3" fill="#FFFFFF"/>`;
+    } else if (isClever) {
+      eyes = `
+        <ellipse cx="160" cy="178" rx="17" ry="15" fill="#FFFFFF" stroke="#1C1410" stroke-width="5"/>
+        <circle cx="166" cy="178" r="7" fill="#1C1410"/>
+        <circle cx="163" cy="174" r="2.5" fill="#FFFFFF"/>
+        <ellipse cx="260" cy="178" rx="17" ry="15" fill="#FFFFFF" stroke="#1C1410" stroke-width="5"/>
+        <circle cx="266" cy="178" r="7" fill="#1C1410"/>
+        <circle cx="263" cy="174" r="2.5" fill="#FFFFFF"/>`;
+    } else {
+      // crying squeezed eyes + thick blue tear streams
+      eyes = `
+        <path d="M136,184 Q160,168 184,186" fill="none" stroke="#1C1410" stroke-width="8" stroke-linecap="round"/>
+        <path d="M236,186 Q260,168 284,184" fill="none" stroke="#1C1410" stroke-width="8" stroke-linecap="round"/>
+        <!-- Tear waterfalls -->
+        <path d="M142,190 Q126,235 138,298 Q154,306 160,285 Q156,234 168,192 Z" fill="#5CC8FF" stroke="#1C1410" stroke-width="4"/>
+        <path d="M252,192 Q264,234 260,285 Q266,306 282,298 Q294,235 278,190 Z" fill="#5CC8FF" stroke="#1C1410" stroke-width="4"/>
+        <path d="M147,208 Q144,242 148,274" fill="none" stroke="#D9F5FF" stroke-width="4" stroke-linecap="round"/>
+        <path d="M273,208 Q276,242 272,274" fill="none" stroke="#D9F5FF" stroke-width="4" stroke-linecap="round"/>
+        <circle cx="122" cy="272" r="9" fill="#5CC8FF" stroke="#1C1410" stroke-width="3.5"/>
+        <circle cx="298" cy="276" r="10" fill="#5CC8FF" stroke="#1C1410" stroke-width="3.5"/>
+        <circle cx="132" cy="316" r="7" fill="#5CC8FF" stroke="#1C1410" stroke-width="3"/>
+        <circle cx="290" cy="322" r="7" fill="#5CC8FF" stroke="#1C1410" stroke-width="3"/>`;
+    }
+
+    // Mouth
+    let mouth = "";
+    if (isShock) {
+      mouth = `
+        <ellipse cx="210" cy="252" rx="22" ry="28" fill="#5E1D1B" stroke="#1C1410" stroke-width="5"/>
+        <path d="M194,268 Q210,256 226,268 Q210,282 194,268 Z" fill="#E36D6D"/>`;
+    } else if (isHeat) {
+      mouth = `
+        <path d="M168,244 Q210,234 252,244 Q246,288 210,288 Q174,288 168,244 Z" fill="#631C1A" stroke="#1C1410" stroke-width="5"/>
+        <path d="M188,266 Q210,252 232,266 Q228,294 210,294 Q192,294 188,266 Z" fill="#F0737C" stroke="#1C1410" stroke-width="4"/>`;
+    } else if (isDistress) {
+      mouth = `
+        <path d="M174,260 Q210,236 246,260 Q232,272 210,264 Q188,272 174,260 Z" fill="#5E1D1B" stroke="#1C1410" stroke-width="5"/>`;
+    } else if (isClever) {
+      mouth = `
+        <path d="M176,246 Q218,268 250,238" fill="none" stroke="#1C1410" stroke-width="7" stroke-linecap="round"/>`;
+    } else {
+      mouth = `
+        <path d="M172,266 Q190,238 210,248 Q230,238 248,266 Q236,282 210,276 Q184,282 172,266 Z" fill="#5E1D1B" stroke="#1C1410" stroke-width="5"/>
+        <path d="M186,258 Q210,248 234,258" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round"/>`;
+    }
+
+    // Cheek tint / FX
+    let faceFx = "";
+    if (isShock) {
+      faceFx = `
+        <g stroke="#FFD23F" stroke-width="7" stroke-linecap="round">
+          <line x1="88" y1="68" x2="62" y2="42"/>
+          <line x1="72" y1="112" x2="36" y2="104"/>
+          <line x1="332" y1="68" x2="358" y2="42"/>
+          <line x1="348" y1="112" x2="384" y2="104"/>
+        </g>`;
+    } else if (isHeat) {
+      faceFx = `
+        <ellipse cx="144" cy="222" rx="26" ry="15" fill="#FF5722" opacity="0.48"/>
+        <ellipse cx="276" cy="222" rx="26" ry="15" fill="#FF5722" opacity="0.48"/>
+        <ellipse cx="210" cy="112" rx="58" ry="26" fill="#FF5722" opacity="0.28"/>
+        <!-- Glossy Sweat Drops -->
+        <path d="M126,118 Q112,146 126,154 Q140,146 126,118 Z" fill="#5CE1FF" stroke="#1C1410" stroke-width="4"/>
+        <path d="M294,104 Q282,128 294,136 Q306,128 294,104 Z" fill="#5CE1FF" stroke="#1C1410" stroke-width="4"/>
+        <path d="M308,162 Q296,186 308,194 Q320,186 308,162 Z" fill="#5CE1FF" stroke="#1C1410" stroke-width="4"/>
+        <path d="M108,198 Q96,222 108,230 Q120,222 108,198 Z" fill="#5CE1FF" stroke="#1C1410" stroke-width="4"/>
+        <!-- Wavy heat steam over hair (inside viewBox for clean Canvas bake) -->
+        <g fill="none" stroke="#FF5722" stroke-width="7" stroke-linecap="round" opacity="0.9">
+          <path d="M150,48 Q140,30 156,18"/>
+          <path d="M210,40 Q200,22 216,10"/>
+          <path d="M270,50 Q260,32 276,20"/>
+        </g>`;
+    } else if (isDistress) {
+      faceFx = `
+        <path d="M114,132 Q104,154 114,162 Q124,154 114,132 Z" fill="#5CE1FF" stroke="#1C1410" stroke-width="4"/>`;
+    } else if (isClever) {
+      faceFx = `
+        <g transform="translate(322, 54)">
+          <polygon points="0,-24 7,-7 24,0 7,7 0,24 -7,7 -24,0 -7,-7" fill="#FFD23F" stroke="#1C1410" stroke-width="4"/>
+        </g>`;
+    } else if (isCry) {
+      faceFx = `
+        <ellipse cx="142" cy="222" rx="22" ry="13" fill="#E57373" opacity="0.48"/>
+        <ellipse cx="278" cy="222" rx="22" ry="13" fill="#E57373" opacity="0.48"/>`;
+    }
+
+    // Raised hand for "distressed" ("नहीं!" stop gesture) or "clever" (chin tap)
+    const handOverlay = isDistress ? `
+      <g>
+        <path d="M320,400 L352,292 C358,270 388,274 382,298 L368,360 L378,266 C380,242 406,244 404,268 L398,358 L412,286 C416,266 438,270 432,294 L416,374 L424,332 C428,314 446,320 442,340 L422,424 C408,452 362,458 338,434 Z"
+          fill="#C88A62" stroke="#1C1410" stroke-width="6" stroke-linejoin="round" transform="translate(-32, -32) scale(0.92)"/>
+      </g>` : isClever ? `
+      <g transform="translate(226, 260)">
+        <path d="M18,74 L44,12 C52,-6 74,4 66,22 L46,68 C62,62 78,72 72,92 L62,126 C52,150 18,154 2,134 Z"
+          fill="#C88A62" stroke="#1C1410" stroke-width="6" stroke-linejoin="round"/>
+      </g>` : "";
+
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 490" width="420" height="490">
+      <!-- Sky-Blue Shirt #3B9AE1 Bust -->
+      <path d="M46,490 C46,378 106,328 164,316 L256,316 C314,328 374,378 374,490 Z" fill="#3B9AE1" stroke="#1C1410" stroke-width="6" stroke-linejoin="round"/>
+      <!-- Shirt cel-shadow on right shoulder -->
+      <path d="M256,316 C314,328 374,378 374,490 L292,490 C306,408 286,356 244,328 Z" fill="#2673B2"/>
+      <!-- Neck -->
+      <path d="M174,274 L246,274 L250,342 Q210,368 170,342 Z" fill="#B57750" stroke="#1C1410" stroke-width="5"/>
+      <path d="M174,274 Q210,308 246,274 L246,296 Q210,322 174,296 Z" fill="#8E5634" opacity="0.65"/>
+      <!-- Shirt Collar -->
+      <polygon points="164,316 210,356 176,378 144,334" fill="#59B0EE" stroke="#1C1410" stroke-width="5" stroke-linejoin="round"/>
+      <polygon points="256,316 210,356 244,378 276,334" fill="#348AD0" stroke="#1C1410" stroke-width="5" stroke-linejoin="round"/>
+      <!-- Button placket -->
+      <line x1="210" y1="356" x2="210" y2="490" stroke="#1C1410" stroke-width="5"/>
+      <circle cx="210" cy="402" r="6" fill="#FFFFFF" stroke="#1C1410" stroke-width="3.5"/>
+      <circle cx="210" cy="452" r="6" fill="#FFFFFF" stroke="#1C1410" stroke-width="3.5"/>
+
+      <!-- Ears -->
+      <ellipse cx="106" cy="186" rx="22" ry="30" fill="#C88A62" stroke="#1C1410" stroke-width="5"/>
+      <path d="M104,172 Q114,186 104,200" fill="none" stroke="#9A5F3D" stroke-width="4" stroke-linecap="round"/>
+      <ellipse cx="314" cy="186" rx="22" ry="30" fill="#AD704A" stroke="#1C1410" stroke-width="5"/>
+      <path d="M316,172 Q306,186 316,200" fill="none" stroke="#854E2F" stroke-width="4" stroke-linecap="round"/>
+
+      <!-- Head -->
+      <ellipse cx="210" cy="176" rx="98" ry="118" fill="#C88A62" stroke="#1C1410" stroke-width="6"/>
+      <!-- Cel-shadow crescent on right cheek/jaw -->
+      <path d="M262,82 C296,118 302,190 278,244 C264,274 238,288 212,292 C258,274 282,226 280,162 C278,124 270,98 262,82 Z" fill="#A86B46" opacity="0.72"/>
+
+      <!-- Dark Styled Hair -->
+      <path d="M108,162 C98,92 132,38 208,36 C278,34 322,82 312,162 C296,116 266,94 232,102 C214,88 168,84 134,116 C122,128 114,144 108,162 Z" fill="#1F1917" stroke="#1C1410" stroke-width="6" stroke-linejoin="round"/>
+      <path d="M150,74 Q202,48 258,68" fill="none" stroke="#3D3330" stroke-width="9" stroke-linecap="round"/>
+      <!-- Hair quiff tuft -->
+      <path d="M168,52 C192,26 244,24 268,56 C244,50 206,52 168,52 Z" fill="#1F1917" stroke="#1C1410" stroke-width="5" stroke-linejoin="round"/>
+
+      <!-- Face Features -->
+      ${brows}
+      ${eyes}
+      <!-- Nose -->
+      <path d="M210,188 Q200,214 214,218 Q226,216 220,206" fill="none" stroke="#1C1410" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+      ${mouth}
+      ${faceFx}
+      ${handOverlay}
+    </svg>`;
+  }
+
+  /**
+   * 3) svgAntagonist(mood): Bust of रामलाल
+   *    (older balding neighbor, curved mustache, gold chain, white kurta + maroon vest #7A1E2C)
+   *    moods: "defensive", "angry" (with raised pointing finger)
+   */
+  function svgAntagonist(mood = "defensive") {
+    const isAngry = mood === "angry";
+
+    const brows = isAngry
+      ? `<path d="M132,138 L194,166" fill="none" stroke="#2D2826" stroke-width="11" stroke-linecap="round"/>
+         <path d="M292,138 L230,166" fill="none" stroke="#2D2826" stroke-width="11" stroke-linecap="round"/>`
+      : `<path d="M136,154 Q164,142 190,152" fill="none" stroke="#2D2826" stroke-width="10" stroke-linecap="round"/>
+         <path d="M234,152 Q262,138 288,150" fill="none" stroke="#2D2826" stroke-width="10" stroke-linecap="round"/>`;
+
+    const eyes = isAngry
+      ? `<ellipse cx="164" cy="180" rx="19" ry="18" fill="#FFF2F0" stroke="#1C1410" stroke-width="5"/>
+         <circle cx="166" cy="181" r="8" fill="#1C1410"/>
+         <ellipse cx="260" cy="180" rx="19" ry="18" fill="#FFF2F0" stroke="#1C1410" stroke-width="5"/>
+         <circle cx="258" cy="181" r="8" fill="#1C1410"/>`
+      : `<ellipse cx="164" cy="178" rx="17" ry="18" fill="#FFFFFF" stroke="#1C1410" stroke-width="5"/>
+         <circle cx="158" cy="179" r="8" fill="#1C1410"/>
+         <ellipse cx="260" cy="178" rx="17" ry="18" fill="#FFFFFF" stroke="#1C1410" stroke-width="5"/>
+         <circle cx="254" cy="179" r="8" fill="#1C1410"/>`;
+
+    const mouth = isAngry
+      ? `<path d="M168,248 Q212,238 256,248 Q250,296 212,296 Q174,296 168,248 Z" fill="#541313" stroke="#1C1410" stroke-width="5"/>
+         <path d="M178,252 L246,252 L242,266 L182,266 Z" fill="#FFFFFF" stroke="#1C1410" stroke-width="3"/>
+         <path d="M188,282 Q212,268 236,282 Q212,296 188,282 Z" fill="#E36A70"/>`
+      : `<path d="M182,262 Q212,250 242,264" fill="none" stroke="#1C1410" stroke-width="6" stroke-linecap="round"/>`;
+
+    // Anger cross-vein pop on temple + raised pointing finger!
+    const angerFx = isAngry ? `
+      <g transform="translate(290, 96)" stroke="#E53935" stroke-width="7" stroke-linecap="round" fill="none">
+        <path d="M0,0 Q14,14 0,28"/>
+        <path d="M36,0 Q22,14 36,28"/>
+        <path d="M4,-6 Q18,8 32,-6"/>
+        <path d="M4,34 Q18,20 32,34"/>
+      </g>
+      <!-- Raised angry pointing finger -->
+      <g transform="translate(16, 178)">
+        <path d="M46,160 L46,36 C46,12 78,12 78,36 L78,126 C92,120 108,128 106,146 C118,144 128,154 124,170 L118,224 C112,256 64,264 42,240 C26,222 24,186 46,160 Z"
+          fill="#BA7D57" stroke="#1C1410" stroke-width="6" stroke-linejoin="round"/>
+        <path d="M56,36 C56,28 68,28 68,36 L68,52 L56,52 Z" fill="#E6B89A" stroke="#1C1410" stroke-width="3"/>
+        <path d="M46,156 Q72,158 78,142" fill="none" stroke="#1C1410" stroke-width="4" stroke-linecap="round"/>
+        <!-- Motion accent lines around pointing finger -->
+        <line x1="20" y1="30" x2="4" y2="14" stroke="#FFD23F" stroke-width="6" stroke-linecap="round"/>
+        <line x1="104" y1="26" x2="122" y2="10" stroke="#FFD23F" stroke-width="6" stroke-linecap="round"/>
+      </g>` : `
+      <!-- Defensive shrugging hand ("मेरी दीवार!") -->
+      <g transform="translate(8, 286)">
+        <path d="M40,118 L24,62 C18,46 38,40 46,56 L54,84 L50,38 C50,20 72,20 72,38 L74,78 L84,42 C88,26 106,32 102,50 L92,94 L106,72 C116,58 130,70 120,86 L94,132 C76,154 48,146 40,118 Z"
+          fill="#BA7D57" stroke="#1C1410" stroke-width="6" stroke-linejoin="round"/>
+      </g>`;
+
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 500" width="440" height="500">
+      <!-- White Kurta Shoulders & Sleeves -->
+      <path d="M36,500 C36,374 102,320 164,308 L264,308 C326,320 392,374 392,500 Z" fill="#F8F5EE" stroke="#1C1410" stroke-width="6" stroke-linejoin="round"/>
+      <!-- Sleeve crease shadow -->
+      <path d="M294,324 C346,342 392,388 392,500 L318,500 C322,418 310,362 282,328 Z" fill="#DDD7CB"/>
+
+      <!-- Maroon Bandi/Nehru Vest #7A1E2C -->
+      <path d="M114,322 L166,308 L214,358 L262,308 L314,322 C338,376 348,432 346,500 L82,500 C80,432 90,376 114,322 Z" fill="#7A1E2C" stroke="#1C1410" stroke-width="6" stroke-linejoin="round"/>
+      <!-- Maroon vest right cel-shadow -->
+      <path d="M262,308 L314,322 C338,376 348,432 346,500 L272,500 C278,426 270,362 252,320 Z" fill="#54121C"/>
+      <!-- Vest lapel seam & white kurta V-placket -->
+      <polygon points="164,308 214,394 264,308" fill="#F8F5EE" stroke="#1C1410" stroke-width="5" stroke-linejoin="round"/>
+      <line x1="214" y1="394" x2="214" y2="500" stroke="#1C1410" stroke-width="5"/>
+      <!-- Gold Vest Buttons -->
+      <circle cx="214" cy="422" r="8" fill="#F5C542" stroke="#1C1410" stroke-width="4"/>
+      <circle cx="214" cy="466" r="8" fill="#F5C542" stroke="#1C1410" stroke-width="4"/>
+      <!-- Pocket square hint -->
+      <polygon points="274,406 306,406 302,388 288,396 278,386" fill="#FFD23F" stroke="#1C1410" stroke-width="3.5"/>
+      <line x1="268" y1="406" x2="314" y2="406" stroke="#1C1410" stroke-width="5" stroke-linecap="round"/>
+
+      <!-- Neck -->
+      <path d="M174,274 L254,274 L258,334 Q214,358 170,334 Z" fill="#A86D48" stroke="#1C1410" stroke-width="5"/>
+      <!-- Gold Chain gleaming over kurta -->
+      <path d="M158,312 Q214,386 270,312" fill="none" stroke="#1C1410" stroke-width="14" stroke-linecap="round"/>
+      <path d="M158,312 Q214,386 270,312" fill="none" stroke="#F5C542" stroke-width="8" stroke-linecap="round"/>
+      <path d="M168,322 Q214,376 260,322" fill="none" stroke="#FFF2A6" stroke-width="3" stroke-linecap="round" stroke-dasharray="10 10"/>
+      <circle cx="214" cy="364" r="9" fill="#F5C542" stroke="#1C1410" stroke-width="3.5"/>
+
+      <!-- Side grey-black hair puffs (balding look) -->
+      <path d="M108,142 C82,138 78,194 106,204 C118,200 120,162 108,142 Z" fill="#4B4643" stroke="#1C1410" stroke-width="5"/>
+      <path d="M316,142 C342,138 346,194 318,204 C306,200 304,162 316,142 Z" fill="#3A3633" stroke="#1C1410" stroke-width="5"/>
+      <path d="M92,162 Q98,176 92,190" fill="none" stroke="#9E9893" stroke-width="4" stroke-linecap="round"/>
+      <path d="M332,162 Q326,176 332,190" fill="none" stroke="#9E9893" stroke-width="4" stroke-linecap="round"/>
+
+      <!-- Ears -->
+      <ellipse cx="104" cy="192" rx="22" ry="30" fill="#BA7D57" stroke="#1C1410" stroke-width="5"/>
+      <ellipse cx="320" cy="192" rx="22" ry="30" fill="#9A5F3D" stroke="#1C1410" stroke-width="5"/>
+
+      <!-- Rounded Balding Head -->
+      <ellipse cx="212" cy="176" rx="104" ry="122" fill="#BA7D57" stroke="#1C1410" stroke-width="6"/>
+      <!-- Cel-shadow on right side -->
+      <path d="M266,76 C306,114 314,196 286,250 C270,278 242,292 214,296 C264,278 290,224 286,158 C284,120 276,94 266,76 Z" fill="#9A5F3D" opacity="0.72"/>
+      <!-- Bald crown shine highlight -->
+      <ellipse cx="176" cy="96" rx="34" ry="18" transform="rotate(-18 176 96)" fill="#E3B18D" opacity="0.75"/>
+      <!-- Forehead wrinkles -->
+      <path d="M168,118 Q212,110 256,118" fill="none" stroke="#8C5332" stroke-width="4" stroke-linecap="round"/>
+      <path d="M180,132 Q212,126 244,132" fill="none" stroke="#8C5332" stroke-width="3.5" stroke-linecap="round"/>
+
+      ${brows}
+      ${eyes}
+
+      <!-- Nose -->
+      <path d="M212,184 Q196,216 212,222 Q230,222 224,204" fill="#BA7D57" stroke="#1C1410" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+      ${mouth}
+
+      <!-- Signature Thick Curved Handlebar Mustache -->
+      <path d="M212,224 C188,216 164,226 146,240 C134,248 122,238 126,222 C132,230 140,230 150,220 C168,202 192,202 212,216 C232,202 256,202 274,220 C284,230 292,230 298,222 C302,238 290,248 278,240 C260,226 236,216 212,224 Z"
+        fill="#2B2523" stroke="#1C1410" stroke-width="5" stroke-linejoin="round"/>
+      <!-- Subtle grey mustache highlights -->
+      <path d="M158,226 Q180,212 200,218" fill="none" stroke="#7A7570" stroke-width="3.5" stroke-linecap="round"/>
+      <path d="M266,226 Q244,212 224,218" fill="none" stroke="#7A7570" stroke-width="3.5" stroke-linecap="round"/>
+
+      ${angerFx}
+    </svg>`;
+  }
+
+  /**
+   * 4) svgHeatAC(): Close-up of white wall-mounted AC unit with animated
+   *    wavy orange heat lines blowing left.
+   *    options.includeDynamic = false returns base unit without fan/waves
+   *    so Canvas 2D can animate fan & waves live at 30fps!
+   */
+  function svgHeatAC(options = {}) {
+    const includeDynamic = options.includeDynamic !== false;
+    const fanMarkup = includeDynamic ? `
+      <g style="transform-origin: 730px 792px; animation: fanSpin 0.42s linear infinite;">
+        <ellipse cx="730" cy="708" rx="34" ry="74" fill="#5A6670" stroke="#1C1410" stroke-width="6"/>
+        <ellipse cx="656" cy="836" rx="34" ry="74" fill="#4A555E" stroke="#1C1410" stroke-width="6" transform="rotate(-120 656 836)"/>
+        <ellipse cx="804" cy="836" rx="34" ry="74" fill="#4A555E" stroke="#1C1410" stroke-width="6" transform="rotate(120 804 836)"/>
+      </g>` : "";
+
+    const wavesMarkup = includeDynamic ? `
+      <g fill="none" stroke-linecap="round" style="animation: heatDrift 0.9s linear infinite;">
+        <path d="M620,620 Q530,572 440,624 Q350,676 260,620 Q170,564 70,620 Q-10,664 -60,620" stroke="#FF5722" stroke-width="24" opacity="0.9"/>
+        <path d="M620,620 Q530,572 440,624 Q350,676 260,620 Q170,564 70,620 Q-10,664 -60,620" stroke="#FFD23F" stroke-width="8" opacity="0.8"/>
+
+        <path d="M610,735 Q515,675 420,738 Q325,802 230,735 Q135,668 40,735 Q-30,782 -80,735" stroke="#FF7043" stroke-width="26" opacity="0.92"/>
+        <path d="M610,735 Q515,675 420,738 Q325,802 230,735 Q135,668 40,735 Q-30,782 -80,735" stroke="#FFE066" stroke-width="9" opacity="0.85"/>
+
+        <path d="M620,855 Q535,804 445,860 Q355,916 265,856 Q175,796 80,858 Q0,906 -55,856" stroke="#FF5722" stroke-width="24" opacity="0.9"/>
+        <path d="M620,855 Q535,804 445,860 Q355,916 265,856 Q175,796 80,858 Q0,906 -55,856" stroke="#FFB74D" stroke-width="8" opacity="0.85"/>
+
+        <path d="M610,972 Q525,928 438,978 Q350,1028 262,974 Q174,920 82,976 Q10,1018 -50,972" stroke="#E64A19" stroke-width="20" opacity="0.84"/>
+      </g>` : "";
+
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920" width="1080" height="1920">
+      <defs>
+        <linearGradient id="acSkyClose" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="#FFD4B2"/>
+          <stop offset="55%" stop-color="#F7C39B"/>
+          <stop offset="100%" stop-color="#CFE4F2"/>
+        </linearGradient>
+        <linearGradient id="heatBlastGrad" x1="1" y1="0.5" x2="0" y2="0.5">
+          <stop offset="0%" stop-color="#FF5722" stop-opacity="0.55"/>
+          <stop offset="60%" stop-color="#FF7043" stop-opacity="0.28"/>
+          <stop offset="100%" stop-color="#FF9800" stop-opacity="0"/>
+        </linearGradient>
+      </defs>
+
+      <!-- Warm hazy sky backdrop -->
+      <rect x="0" y="0" width="1080" height="1920" fill="url(#acSkyClose)"/>
+
+      <!-- Distant left terracotta balcony edge getting hit by heat -->
+      <polygon points="0,0 132,0 132,1920 0,1920" fill="#C86D4A" stroke="#1C1410" stroke-width="6"/>
+      <polygon points="0,1110 196,1095 196,1138 0,1152" fill="#3A3534" stroke="#1C1410" stroke-width="6"/>
+      <rect x="122" y="1138" width="20" height="240" fill="#2A2626" stroke="#1C1410" stroke-width="5"/>
+
+      <!-- Teal-Grey Right Building Wall Close-Up -->
+      <polygon points="680,0 1080,0 1080,1920 680,1920" fill="#5B7B84" stroke="#1C1410" stroke-width="7"/>
+      <rect x="680" y="0" width="46" height="1920" fill="#425C64"/>
+      <!-- Wall stucco texture lines -->
+      <g fill="#49656E" opacity="0.65">
+        <rect x="760" y="210" width="120" height="24" rx="5"/>
+        <rect x="890" y="340" width="110" height="24" rx="5"/>
+        <rect x="770" y="1280" width="136" height="26" rx="5"/>
+        <rect x="850" y="1420" width="120" height="26" rx="5"/>
+      </g>
+
+      <!-- Insulated AC Pipe looping into wall -->
+      <path d="M980,740 Q1040,740 1044,820 L1044,1160 Q1044,1215 960,1215 L895,1215" fill="none" stroke="#1C1410" stroke-width="34" stroke-linecap="round"/>
+      <path d="M980,740 Q1040,740 1044,820 L1044,1160 Q1044,1215 960,1215 L895,1215" fill="none" stroke="#ECEFF1" stroke-width="20" stroke-linecap="round"/>
+      <!-- Electrical black wire -->
+      <path d="M988,690 Q1068,720 1068,860 Q1068,1080 990,1150" fill="none" stroke="#1C1410" stroke-width="10" stroke-linecap="round"/>
+
+      <!-- Heavy Iron L-Brackets -->
+      <path d="M590,1095 L985,1122 L985,1168 L590,1138 Z" fill="#3B3E42" stroke="#1C1410" stroke-width="6" stroke-linejoin="round"/>
+      <path d="M895,1154 L965,1158 L965,1325 L915,1322 Z" fill="#2A2D30" stroke="#1C1410" stroke-width="6" stroke-linejoin="round"/>
+      <circle cx="940" cy="1220" r="9" fill="#9AA6B0" stroke="#1C1410" stroke-width="4"/>
+      <circle cx="940" cy="1285" r="9" fill="#9AA6B0" stroke="#1C1410" stroke-width="4"/>
+
+      <!-- Orange Heat Blast Glow Cone left -->
+      <polygon points="555,540 0,340 0,1290 555,1050" fill="url(#heatBlastGrad)"/>
+
+      <!-- White Wall-Mounted AC Outdoor Unit -->
+      <g>
+        <!-- Top rim -->
+        <polygon points="540,515 628,480 1045,500 960,540" fill="#FFFFFF" stroke="#1C1410" stroke-width="7" stroke-linejoin="round"/>
+        <!-- Main front housing -->
+        <polygon points="540,515 960,540 960,1118 540,1090" fill="#F4F7F9" stroke="#1C1410" stroke-width="7" stroke-linejoin="round"/>
+        <!-- Right depth side -->
+        <polygon points="960,540 1045,500 1045,1072 960,1118" fill="#C9D4DA" stroke="#1C1410" stroke-width="7" stroke-linejoin="round"/>
+        <!-- Bottom shadow strip -->
+        <polygon points="540,1045 960,1072 960,1118 540,1090" fill="#DFE6EB" stroke="#1C1410" stroke-width="6" stroke-linejoin="round"/>
+
+        <!-- Circular Deep Fan Chamber -->
+        <circle cx="730" cy="792" r="168" fill="#232A30" stroke="#1C1410" stroke-width="8"/>
+        <circle cx="730" cy="792" r="144" fill="#171C20" stroke="#3E4852" stroke-width="4"/>
+
+        ${fanMarkup}
+
+        <!-- Center hub cap -->
+        <circle cx="730" cy="792" r="34" fill="#DCE3E8" stroke="#1C1410" stroke-width="6"/>
+        <circle cx="730" cy="792" r="12" fill="#8C99A2"/>
+
+        <!-- Protective Grille Wire Bars -->
+        <g stroke="#1C1410" stroke-width="6" opacity="0.88">
+          <line x1="572" y1="712" x2="888" y2="712"/>
+          <line x1="564" y1="752" x2="896" y2="752"/>
+          <line x1="562" y1="792" x2="898" y2="792"/>
+          <line x1="564" y1="832" x2="896" y2="832"/>
+          <line x1="572" y1="872" x2="888" y2="872"/>
+          <line x1="650" y1="636" x2="650" y2="948" stroke-width="4"/>
+          <line x1="730" y1="624" x2="730" y2="960" stroke-width="4"/>
+          <line x1="810" y1="636" x2="810" y2="948" stroke-width="4"/>
+        </g>
+
+        <!-- Side control panel, power LED, and warning sticker -->
+        <circle cx="920" cy="596" r="14" fill="#E53935" stroke="#1C1410" stroke-width="4"/>
+        <circle cx="916" cy="592" r="4" fill="#FFCDD2"/>
+        <!-- Yellow caution triangle sticker -->
+        <polygon points="914,650 946,704 882,704" fill="#FFD23F" stroke="#1C1410" stroke-width="5" stroke-linejoin="round"/>
+        <line x1="914" y1="668" x2="914" y2="686" stroke="#1C1410" stroke-width="5" stroke-linecap="round"/>
+        <circle cx="914" cy="695" r="3.5" fill="#1C1410"/>
+        <!-- Right ventilation louvers -->
+        <g fill="#B6C3CA" stroke="#1C1410" stroke-width="4">
+          <rect x="980" y="610" width="44" height="16" rx="4"/>
+          <rect x="980" y="646" width="44" height="16" rx="4"/>
+          <rect x="980" y="682" width="44" height="16" rx="4"/>
+          <rect x="980" y="718" width="44" height="16" rx="4"/>
+          <rect x="980" y="754" width="44" height="16" rx="4"/>
+          <rect x="980" y="790" width="44" height="16" rx="4"/>
+          <rect x="980" y="826" width="44" height="16" rx="4"/>
+        </g>
+        <!-- AC Logo Plate -->
+        <rect x="572" y="556" width="126" height="42" rx="10" fill="#DDE6EC" stroke="#1C1410" stroke-width="4"/>
+        <text x="635" y="586" text-anchor="middle" font-family="Baloo 2, sans-serif" font-size="26" font-weight="800" fill="#324752">TURBO AC</text>
+      </g>
+
+      ${wavesMarkup}
+    </svg>`;
+  }
+
+  /**
+   * 5) svgDilemmaCard(type, label): Floating white rounded card (#FFFFFF, red X badge)
+   *    type: "scissors-wire" or "hand-wall"
+   *    label: bold Hindi label
+   */
+  function svgDilemmaCard(type = "scissors-wire", label = "तार काटना") {
+    const safeLabel = escapeXml(label);
+    const illustration = type === "hammer-ac"
+      ? `
+        <!-- Mini white AC unit -->
+        <rect x="242" y="160" width="270" height="196" rx="18" fill="#F4F7F9" stroke="#1C1410" stroke-width="8"/>
+        <circle cx="344" cy="258" r="68" fill="#2A3138" stroke="#1C1410" stroke-width="7"/>
+        <circle cx="344" cy="258" r="18" fill="#DCE3E8" stroke="#1C1410" stroke-width="5"/>
+        <line x1="280" y1="238" x2="408" y2="238" stroke="#1C1410" stroke-width="4"/>
+        <line x1="278" y1="258" x2="410" y2="258" stroke="#1C1410" stroke-width="4"/>
+        <line x1="280" y1="278" x2="408" y2="278" stroke="#1C1410" stroke-width="4"/>
+        <rect x="442" y="206" width="44" height="106" rx="6" fill="#CBD4DA" stroke="#1C1410" stroke-width="4"/>
+        <!-- Cartoon Hammer swinging toward AC -->
+        <g transform="translate(88, 92) rotate(-28 110 180)">
+          <rect x="96" y="106" width="32" height="220" rx="12" fill="#B67242" stroke="#1C1410" stroke-width="7"/>
+          <rect x="40" y="54" width="144" height="72" rx="14" fill="#6D7A84" stroke="#1C1410" stroke-width="8"/>
+          <rect x="52" y="64" width="120" height="18" rx="6" fill="#9AA7B2"/>
+        </g>
+        <!-- Impact comic stars -->
+        <polygon points="248,144 260,174 290,174 266,192 274,222 248,204 222,222 230,192 206,174 236,174" fill="#FFD23F" stroke="#1C1410" stroke-width="4"/>`
+      : type === "scissors-wire"
+      ? `
+        <!-- Electric box & wire -->
+        <rect x="78" y="210" width="76" height="90" rx="12" fill="#DDE4E8" stroke="#1C1410" stroke-width="7"/>
+        <circle cx="116" cy="255" r="14" fill="#8C99A2" stroke="#1C1410" stroke-width="5"/>
+        <path d="M154,255 Q270,210 340,260 Q415,314 550,245" fill="none" stroke="#1C1410" stroke-width="26" stroke-linecap="round"/>
+        <path d="M154,255 Q270,210 340,260 Q415,314 550,245" fill="none" stroke="#363A3F" stroke-width="14" stroke-linecap="round"/>
+        <!-- Yellow spark lightning bolts -->
+        <polygon points="326,184 306,216 328,216 314,244 352,208 328,208" fill="#FFD23F" stroke="#1C1410" stroke-width="4" stroke-linejoin="round"/>
+        <polygon points="366,276 346,306 368,306 356,334 392,298 370,298" fill="#FFD23F" stroke="#1C1410" stroke-width="4" stroke-linejoin="round"/>
+
+        <!-- Cartoon Scissors -->
+        <g transform="translate(20, 12)">
+          <!-- Blades -->
+          <polygon points="302,256 218,128 248,118 326,246" fill="#C9D3DA" stroke="#1C1410" stroke-width="7" stroke-linejoin="round"/>
+          <polygon points="302,246 408,136 428,156 322,262" fill="#E3E9ED" stroke="#1C1410" stroke-width="7" stroke-linejoin="round"/>
+          <!-- Pivot screw -->
+          <circle cx="312" cy="248" r="14" fill="#FFD23F" stroke="#1C1410" stroke-width="5"/>
+          <!-- Red Scissors Handles -->
+          <path d="M300,264 L242,356" stroke="#E53935" stroke-width="22" stroke-linecap="round"/>
+          <path d="M324,264 L382,356" stroke="#E53935" stroke-width="22" stroke-linecap="round"/>
+          <ellipse cx="228" cy="368" rx="40" ry="32" fill="#FFFFFF" stroke="#1C1410" stroke-width="7"/>
+          <ellipse cx="228" cy="368" rx="40" ry="32" fill="none" stroke="#E53935" stroke-width="14"/>
+          <ellipse cx="228" cy="368" rx="22" ry="16" fill="#FFF3E0" stroke="#1C1410" stroke-width="4"/>
+          <ellipse cx="396" cy="368" rx="40" ry="32" fill="#FFFFFF" stroke="#1C1410" stroke-width="7"/>
+          <ellipse cx="396" cy="368" rx="40" ry="32" fill="none" stroke="#E53935" stroke-width="14"/>
+          <ellipse cx="396" cy="368" rx="22" ry="16" fill="#FFF3E0" stroke="#1C1410" stroke-width="4"/>
+        </g>`
+      : `
+        <!-- Teal-Grey Neighbor Wall Section -->
+        <rect x="332" y="96" width="218" height="330" rx="16" fill="#5B7B84" stroke="#1C1410" stroke-width="7"/>
+        <g stroke="#3F5860" stroke-width="6">
+          <line x1="336" y1="164" x2="546" y2="164"/>
+          <line x1="336" y1="234" x2="546" y2="234"/>
+          <line x1="336" y1="304" x2="546" y2="304"/>
+          <line x1="336" y1="374" x2="546" y2="374"/>
+          <line x1="422" y1="100" x2="422" y2="164"/>
+          <line x1="468" y1="164" x2="468" y2="234"/>
+          <line x1="406" y1="234" x2="406" y2="304"/>
+          <line x1="484" y1="304" x2="484" y2="374"/>
+        </g>
+        <!-- Warning boundary line -->
+        <line x1="332" y1="96" x2="332" y2="426" stroke="#FFD23F" stroke-width="12" stroke-dasharray="22 14"/>
+
+        <!-- Red warning arcs where hand approaches wall -->
+        <g fill="none" stroke="#E53935" stroke-width="8" stroke-linecap="round">
+          <path d="M312,216 Q296,260 312,304"/>
+          <path d="M292,196 Q270,260 292,324"/>
+        </g>
+
+        <!-- Reaching Cartoon Hand -->
+        <path d="M92,312 L196,296 L220,208 C226,188 256,192 252,216 L242,262 L274,234 C290,220 310,238 294,256 L266,286 L296,274 C314,266 324,290 304,302 L264,322 L288,324 C306,326 306,350 286,352 L222,358 L194,386 L92,372 Z"
+          fill="#C88A62" stroke="#1C1410" stroke-width="7" stroke-linejoin="round"/>
+        <!-- Sky-blue sleeve cuff -->
+        <polygon points="72,292 128,284 134,388 72,396" fill="#3B9AE1" stroke="#1C1410" stroke-width="7" stroke-linejoin="round"/>`;
+
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 620" width="640" height="620">
+      <!-- Shadow plate -->
+      <rect x="28" y="38" width="584" height="568" rx="46" fill="#1C1410" opacity="0.26"/>
+      <!-- Main white card -->
+      <rect x="20" y="20" width="584" height="568" rx="44" fill="#FFFFFF" stroke="#1C1410" stroke-width="8"/>
+      <!-- Soft inner illustration panel -->
+      <rect x="52" y="54" width="520" height="398" rx="30" fill="#FFF3E8" stroke="#F0D3BC" stroke-width="5"/>
+
+      ${illustration}
+
+      <!-- Diagonal red prohibition slash over icon -->
+      <line x1="128" y1="398" x2="496" y2="108" stroke="#E53935" stroke-width="24" stroke-linecap="round" opacity="0.88"/>
+      <line x1="128" y1="398" x2="496" y2="108" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round" opacity="0.5"/>
+
+      <!-- Bold circular Red X badge (top-right corner) -->
+      <g transform="translate(546, 56)">
+        <circle cx="0" cy="0" r="64" fill="#E53935" stroke="#FFFFFF" stroke-width="10"/>
+        <circle cx="0" cy="0" r="64" fill="none" stroke="#1C1410" stroke-width="7"/>
+        <line x1="-26" y1="-26" x2="26" y2="26" stroke="#FFFFFF" stroke-width="18" stroke-linecap="round"/>
+        <line x1="26" y1="-26" x2="-26" y2="26" stroke="#FFFFFF" stroke-width="18" stroke-linecap="round"/>
+      </g>
+
+      <!-- Bold Hindi Label -->
+      <text x="312" y="538" text-anchor="middle" font-family="Noto Sans Devanagari, Baloo 2, sans-serif" font-size="66" font-weight="800" fill="#1C1410">${safeLabel}</text>
+    </svg>`;
+  }
+
+  /**
+   * Extra helper: Rising Red Thermometer SVG (Scene 3)
+   */
+  function svgThermometer(progress = 0.85) {
+    const p = Math.max(0.12, Math.min(1, progress));
+    const maxH = 420;
+    const h = Math.round(maxH * p);
+    const topY = 530 - h;
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 760" width="240" height="760">
+      <!-- Glow behind thermometer -->
+      <ellipse cx="120" cy="600" rx="95" ry="95" fill="#FF5722" opacity="0.28"/>
+      <!-- Outer white tube body -->
+      <path d="M84,96 C84,60 156,60 156,96 L156,512 C188,532 204,568 204,608 C204,662 166,700 120,700 C74,700 36,662 36,608 C36,568 52,532 84,512 Z"
+        fill="#FFFFFF" stroke="#1C1410" stroke-width="8" stroke-linejoin="round"/>
+      <!-- Inner glass track -->
+      <rect x="102" y="106" width="36" height="440" rx="18" fill="#F0E6E2"/>
+      <!-- Rising Red Mercury -->
+      <rect x="102" y="${topY}" width="36" height="${h + 38}" rx="18" fill="#E53935"/>
+      <rect x="108" y="${topY + 12}" width="9" height="${Math.max(12, h + 16)}" rx="4" fill="#FF8A80"/>
+      <!-- Bulb -->
+      <circle cx="120" cy="608" r="56" fill="#E53935" stroke="#1C1410" stroke-width="6"/>
+      <ellipse cx="102" cy="590" rx="14" ry="20" transform="rotate(-24 102 590)" fill="#FF9E98"/>
+      <!-- Tick marks -->
+      <g stroke="#1C1410" stroke-width="5" stroke-linecap="round">
+        <line x1="158" y1="150" x2="180" y2="150"/>
+        <line x1="158" y1="210" x2="174" y2="210"/>
+        <line x1="158" y1="270" x2="180" y2="270"/>
+        <line x1="158" y1="330" x2="174" y2="330"/>
+        <line x1="158" y1="390" x2="180" y2="390"/>
+        <line x1="158" y1="450" x2="174" y2="450"/>
+      </g>
+      <!-- Temperature burst sparks near top -->
+      ${p > 0.72 ? `
+        <g stroke="#FFD23F" stroke-width="8" stroke-linecap="round">
+          <line x1="120" y1="46" x2="120" y2="14"/>
+          <line x1="68" y1="68" x2="46" y2="46"/>
+          <line x1="172" y1="68" x2="194" y2="46"/>
+        </g>` : ""}
+    </svg>`;
+  }
+
+  /**
+   * Extra helper: Comic white starburst for "नहीं!" (Scene 4)
+   */
+  function svgComicBurst() {
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 430 360" width="430" height="360">
+      <polygon points="215,12 260,72 340,34 338,108 418,118 362,174 422,238 338,244 352,324 268,284 215,348 168,284 82,322 98,244 12,232 76,172 18,112 98,106 94,32 174,72"
+        fill="#FFFFFF" stroke="#1C1410" stroke-width="10" stroke-linejoin="round"/>
+      <polygon points="215,34 252,86 318,54 316,118 384,128 338,176 388,228 318,234 328,298 258,266 215,320 176,266 106,296 118,234 46,224 100,174 52,124 118,118 116,54 180,86"
+        fill="none" stroke="#FFD23F" stroke-width="6" stroke-linejoin="round"/>
+    </svg>`;
+  }
+
+  /**
+   * Extra helper: Police Siren Icon for Scene 6 warning sign
+   */
+  function svgPoliceSirenIcon() {
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 90 90" width="90" height="90">
+      <g stroke="#E53935" stroke-width="6" stroke-linecap="round">
+        <line x1="45" y1="6" x2="45" y2="18"/>
+        <line x1="16" y1="18" x2="25" y2="27"/>
+        <line x1="74" y1="18" x2="65" y2="27"/>
+      </g>
+      <path d="M22,64 L26,38 C28,24 62,24 64,38 L68,64 Z" fill="#E53935" stroke="#1C1410" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M32,58 L35,38 Q40,32 44,32" fill="none" stroke="#FFCDD2" stroke-width="5" stroke-linecap="round"/>
+      <rect x="14" y="64" width="62" height="16" rx="6" fill="#2A3138" stroke="#1C1410" stroke-width="5"/>
+    </svg>`;
+  }
+
+  /**
+   * Secret Mystery Card (? सीक्रेट!) for Scene 15
+   */
+  function svgSecretCard() {
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 600" width="680" height="600">
+      <rect x="28" y="34" width="624" height="546" rx="46" fill="#1C1410" opacity="0.35"/>
+      <rect x="20" y="18" width="624" height="546" rx="44" fill="#192236" stroke="#FFD23F" stroke-width="10"/>
+      <rect x="44" y="42" width="576" height="498" rx="32" fill="#23304C" stroke="#3F5585" stroke-width="5"/>
+      <!-- Glowing circle behind question mark -->
+      <circle cx="332" cy="245" r="142" fill="#FFD23F" opacity="0.22"/>
+      <circle cx="332" cy="245" r="106" fill="#FFD23F" opacity="0.32"/>
+      <text x="332" y="328" text-anchor="middle" font-family="Baloo 2, sans-serif" font-size="270" font-weight="800" fill="#FFD23F" stroke="#1C1410" stroke-width="14" paint-order="stroke fill">?</text>
+      <!-- Sparkles -->
+      <g fill="#5CE1FF" stroke="#1C1410" stroke-width="4">
+        <polygon points="140,124 150,152 178,162 150,172 140,200 130,172 102,162 130,152"/>
+        <polygon points="526,112 534,134 556,142 534,150 526,172 518,150 496,142 518,134"/>
+      </g>
+      <rect x="148" y="410" width="368" height="96" rx="48" fill="#FFD23F" stroke="#1C1410" stroke-width="8"/>
+      <text x="332" y="476" text-anchor="middle" font-family="Noto Sans Devanagari, Baloo 2, sans-serif" font-size="60" font-weight="800" fill="#1C1410">? सीक्रेट!</text>
+    </svg>`;
+  }
+
+  /**
+   * Animated blue water drips SVG layer for Scene 8 (टप! टप!)
+   */
+  function svgWaterDripsDom() {
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920" width="1080" height="1920">
+      <g>
+        <path d="M895,1215 L895,1275" stroke="#1C1410" stroke-width="18" stroke-linecap="round"/>
+        <path d="M895,1215 L895,1275" stroke="#DCE5EA" stroke-width="10" stroke-linecap="round"/>
+        <path d="M895,1290 Q868,1338 895,1356 Q922,1338 895,1290 Z" fill="#4FC3F7" stroke="#1C1410" stroke-width="6" style="animation: dripFall 0.9s ease-in infinite;"/>
+        <path d="M620,1112 Q598,1152 620,1168 Q642,1152 620,1112 Z" fill="#4FC3F7" stroke="#1C1410" stroke-width="5" style="animation: dripFall 1.1s ease-in 0.3s infinite;"/>
+        <path d="M740,1116 Q718,1156 740,1172 Q762,1156 740,1116 Z" fill="#29B6F6" stroke="#1C1410" stroke-width="5" style="animation: dripFall 0.8s ease-in 0.5s infinite;"/>
+        <!-- Water puddle splashes at bottom -->
+        <ellipse cx="895" cy="1585" rx="74" ry="18" fill="#4FC3F7" stroke="#1C1410" stroke-width="5"/>
+        <ellipse cx="645" cy="1510" rx="56" ry="14" fill="#81D4FA" stroke="#1C1410" stroke-width="5"/>
+      </g>
+    </svg>`;
+  }
+
+  /**
+   * AC Powered OFF + smoke puffs overlay for Scene 16 (फिर बंद! / टक!)
+   */
+  function svgAcOffOverlayDom() {
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920" width="1080" height="1920">
+      <!-- Dark stopped overlay circle & red OFF badge -->
+      <circle cx="920" cy="596" r="18" fill="#2C3036" stroke="#1C1410" stroke-width="5"/>
+      <g style="animation: smokeRise 1.3s ease-out infinite;">
+        <circle cx="670" cy="530" r="46" fill="#DCE4E8" opacity="0.82" stroke="#90A4AE" stroke-width="5"/>
+        <circle cx="725" cy="495" r="56" fill="#ECEFF1" opacity="0.85" stroke="#90A4AE" stroke-width="5"/>
+      </g>
+      <g style="animation: smokeRise 1.5s ease-out 0.55s infinite;">
+        <circle cx="595" cy="585" r="38" fill="#CFD8DC" opacity="0.78" stroke="#90A4AE" stroke-width="5"/>
+      </g>
+      <g transform="translate(730, 792)">
+        <circle cx="0" cy="0" r="110" fill="rgba(229,57,53,0.22)"/>
+        <line x1="-88" y1="-88" x2="88" y2="88" stroke="#E53935" stroke-width="26" stroke-linecap="round"/>
+        <line x1="88" y1="-88" x2="-88" y2="88" stroke="#E53935" stroke-width="26" stroke-linecap="round"/>
+        <line x1="-88" y1="-88" x2="88" y2="88" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round" opacity="0.45"/>
+        <line x1="88" y1="-88" x2="-88" y2="88" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round" opacity="0.45"/>
+      </g>
+    </svg>`;
+  }
+
+  /**
+   * Medium Shot Backgrounds for Scenes 3/4 (Left Terracotta Balcony)
+   * and Scenes 5/6 (Right Teal Building Maroon Balcony)
+   */
+  function svgMediumBalconyBg(side = "left") {
+    if (side === "left") {
+      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920" width="1080" height="1920">
+        <rect x="0" y="0" width="1080" height="1920" fill="#CFE4F2"/>
+        <!-- Terracotta wall behind Mohan -->
+        <rect x="0" y="0" width="760" height="1920" fill="#C86D4A" stroke="#1C1410" stroke-width="7"/>
+        <rect x="0" y="0" width="70" height="1920" fill="#DC8460" opacity="0.6"/>
+        <!-- Plaster texture -->
+        <g fill="#AE5636" opacity="0.55">
+          <rect x="82" y="210" width="110" height="28" rx="5"/>
+          <rect x="206" y="254" width="78" height="28" rx="5"/>
+          <rect x="520" y="340" width="122" height="28" rx="5"/>
+          <rect x="108" y="660" width="96" height="26" rx="5"/>
+        </g>
+        <!-- Balcony doorway behind -->
+        <rect x="120" y="360" width="380" height="1140" rx="14" fill="#4E3328" stroke="#1C1410" stroke-width="8"/>
+        <rect x="148" y="392" width="324" height="1080" fill="#6D4838" stroke="#1C1410" stroke-width="5"/>
+        <rect x="180" y="438" width="260" height="310" rx="6" fill="#89B4C7" stroke="#1C1410" stroke-width="5"/>
+        <!-- Right edge hint of AC heat -->
+        <rect x="920" y="540" width="160" height="520" rx="12" fill="#5B7B84" stroke="#1C1410" stroke-width="7"/>
+        <rect x="860" y="630" width="140" height="260" rx="12" fill="#F2F6F8" stroke="#1C1410" stroke-width="7"/>
+        <circle cx="888" cy="760" r="68" fill="#2A3138" stroke="#1C1410" stroke-width="6"/>
+        <!-- Foreground dark balcony railing ledge at waist height -->
+        <polygon points="0,1410 1080,1410 1080,1920 0,1920" fill="#4B3E38" opacity="0.18"/>
+      </svg>`;
+    }
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920" width="1080" height="1920">
+      <rect x="0" y="0" width="1080" height="1920" fill="#CFE4F2"/>
+      <!-- Right Teal-Grey Building Wall -->
+      <rect x="280" y="0" width="800" height="1920" fill="#5B7B84" stroke="#1C1410" stroke-width="7"/>
+      <rect x="1010" y="0" width="70" height="1920" fill="#7698A2" opacity="0.6"/>
+      <g fill="#45616A" opacity="0.6">
+        <rect x="360" y="220" width="130" height="28" rx="5"/>
+        <rect x="820" y="340" width="124" height="28" rx="5"/>
+        <rect x="390" y="620" width="110" height="28" rx="5"/>
+      </g>
+      <!-- Doorway behind Ramlal -->
+      <rect x="520" y="340" width="380" height="1140" rx="14" fill="#32464D" stroke="#1C1410" stroke-width="8"/>
+      <rect x="550" y="372" width="320" height="1076" fill="#4E6D76" stroke="#1C1410" stroke-width="5"/>
+      <rect x="580" y="422" width="260" height="295" rx="6" fill="#9BBDC7" stroke="#1C1410" stroke-width="5"/>
+      <!-- Edge of white AC unit mounted on his wall (left side) -->
+      <g>
+        <rect x="84" y="690" width="286" height="290" rx="16" fill="#F4F7F9" stroke="#1C1410" stroke-width="7"/>
+        <circle cx="192" cy="836" r="88" fill="#2A3138" stroke="#1C1410" stroke-width="6"/>
+        <line x1="112" y1="812" x2="274" y2="812" stroke="#1C1410" stroke-width="5"/>
+        <line x1="108" y1="836" x2="276" y2="836" stroke="#1C1410" stroke-width="5"/>
+        <line x1="112" y1="860" x2="274" y2="860" stroke="#1C1410" stroke-width="5"/>
+        <rect x="314" y="980" width="36" height="90" fill="#2E3235" stroke="#1C1410" stroke-width="5"/>
+      </g>
+    </svg>`;
+  }
+
+  function svgMaroonRailFront() {
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920" width="1080" height="1920">
+      <g stroke="#1C1410" stroke-width="7" stroke-linejoin="round">
+        <rect x="0" y="1365" width="1080" height="44" fill="#922637"/>
+        <rect x="92" y="1409" width="28" height="511" fill="#7A1E2C"/>
+        <rect x="278" y="1409" width="28" height="511" fill="#7A1E2C"/>
+        <rect x="464" y="1409" width="28" height="511" fill="#7A1E2C"/>
+        <rect x="650" y="1409" width="28" height="511" fill="#7A1E2C"/>
+        <rect x="836" y="1409" width="28" height="511" fill="#7A1E2C"/>
+        <rect x="1006" y="1409" width="28" height="511" fill="#7A1E2C"/>
+        <circle cx="198" cy="1536" r="42" fill="none" stroke="#5A141E" stroke-width="14"/>
+        <circle cx="570" cy="1536" r="42" fill="none" stroke="#5A141E" stroke-width="14"/>
+        <circle cx="934" cy="1536" r="42" fill="none" stroke="#5A141E" stroke-width="14"/>
+      </g>
+    </svg>`;
+  }
+
+  function svgDarkRailFront() {
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920" width="1080" height="1920">
+      <g stroke="#1C1410" stroke-width="7" stroke-linejoin="round">
+        <rect x="0" y="1380" width="1080" height="42" fill="#3B3635"/>
+        <rect x="82" y="1422" width="26" height="498" fill="#2A2626"/>
+        <rect x="268" y="1422" width="26" height="498" fill="#2A2626"/>
+        <rect x="454" y="1422" width="26" height="498" fill="#2A2626"/>
+        <rect x="640" y="1422" width="26" height="498" fill="#2A2626"/>
+        <rect x="826" y="1422" width="26" height="498" fill="#2A2626"/>
+        <rect x="1002" y="1422" width="26" height="498" fill="#2A2626"/>
+      </g>
+    </svg>`;
+  }
+
+  // =========================================================================
+  // PRE-BAKED SVG -> BITMAP CACHE (fast, zero taint on Canvas 2D export)
+  // =========================================================================
+  const bitmapCache = new Map();
+
+  function loadSvgAsBitmap(cacheKey, svgMarkup, width, height) {
+    if (bitmapCache.has(cacheKey)) {
+      return Promise.resolve(bitmapCache.get(cacheKey));
+    }
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      img.onload = () => {
+        const off = document.createElement("canvas");
+        off.width = width;
+        off.height = height;
+        const octx = off.getContext("2d");
+        octx.drawImage(img, 0, 0, width, height);
+        bitmapCache.set(cacheKey, off);
+        resolve(off);
+      };
+      img.onerror = () => reject(new Error("SVG rasterize failed: " + cacheKey));
+      img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svgMarkup);
+    });
+  }
+
+  async function warmBitmapCache() {
+    const tasks = [
+      loadSvgAsBitmap("alley", svgAlley(), 1080, 1920),
+      loadSvgAsBitmap("leftRailWide", svgLeftBalconyFront(), 1080, 1920),
+      loadSvgAsBitmap("medLeft", svgMediumBalconyBg("left"), 1080, 1920),
+      loadSvgAsBitmap("medRight", svgMediumBalconyBg("right"), 1080, 1920),
+      loadSvgAsBitmap("darkRailMed", svgDarkRailFront(), 1080, 1920),
+      loadSvgAsBitmap("maroonRailMed", svgMaroonRailFront(), 1080, 1920),
+      loadSvgAsBitmap("acBase", svgHeatAC({ includeDynamic: false }), 1080, 1920),
+      loadSvgAsBitmap("burst", svgComicBurst(), 430, 360),
+      loadSvgAsBitmap("siren", svgPoliceSirenIcon(), 90, 90),
+      loadSvgAsBitmap("pro_shocked", svgProtagonist("shocked"), 420, 490),
+      loadSvgAsBitmap("pro_overheated", svgProtagonist("overheated"), 420, 490),
+      loadSvgAsBitmap("pro_distressed", svgProtagonist("distressed"), 420, 490),
+      loadSvgAsBitmap("pro_clever", svgProtagonist("clever"), 420, 490),
+      loadSvgAsBitmap("pro_crying", svgProtagonist("crying"), 420, 490),
+      loadSvgAsBitmap("ant_defensive", svgAntagonist("defensive"), 440, 500),
+      loadSvgAsBitmap("ant_angry", svgAntagonist("angry"), 440, 500),
+      loadSvgAsBitmap("secretCard", svgSecretCard(), 680, 600)
+    ];
+
+    // Also pre-bake dilemma cards based on current SCENES labels
+    for (const s of SCENES) {
+      if (s.cardType) {
+        const key = `card_${s.cardType}_${s.cardLabel || ""}`;
+        tasks.push(loadSvgAsBitmap(key, svgDilemmaCard(s.cardType, s.cardLabel || ""), 640, 620));
+      }
+    }
+    await Promise.all(tasks);
+  }
+
+  function clearDilemmaCache() {
+    for (const key of Array.from(bitmapCache.keys())) {
+      if (key.startsWith("card_")) bitmapCache.delete(key);
+    }
+  }
+
+  // =========================================================================
+  // PLAYBACK STATE & SCENE HELPERS
+  // =========================================================================
+  const state = {
+    playing: false,
+    recording: false,
+    timeMs: 0,
+    lastSceneIdx: -1,
+    rafId: null,
+    lastFrameTs: 0,
+    audioBuffer: null,
+    audioName: "",
+    audioCtx: null,
+    activeAudioSource: null,
+    audioStartWall: 0,
+    audioStartOffset: 0
+  };
+
+  function getSceneAt(ms) {
+    const total = getTotalDuration();
+    const clamped = Math.max(0, Math.min(total, ms));
+    for (let i = 0; i < SCENES.length; i++) {
+      const s = SCENES[i];
+      if (clamped >= s.start && (clamped < s.end || i === SCENES.length - 1)) {
+        return { scene: s, index: i, localMs: clamped - s.start, duration: Math.max(1, s.end - s.start) };
+      }
+    }
+    const first = SCENES[0];
+    return { scene: first, index: 0, localMs: 0, duration: Math.max(1, first.end - first.start) };
+  }
+
+  function springScale(tSec) {
+    if (tSec <= 0) return 0.2;
+    if (tSec >= 0.52) return 1.0;
+    const p = tSec / 0.52;
+    // Damped overshoot spring
+    return 1 - Math.pow(1 - p, 3) * Math.cos(p * Math.PI * 2.1);
+  }
+
+  function formatSec(ms) {
+    return (Math.max(0, ms) / 1000).toFixed(1).padStart(4, "0") + "s";
+  }
+
+  function splitWords(text) {
+    return String(text || "").trim().split(/\s+/).filter(Boolean);
+  }
+
+  function getActiveWordIndex(words, localMs, durationMs) {
+    if (!words.length) return -1;
+    const leadIn = Math.min(180, durationMs * 0.06);
+    const tailOut = Math.min(220, durationMs * 0.08);
+    const usable = Math.max(100, durationMs - leadIn - tailOut);
+    const prog = Math.max(0, Math.min(0.9999, (localMs - leadIn) / usable));
+    return Math.floor(prog * words.length);
+  }
+
+  // =========================================================================
+  // DOM REFERENCES & SCALING
+  // =========================================================================
+  const el = {
+    stageViewport: document.getElementById("stageViewport"),
+    stageScaleWrap: document.getElementById("stageScaleWrap"),
+    stage: document.getElementById("stage"),
+    sceneLayer: document.getElementById("sceneLayer"),
+    heatTint: document.getElementById("heatTint"),
+    angerTint: document.getElementById("angerTint"),
+    subtitleWords: document.getElementById("subtitleWords"),
+    timerDisplay: document.getElementById("timerDisplay"),
+    btnPlayPause: document.getElementById("btnPlayPause"),
+    btnRestart: document.getElementById("btnRestart"),
+    btnPrev: document.getElementById("btnPrev"),
+    btnNext: document.getElementById("btnNext"),
+    scrubber: document.getElementById("scrubber"),
+    scenePills: document.getElementById("scenePills"),
+    sceneInfoPreview: document.getElementById("sceneInfoPreview"),
+    voiceoverInput: document.getElementById("voiceoverInput"),
+    audioName: document.getElementById("audioName"),
+    audioDurationLabel: document.getElementById("audioDurationLabel"),
+    btnClearAudio: document.getElementById("btnClearAudio"),
+    btnExportPng: document.getElementById("btnExportPng"),
+    btnExportAllPng: document.getElementById("btnExportAllPng"),
+    btnRecordWebm: document.getElementById("btnRecordWebm"),
+    progressTrack: document.getElementById("progressTrack"),
+    progressFill: document.getElementById("progressFill"),
+    statusLine: document.getElementById("statusLine"),
+    jsonEditor: document.getElementById("jsonEditor"),
+    btnApplyJson: document.getElementById("btnApplyJson"),
+    btnResetJson: document.getElementById("btnResetJson"),
+    jsonStatus: document.getElementById("jsonStatus"),
+    exportCanvas: document.getElementById("exportCanvas")
+  };
+
+  function fitStage() {
+    const pad = 36;
+    const availW = Math.max(200, el.stageViewport.clientWidth - pad);
+    const availH = Math.max(300, el.stageViewport.clientHeight - pad);
+    const scale = Math.min(availW / STAGE_W, availH / STAGE_H);
+    const drawW = Math.round(STAGE_W * scale);
+    const drawH = Math.round(STAGE_H * scale);
+    el.stageScaleWrap.style.width = drawW + "px";
+    el.stageScaleWrap.style.height = drawH + "px";
+    el.stage.style.transform = `scale(${scale})`;
+  }
+
+  window.addEventListener("resize", fitStage);
+
+  function setStatus(msg, mode = "") {
+    el.statusLine.textContent = msg;
+    el.statusLine.className = "status-line" + (mode ? " " + mode : "");
+  }
+
+  function setProgress(pct) {
+    if (pct === null) {
+      el.progressTrack.classList.remove("show");
+      el.progressFill.style.width = "0%";
+      return;
+    }
+    el.progressTrack.classList.add("show");
+    el.progressFill.style.width = Math.max(0, Math.min(100, pct)) + "%";
+  }
+
+  // =========================================================================
+  // LIVE DOM STAGE RENDERER
+  // =========================================================================
+  function renderOverlayDomHtml(scene) {
+    if (scene.overlay === "thermometer" || scene.overlay === "thermometer_tandoor") {
+      const tandoorPop = scene.overlay === "thermometer_tandoor"
+        ? `<div class="sfx-pop-wrap" style="left:60px;top:110px;"><div class="sfx-pop-text orange spring-in">तंदूर!</div></div>`
+        : "";
+      return `${tandoorPop}<div class="thermo-wrap spring-in" id="domThermoWrap">${svgThermometer(0.35)}</div>`;
+    }
+    if (scene.overlay === "nahin_burst") {
+      return `<div class="comic-burst-wrap"><div class="comic-burst spring-in">${svgComicBurst()}<span class="comic-burst-text">नहीं!</span></div></div>`;
+    }
+    if (scene.overlay === "burst_left") {
+      const txt = escapeXml(scene.burstText || "हटाओ!");
+      return `<div class="burst-left"><div class="comic-burst spring-in">${svgComicBurst()}<span class="comic-burst-text" style="font-size:84px;">${txt}</span></div></div>`;
+    }
+    if (scene.overlay === "pill_next_day" || scene.overlay === "pill_ramlal") {
+      const tone = scene.pillTone || "yellow";
+      const txt = escapeXml(scene.pillText || "");
+      return `<div class="top-pill-wrap"><div class="top-pill-badge ${tone} spring-in">${txt}</div></div>`;
+    }
+    if (scene.overlay === "sfx_heat" || scene.overlay === "sfx_drip" || scene.overlay === "sfx_off") {
+      const tone = scene.sfxTone || "orange";
+      const txt = escapeXml(scene.sfxText || "");
+      const fs = scene.overlay === "sfx_off" ? "84px" : "108px";
+      return `<div class="sfx-pop-wrap"><div class="sfx-pop-text ${tone} spring-in" style="font-size:${fs};">${txt}</div></div>`;
+    }
+    if (scene.overlay === "police_sign") {
+      return `<div class="police-sign-wrap">
+        <div class="police-sign spring-in">
+          <div class="police-sign-icon">${svgPoliceSirenIcon()}</div>
+          <div class="police-sign-text">पुलिस केस</div>
+        </div>
+      </div>`;
+    }
+    if (scene.overlay === "secret_card") {
+      return `<div class="secret-wrap"><div class="spring-in" style="width:100%;height:100%;">${svgSecretCard()}</div></div>`;
+    }
+    return "";
+  }
+
+  function buildSceneDom(scene) {
+    let inner = "";
+
+    if (scene.type === "alley_protagonist") {
+      inner = `
+        <div class="camera-rig" id="activeCameraRig">
+          <div class="layer-svg">${svgAlley()}</div>
+          <div class="char-slot bob-soft" style="left: 18px; top: 805px; width: 310px; height: 362px;">
+            ${svgProtagonist(scene.mood || "shocked")}
+          </div>
+          <div class="layer-svg">${svgLeftBalconyFront()}</div>
+        </div>
+        ${renderOverlayDomHtml(scene)}`;
+    } else if (scene.type === "ac_closeup") {
+      inner = `
+        <div class="camera-rig" id="activeCameraRig">
+          <div class="layer-svg">${svgHeatAC({ includeDynamic: true })}</div>
+        </div>
+        ${renderOverlayDomHtml(scene)}`;
+    } else if (scene.type === "ac_drips") {
+      inner = `
+        <div class="camera-rig" id="activeCameraRig">
+          <div class="layer-svg">${svgHeatAC({ includeDynamic: false })}</div>
+          <div class="layer-svg">${svgWaterDripsDom()}</div>
+        </div>
+        ${renderOverlayDomHtml(scene)}`;
+    } else if (scene.type === "ac_off") {
+      inner = `
+        <div class="camera-rig" id="activeCameraRig">
+          <div class="layer-svg">${svgHeatAC({ includeDynamic: false })}</div>
+          <div class="layer-svg">${svgAcOffOverlayDom()}</div>
+        </div>
+        ${renderOverlayDomHtml(scene)}`;
+    } else if (scene.type === "rewind") {
+      inner = `
+        <div class="rewind-screen">
+          <div class="rewind-card spring-in">
+            <div class="rewind-icon">⏪</div>
+            <div class="rewind-title">REWIND</div>
+          </div>
+        </div>`;
+    } else if (scene.type === "secret_scene") {
+      inner = `
+        <div class="camera-rig" id="activeCameraRig" style="background: radial-gradient(circle at 50% 35%, #2B3B5E, #141B2D 72%);">
+          <div class="char-slot bob-soft" style="left: 310px; top: 880px; width: 460px; height: 536px;">
+            ${svgProtagonist(scene.mood || "clever")}
+          </div>
+        </div>
+        ${renderOverlayDomHtml(scene)}`;
+    } else if (scene.type === "end_card") {
+      inner = `
+        <div class="camera-rig" id="activeCameraRig">
+          <div class="layer-svg" style="filter: blur(4px); opacity: 0.55;">${svgAlley()}</div>
+        </div>
+        <div class="endcard-wrap">
+          <div class="endcard-box spring-in">
+            <div class="endcard-heading">कमेंट</div>
+            <div class="endcard-q">???</div>
+            <div class="endcard-chips">
+              <span class="endcard-chip hi">मुझे पता है!</span>
+              <span class="endcard-chip warn">पार्ट टू कब?</span>
+              <span class="endcard-chip">आपका जवाब</span>
+            </div>
+          </div>
+        </div>`;
+    } else if (scene.type === "medium_protagonist") {
+      inner = `
+        <div class="camera-rig" id="activeCameraRig">
+          <div class="layer-svg">${svgMediumBalconyBg("left")}</div>
+          <div class="char-slot bob-soft" style="left: 88px; top: 585px; width: 700px; height: 816px;">
+            ${svgProtagonist(scene.mood || "overheated")}
+          </div>
+          <div class="layer-svg">${svgDarkRailFront()}</div>
+        </div>
+        ${scene.tint === "heat" ? `<div class="tint-overlay tint-heat-glow" style="opacity:1;"></div>` : ""}
+        ${renderOverlayDomHtml(scene)}`;
+    } else if (scene.type === "medium_antagonist") {
+      const shakeClass = scene.mood === "angry" ? "shake-angry" : "bob-soft";
+      inner = `
+        <div class="camera-rig" id="activeCameraRig">
+          <div class="layer-svg">${svgMediumBalconyBg("right")}</div>
+          <div class="char-slot ${shakeClass}" style="left: 245px; top: 560px; width: 730px; height: 830px;">
+            ${svgAntagonist(scene.mood || "defensive")}
+          </div>
+          <div class="layer-svg">${svgMaroonRailFront()}</div>
+        </div>
+        ${scene.tint === "anger" ? `<div class="tint-overlay tint-anger" style="opacity:1;"></div>` : ""}
+        ${renderOverlayDomHtml(scene)}`;
+    } else if (scene.type === "alley_card") {
+      inner = `
+        <div class="camera-rig" id="activeCameraRig">
+          <div class="layer-svg">${svgAlley()}</div>
+        </div>
+        <div class="dilemma-wrap">
+          <div class="spring-in" style="width:100%;height:100%;">
+            ${svgDilemmaCard(scene.cardType || "scissors-wire", scene.cardLabel || "तार काटना")}
+          </div>
+        </div>`;
+    } else if (scene.type === "alley_protagonist_card") {
+      inner = `
+        <div class="camera-rig" id="activeCameraRig">
+          <div class="layer-svg">${svgAlley()}</div>
+          <div class="char-slot bob-soft" style="left: 18px; top: 805px; width: 310px; height: 362px;">
+            ${svgProtagonist(scene.mood || "crying")}
+          </div>
+          <div class="layer-svg">${svgLeftBalconyFront()}</div>
+        </div>
+        <div class="dilemma-wrap" style="left: 230px; top: 215px; width: 620px; height: 600px;">
+          <div class="spring-in" style="width:100%;height:100%;">
+            ${svgDilemmaCard(scene.cardType || "hand-wall", scene.cardLabel || "दीवार छूना")}
+          </div>
+        </div>`;
+    } else {
+      inner = `<div class="layer-svg">${svgAlley()}</div>`;
+    }
+
+    el.sceneLayer.innerHTML = inner;
+  }
+
+  let activeWordSpans = [];
+  let lastWordIdx = -2;
+
+  function renderSubtitleDom(scene, localMs, durationMs, rebuild) {
+    const words = splitWords(scene.subtitle);
+    const subBox = el.subtitleWords.parentElement;
+    if (!words.length) {
+      if (subBox) subBox.style.visibility = "hidden";
+      el.subtitleWords.innerHTML = "";
+      activeWordSpans = [];
+      lastWordIdx = -2;
+      return;
+    }
+    if (subBox) subBox.style.visibility = "visible";
+    if (rebuild) {
+      el.subtitleWords.innerHTML = words
+        .map((w, i) => `<span class="subtitle-word" data-wi="${i}">${escapeXml(w)}</span>`)
+        .join(" ");
+      activeWordSpans = Array.from(el.subtitleWords.querySelectorAll(".subtitle-word"));
+      lastWordIdx = -2;
+    }
+    const activeIdx = getActiveWordIndex(words, localMs, durationMs);
+    if (activeIdx !== lastWordIdx) {
+      activeWordSpans.forEach((span, idx) => {
+        span.classList.toggle("active", idx === activeIdx);
+        span.classList.toggle("spoken", idx < activeIdx);
+      });
+      lastWordIdx = activeIdx;
+    }
+  }
+
+  function renderDomAtTime(ms, forceRebuild = false) {
+    const { scene, index, localMs, duration } = getSceneAt(ms);
+    const total = getTotalDuration();
+
+    const changed = forceRebuild || index !== state.lastSceneIdx;
+    if (changed) {
+      state.lastSceneIdx = index;
+      buildSceneDom(scene);
+      updateScenePillsActive(index);
+      el.sceneInfoPreview.textContent = `Scene ${index + 1}: ${scene.title} (${formatSec(scene.start)}–${formatSec(scene.end)})`;
+    }
+
+    // Gentle zoom-in camera motion
+    const rig = document.getElementById("activeCameraRig");
+    if (rig) {
+      const z0 = Number(scene.zoomFrom) || 1.0;
+      const z1 = Number(scene.zoomTo) || 1.06;
+      const p = Math.max(0, Math.min(1, localMs / duration));
+      const z = z0 + (z1 - z0) * p;
+      rig.style.transform = `scale(${z.toFixed(4)})`;
+    }
+
+    // Dynamic rising thermometer mercury for Scene 3 / 9
+    if (scene.overlay === "thermometer" || scene.overlay === "thermometer_tandoor") {
+      const thWrap = document.getElementById("domThermoWrap");
+      if (thWrap) {
+        const p = Math.max(0, Math.min(1, localMs / (duration * 0.85)));
+        const mercury = 0.25 + 0.75 * p;
+        // Update SVG only when quantized step changes meaningfully
+        const q = Math.round(mercury * 40);
+        if (thWrap.dataset.q !== String(q)) {
+          thWrap.dataset.q = String(q);
+          thWrap.innerHTML = svgThermometer(mercury);
+        }
+      }
+    }
+
+    // Tints (inline inside sceneLayer for medium shots so overlays pop sharply on top)
+    el.heatTint.style.opacity = "0";
+    el.angerTint.style.opacity = "0";
+
+    // Subtitles
+    renderSubtitleDom(scene, localMs, duration, changed);
+
+    // Timer & scrubber
+    el.timerDisplay.textContent = `${formatSec(ms)} / ${formatSec(total)}`;
+    if (!state.recording) {
+      el.scrubber.max = String(total);
+      el.scrubber.value = String(Math.round(ms));
+    }
+  }
+
+  // =========================================================================
+  // CANVAS 2D MIRROR RENDERER (1080x1920 crisp PNG & 30fps WebM export)
+  // =========================================================================
+  function roundRectPath(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  function drawAnimatedAcOverlay(ctx, localMs) {
+    const t = localMs / 1000;
+
+    // Rotating 3-blade fan centered at (730, 792)
+    ctx.save();
+    ctx.translate(730, 792);
+    ctx.beginPath();
+    ctx.arc(0, 0, 142, 0, Math.PI * 2);
+    ctx.clip();
+    ctx.rotate(t * Math.PI * 4.5);
+    for (let i = 0; i < 3; i++) {
+      ctx.save();
+      ctx.rotate((i * Math.PI * 2) / 3);
+      ctx.beginPath();
+      ctx.ellipse(0, -84, 34, 74, 0, 0, Math.PI * 2);
+      ctx.fillStyle = i === 0 ? "#5A6670" : "#4A555E";
+      ctx.fill();
+      ctx.lineWidth = 6;
+      ctx.strokeStyle = PAL.ink;
+      ctx.stroke();
+      ctx.restore();
+    }
+    ctx.restore();
+
+    // Redraw center hub & grille bars on top of blades
+    ctx.save();
+    ctx.lineWidth = 6;
+    ctx.strokeStyle = "rgba(28, 20, 16, 0.88)";
+    for (const yy of [712, 752, 792, 832, 872]) {
+      ctx.beginPath();
+      ctx.moveTo(570, yy);
+      ctx.lineTo(890, yy);
+      ctx.stroke();
+    }
+    ctx.lineWidth = 4;
+    for (const xx of [650, 730, 810]) {
+      ctx.beginPath();
+      ctx.moveTo(xx, 634);
+      ctx.lineTo(xx, 950);
+      ctx.stroke();
+    }
+    ctx.beginPath();
+    ctx.arc(730, 792, 34, 0, Math.PI * 2);
+    ctx.fillStyle = "#DCE3E8";
+    ctx.fill();
+    ctx.lineWidth = 6;
+    ctx.strokeStyle = PAL.ink;
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(730, 792, 12, 0, Math.PI * 2);
+    ctx.fillStyle = "#8C99A2";
+    ctx.fill();
+    ctx.restore();
+
+    // Animated wavy orange heat ribbons blowing left
+    const bands = [
+      { y: 620, amp: 28, w: 24, outer: "#FF5722", inner: "#FFD23F", speed: 320, phase: 0 },
+      { y: 735, amp: 34, w: 26, outer: "#FF7043", inner: "#FFE066", speed: 380, phase: 1.4 },
+      { y: 855, amp: 30, w: 24, outer: "#FF5722", inner: "#FFB74D", speed: 340, phase: 2.7 },
+      { y: 974, amp: 24, w: 20, outer: "#E64A19", inner: "#FFD23F", speed: 290, phase: 4.1 }
+    ];
+    ctx.save();
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    for (const b of bands) {
+      const drawWave = (strokeStyle, width, alpha) => {
+        ctx.beginPath();
+        for (let x = 620; x >= -20; x -= 16) {
+          const wy = b.y + Math.sin((x + t * b.speed) * 0.024 + b.phase) * b.amp;
+          if (x === 620) ctx.moveTo(x, wy);
+          else ctx.lineTo(x, wy);
+        }
+        ctx.strokeStyle = strokeStyle;
+        ctx.lineWidth = width;
+        ctx.globalAlpha = alpha;
+        ctx.stroke();
+      };
+      drawWave(b.outer, b.w, 0.9);
+      drawWave(b.inner, Math.round(b.w * 0.34), 0.85);
+    }
+    ctx.restore();
+  }
+
+  function drawThermometerCanvas(ctx, progress) {
+    const p = Math.max(0.25, Math.min(1, progress));
+    const maxH = 420;
+    const h = maxH * p;
+    const topY = 530 - h;
+
+    ctx.save();
+    ctx.translate(770, 340);
+
+    // Glow
+    ctx.beginPath();
+    ctx.arc(120, 600, 95, 0, Math.PI * 2);
+    ctx.fillStyle = "rgba(255, 87, 34, 0.28)";
+    ctx.fill();
+
+    // Outer white thermometer body
+    ctx.fillStyle = "#FFFFFF";
+    ctx.strokeStyle = PAL.ink;
+    ctx.lineWidth = 8;
+    roundRectPath(ctx, 84, 68, 72, 470, 36);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(120, 608, 84, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Mask seam between stem and bulb
+    ctx.fillStyle = "#FFFFFF";
+    ctx.fillRect(88, 510, 64, 52);
+
+    // Track
+    ctx.fillStyle = "#F0E6E2";
+    roundRectPath(ctx, 102, 106, 36, 440, 18);
+    ctx.fill();
+
+    // Rising Red Mercury
+    ctx.fillStyle = PAL.red;
+    roundRectPath(ctx, 102, topY, 36, h + 46, 18);
+    ctx.fill();
+    ctx.fillStyle = "#FF8A80";
+    roundRectPath(ctx, 108, topY + 10, 9, Math.max(12, h + 18), 4);
+    ctx.fill();
+
+    // Bulb mercury
+    ctx.beginPath();
+    ctx.arc(120, 608, 56, 0, Math.PI * 2);
+    ctx.fillStyle = PAL.red;
+    ctx.fill();
+    ctx.lineWidth = 6;
+    ctx.strokeStyle = PAL.ink;
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.ellipse(102, 590, 14, 20, -0.4, 0, Math.PI * 2);
+    ctx.fillStyle = "#FF9E98";
+    ctx.fill();
+
+    // Ticks
+    ctx.strokeStyle = PAL.ink;
+    ctx.lineWidth = 5;
+    ctx.lineCap = "round";
+    for (let y = 150; y <= 450; y += 60) {
+      ctx.beginPath();
+      ctx.moveTo(158, y);
+      ctx.lineTo(y % 120 === 30 ? 180 : 174, y);
+      ctx.stroke();
+    }
+
+    if (p > 0.72) {
+      ctx.strokeStyle = PAL.yellow;
+      ctx.lineWidth = 8;
+      const sparks = [[120, 46, 120, 14], [68, 68, 46, 46], [172, 68, 194, 46]];
+      for (const [x1, y1, x2, y2] of sparks) {
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+      }
+    }
+    ctx.restore();
+  }
+
+  function drawSubtitleCanvas(ctx, scene, localMs, durationMs) {
+    const words = splitWords(scene.subtitle);
+    if (!words.length) return;
+    const activeIdx = getActiveWordIndex(words, localMs, durationMs);
+
+    ctx.save();
+    ctx.font = "800 46px 'Noto Sans Devanagari', 'Baloo 2', sans-serif";
+    ctx.textBaseline = "middle";
+    const maxLineW = 860;
+    const spaceW = 16;
+    const lineH = 66;
+
+    // Word wrap
+    const lines = [];
+    let curLine = [];
+    let curW = 0;
+    words.forEach((word, idx) => {
+      const w = ctx.measureText(word).width;
+      const nextW = curLine.length ? curW + spaceW + w : w;
+      if (curLine.length && nextW > maxLineW) {
+        lines.push({ items: curLine, width: curW });
+        curLine = [{ word, idx, w }];
+        curW = w;
+      } else {
+        curLine.push({ word, idx, w });
+        curW = nextW;
+      }
+    });
+    if (curLine.length) lines.push({ items: curLine, width: curW });
+
+    const padX = 38;
+    const padY = 26;
+    const maxActualW = Math.max(...lines.map(l => l.width));
+    const boxW = Math.min(952, Math.max(260, maxActualW + padX * 2));
+    const boxH = lines.length * lineH + padY * 2;
+    const boxX = (STAGE_W - boxW) / 2;
+    const boxY = STAGE_H - 66 - boxH;
+
+    // Rounded translucent dark box
+    ctx.shadowColor = "rgba(0, 0, 0, 0.45)";
+    ctx.shadowBlur = 28;
+    ctx.shadowOffsetY = 10;
+    roundRectPath(ctx, boxX, boxY, boxW, boxH, 20);
+    ctx.fillStyle = PAL.subBg;
+    ctx.fill();
+    ctx.shadowColor = "transparent";
+    ctx.lineWidth = 4;
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.16)";
+    ctx.stroke();
+
+    lines.forEach((line, li) => {
+      let cursorX = STAGE_W / 2 - line.width / 2;
+      const cy = boxY + padY + lineH * li + lineH / 2;
+      for (const item of line.items) {
+        const isActive = item.idx === activeIdx;
+        const isSpoken = item.idx < activeIdx;
+        ctx.save();
+        const cx = cursorX + item.w / 2;
+        ctx.translate(cx, cy);
+        if (isActive) {
+          ctx.scale(1.07, 1.07);
+          ctx.fillStyle = "rgba(28, 20, 16, 0.9)";
+          ctx.textAlign = "center";
+          ctx.fillText(item.word, 0, 3);
+          ctx.fillStyle = PAL.yellow;
+        } else {
+          ctx.textAlign = "center";
+          ctx.fillStyle = isSpoken ? "#FFF4CC" : "#FFFFFF";
+        }
+        ctx.fillText(item.word, 0, 0);
+        ctx.restore();
+        cursorX += item.w + spaceW;
+      }
+    });
+    ctx.restore();
+  }
+
+  function renderFrameToCanvas(ctx, ms) {
+    const { scene, localMs, duration } = getSceneAt(ms);
+    const tSec = localMs / 1000;
+    const p = Math.max(0, Math.min(1, localMs / duration));
+    const zoom = (Number(scene.zoomFrom) || 1.0) + ((Number(scene.zoomTo) || 1.06) - (Number(scene.zoomFrom) || 1.0)) * p;
+    const bobY = Math.sin(tSec * Math.PI * 1.1) * -6;
+
+    ctx.save();
+    ctx.clearRect(0, 0, STAGE_W, STAGE_H);
+    ctx.fillStyle = PAL.sky;
+    ctx.fillRect(0, 0, STAGE_W, STAGE_H);
+
+    // Camera zoom layer
+    ctx.save();
+    ctx.translate(STAGE_W / 2, STAGE_H / 2);
+    ctx.scale(zoom, zoom);
+    ctx.translate(-STAGE_W / 2, -STAGE_H / 2);
+
+    if (scene.type === "alley_protagonist") {
+      const alley = bitmapCache.get("alley");
+      const pro = bitmapCache.get("pro_" + (scene.mood || "shocked"));
+      const rail = bitmapCache.get("leftRailWide");
+      if (alley) ctx.drawImage(alley, 0, 0);
+      if (pro) ctx.drawImage(pro, 18, 805 + bobY, 310, 362);
+      if (rail) ctx.drawImage(rail, 0, 0);
+    } else if (scene.type === "ac_closeup") {
+      const ac = bitmapCache.get("acBase");
+      if (ac) ctx.drawImage(ac, 0, 0);
+      drawAnimatedAcOverlay(ctx, localMs);
+    } else if (scene.type === "ac_drips") {
+      const ac = bitmapCache.get("acBase");
+      if (ac) ctx.drawImage(ac, 0, 0);
+      // Pipe stub + animated falling blue condensation drops
+      ctx.save();
+      ctx.strokeStyle = PAL.ink;
+      ctx.lineWidth = 18;
+      ctx.lineCap = "round";
+      ctx.beginPath(); ctx.moveTo(895, 1215); ctx.lineTo(895, 1275); ctx.stroke();
+      ctx.strokeStyle = "#DCE5EA";
+      ctx.lineWidth = 10;
+      ctx.stroke();
+      const drops = [
+        { x: 895, y0: 1290, dur: 0.9, off: 0, s: 1.0, col: "#4FC3F7" },
+        { x: 620, y0: 1112, dur: 1.1, off: 0.3, s: 0.85, col: "#4FC3F7" },
+        { x: 740, y0: 1116, dur: 0.8, off: 0.5, s: 0.85, col: "#29B6F6" }
+      ];
+      for (const d of drops) {
+        const dp = ((tSec + d.off) % d.dur) / d.dur;
+        const dy = d.y0 + dp * 280;
+        ctx.save();
+        ctx.translate(d.x, dy);
+        ctx.scale(d.s, d.s);
+        ctx.globalAlpha = dp > 0.85 ? (1 - dp) / 0.15 : 1;
+        ctx.fillStyle = d.col;
+        ctx.strokeStyle = PAL.ink;
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        ctx.moveTo(0, -28);
+        ctx.quadraticCurveTo(-24, 18, 0, 34);
+        ctx.quadraticCurveTo(24, 18, 0, -28);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      }
+      ctx.fillStyle = "#4FC3F7";
+      ctx.strokeStyle = PAL.ink;
+      ctx.lineWidth = 5;
+      ctx.beginPath(); ctx.ellipse(895, 1585, 74, 18, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#81D4FA";
+      ctx.beginPath(); ctx.ellipse(645, 1510, 56, 14, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.restore();
+    } else if (scene.type === "ac_off") {
+      const ac = bitmapCache.get("acBase");
+      if (ac) ctx.drawImage(ac, 0, 0);
+      // Dark LED + smoke puffs + big red X over stopped fan
+      ctx.save();
+      ctx.beginPath(); ctx.arc(920, 596, 18, 0, Math.PI * 2);
+      ctx.fillStyle = "#2C3036"; ctx.fill(); ctx.lineWidth = 5; ctx.strokeStyle = PAL.ink; ctx.stroke();
+      const sp = (tSec % 1.3) / 1.3;
+      ctx.globalAlpha = 0.85 * (1 - sp);
+      ctx.fillStyle = "#ECEFF1";
+      ctx.strokeStyle = "#90A4AE";
+      ctx.lineWidth = 5;
+      ctx.beginPath(); ctx.arc(670, 530 - sp * 130, 44 + sp * 28, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.arc(730, 495 - sp * 145, 52 + sp * 32, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.globalAlpha = 1;
+      ctx.translate(730, 792);
+      ctx.beginPath(); ctx.arc(0, 0, 110, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(229,57,53,0.22)"; ctx.fill();
+      ctx.lineCap = "round";
+      ctx.strokeStyle = PAL.red; ctx.lineWidth = 26;
+      ctx.beginPath(); ctx.moveTo(-88, -88); ctx.lineTo(88, 88); ctx.moveTo(88, -88); ctx.lineTo(-88, 88); ctx.stroke();
+      ctx.strokeStyle = "rgba(255,255,255,0.45)"; ctx.lineWidth = 8; ctx.stroke();
+      ctx.restore();
+    } else if (scene.type === "rewind") {
+      ctx.fillStyle = "#141A26";
+      ctx.fillRect(0, 0, STAGE_W, STAGE_H);
+      ctx.fillStyle = "rgba(42, 54, 78, 0.72)";
+      for (let y = 0; y < STAGE_H; y += 20) ctx.fillRect(0, y, STAGE_W, 10);
+      const sc = springScale(tSec);
+      const jitterX = Math.sin(tSec * 40) * 6;
+      ctx.save();
+      ctx.translate(540 + jitterX, 820);
+      ctx.scale(sc, sc);
+      roundRectPath(ctx, -330, -190, 660, 380, 36);
+      ctx.fillStyle = "#10141C"; ctx.fill();
+      ctx.lineWidth = 10; ctx.strokeStyle = PAL.yellow; ctx.stroke();
+      ctx.fillStyle = PAL.yellow;
+      ctx.font = "800 132px 'Baloo 2', sans-serif";
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText("⏪", 0, -48);
+      ctx.fillStyle = "#FFFFFF";
+      ctx.font = "800 76px 'Baloo 2', sans-serif";
+      ctx.fillText("REWIND", 0, 86);
+      ctx.restore();
+    } else if (scene.type === "secret_scene") {
+      const bgGrad = ctx.createRadialGradient(540, 670, 80, 540, 960, 1280);
+      bgGrad.addColorStop(0, "#2B3B5E");
+      bgGrad.addColorStop(1, "#141B2D");
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, STAGE_W, STAGE_H);
+      const pro = bitmapCache.get("pro_" + (scene.mood || "clever"));
+      if (pro) ctx.drawImage(pro, 310, 880 + bobY, 460, 536);
+    } else if (scene.type === "end_card") {
+      const alley = bitmapCache.get("alley");
+      ctx.save();
+      ctx.globalAlpha = 0.45;
+      if (alley) ctx.drawImage(alley, 0, 0);
+      ctx.restore();
+      ctx.fillStyle = "rgba(18, 22, 30, 0.35)";
+      ctx.fillRect(0, 0, STAGE_W, STAGE_H);
+      const sc = springScale(tSec);
+      ctx.save();
+      ctx.translate(540, 680);
+      ctx.scale(sc, sc);
+      roundRectPath(ctx, -450, -340, 900, 680, 44);
+      ctx.fillStyle = "#FFFFFF"; ctx.fill();
+      ctx.lineWidth = 10; ctx.strokeStyle = PAL.ink; ctx.stroke();
+      // Header pill "कमेंट"
+      roundRectPath(ctx, -180, -285, 360, 108, 54);
+      ctx.fillStyle = PAL.yellow; ctx.fill();
+      ctx.lineWidth = 7; ctx.strokeStyle = PAL.ink; ctx.stroke();
+      ctx.fillStyle = PAL.ink;
+      ctx.font = "800 62px 'Noto Sans Devanagari', 'Baloo 2', sans-serif";
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText("कमेंट", 0, -228);
+      // Big "???"
+      ctx.font = "800 148px 'Baloo 2', sans-serif";
+      ctx.lineWidth = 12; ctx.strokeStyle = PAL.ink; ctx.lineJoin = "round";
+      ctx.strokeText("???", 0, -68);
+      ctx.fillStyle = PAL.red; ctx.fillText("???", 0, -68);
+      // 3 interactive chips
+      const chips = [
+        { txt: "मुझे पता है!", x: -200, y: 105, w: 320, bg: "#3B9AE1", fg: "#FFFFFF" },
+        { txt: "पार्ट टू कब?", x: 185, y: 105, w: 330, bg: "#FFE066", fg: PAL.ink },
+        { txt: "आपका जवाब", x: 0, y: 222, w: 340, bg: "#EEF6FB", fg: PAL.ink }
+      ];
+      ctx.font = "800 40px 'Noto Sans Devanagari', 'Baloo 2', sans-serif";
+      for (const c of chips) {
+        roundRectPath(ctx, c.x - c.w / 2, c.y - 40, c.w, 80, 40);
+        ctx.fillStyle = c.bg; ctx.fill();
+        ctx.lineWidth = 6; ctx.strokeStyle = PAL.ink; ctx.stroke();
+        ctx.fillStyle = c.fg; ctx.fillText(c.txt, c.x, c.y + 3);
+      }
+      ctx.restore();
+    } else if (scene.type === "medium_protagonist") {
+      const bg = bitmapCache.get("medLeft");
+      const pro = bitmapCache.get("pro_" + (scene.mood || "overheated"));
+      const rail = bitmapCache.get("darkRailMed");
+      if (bg) ctx.drawImage(bg, 0, 0);
+      if (pro) ctx.drawImage(pro, 88, 585 + bobY, 700, 816);
+      if (rail) ctx.drawImage(rail, 0, 0);
+    } else if (scene.type === "medium_antagonist") {
+      const bg = bitmapCache.get("medRight");
+      const ant = bitmapCache.get("ant_" + (scene.mood || "defensive"));
+      const rail = bitmapCache.get("maroonRailMed");
+      let shakeX = 0;
+      let shakeY = 0;
+      if (scene.mood === "angry") {
+        shakeX = Math.sin(tSec * 44) * 6;
+        shakeY = Math.cos(tSec * 37) * 4;
+      }
+      if (bg) ctx.drawImage(bg, 0, 0);
+      if (ant) ctx.drawImage(ant, 245 + shakeX, 560 + (scene.mood === "angry" ? shakeY : bobY), 730, 830);
+      if (rail) ctx.drawImage(rail, 0, 0);
+    } else if (scene.type === "alley_card") {
+      const alley = bitmapCache.get("alley");
+      if (alley) ctx.drawImage(alley, 0, 0);
+    } else if (scene.type === "alley_protagonist_card") {
+      const alley = bitmapCache.get("alley");
+      const pro = bitmapCache.get("pro_" + (scene.mood || "crying"));
+      const rail = bitmapCache.get("leftRailWide");
+      if (alley) ctx.drawImage(alley, 0, 0);
+      if (pro) ctx.drawImage(pro, 18, 805 + bobY, 310, 362);
+      if (rail) ctx.drawImage(rail, 0, 0);
+    }
+    ctx.restore();
+
+    // Full-frame Heat / Anger Tints (under crisp foreground pop-up overlays)
+    if (scene.tint === "heat") {
+      ctx.fillStyle = PAL.heatTint;
+      ctx.fillRect(0, 0, STAGE_W, STAGE_H);
+    } else if (scene.tint === "anger") {
+      ctx.fillStyle = PAL.angerTint;
+      ctx.fillRect(0, 0, STAGE_W, STAGE_H);
+    }
+
+    // Scene overlays (unzoomed foreground pops)
+    if (scene.overlay === "thermometer" || scene.overlay === "thermometer_tandoor") {
+      const sc = springScale(tSec);
+      ctx.save();
+      ctx.translate(770 + 120, 340 + 380);
+      ctx.scale(sc, sc);
+      ctx.translate(-(770 + 120), -(340 + 380));
+      const mercury = 0.25 + 0.75 * Math.min(1, localMs / (duration * 0.85));
+      drawThermometerCanvas(ctx, mercury);
+      ctx.restore();
+      if (scene.overlay === "thermometer_tandoor") {
+        ctx.save();
+        ctx.translate(220, 175);
+        ctx.scale(sc, sc);
+        ctx.rotate(-0.14);
+        ctx.font = "800 108px 'Noto Sans Devanagari', 'Baloo 2', sans-serif";
+        ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.lineWidth = 14; ctx.strokeStyle = PAL.ink; ctx.lineJoin = "round";
+        ctx.strokeText("तंदूर!", 0, 0);
+        ctx.fillStyle = "#FF8A3D"; ctx.fillText("तंदूर!", 0, 0);
+        ctx.restore();
+      }
+    } else if (scene.overlay === "nahin_burst" || scene.overlay === "burst_left") {
+      const burst = bitmapCache.get("burst");
+      const sc = springScale(tSec);
+      const bx = scene.overlay === "burst_left" ? 44 : 590;
+      const by = scene.overlay === "burst_left" ? 340 : 390;
+      const bTxt = scene.overlay === "burst_left" ? (scene.burstText || "हटाओ!") : "नहीं!";
+      const bSize = scene.overlay === "burst_left" ? 84 : 98;
+      ctx.save();
+      ctx.translate(bx + 215, by + 180);
+      ctx.scale(sc, sc);
+      if (burst) ctx.drawImage(burst, -215, -180, 430, 360);
+      ctx.rotate(-0.12);
+      ctx.font = `800 ${bSize}px 'Noto Sans Devanagari', 'Baloo 2', sans-serif`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.lineWidth = 10;
+      ctx.strokeStyle = PAL.ink;
+      ctx.lineJoin = "round";
+      ctx.strokeText(bTxt, 0, 12);
+      ctx.fillStyle = PAL.red;
+      ctx.fillText(bTxt, 0, 12);
+      ctx.restore();
+    } else if (scene.overlay === "pill_next_day" || scene.overlay === "pill_ramlal") {
+      const sc = springScale(tSec);
+      const txt = scene.pillText || "";
+      const isDark = scene.pillTone === "dark";
+      ctx.save();
+      ctx.font = "800 58px 'Noto Sans Devanagari', 'Baloo 2', sans-serif";
+      const tw = ctx.measureText(txt).width;
+      const pw = tw + 80;
+      const ph = 106;
+      ctx.translate(52 + pw / 2, 98 + ph / 2);
+      ctx.scale(sc, sc);
+      roundRectPath(ctx, -pw / 2, -ph / 2 + 12, pw, ph, 53);
+      ctx.fillStyle = PAL.ink; ctx.fill();
+      roundRectPath(ctx, -pw / 2, -ph / 2, pw, ph, 53);
+      ctx.fillStyle = isDark ? PAL.ink : PAL.yellow; ctx.fill();
+      ctx.lineWidth = 8; ctx.strokeStyle = isDark ? PAL.yellow : PAL.ink; ctx.stroke();
+      ctx.fillStyle = isDark ? PAL.yellow : PAL.ink;
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText(txt, 0, 4);
+      ctx.restore();
+    } else if (scene.overlay === "sfx_heat" || scene.overlay === "sfx_drip" || scene.overlay === "sfx_off") {
+      const sc = springScale(tSec);
+      const txt = scene.sfxText || "";
+      const col = scene.sfxTone === "blue" ? "#5CE1FF" : scene.sfxTone === "red" ? "#FF5252" : "#FF8A3D";
+      const fs = scene.overlay === "sfx_off" ? 84 : 108;
+      ctx.save();
+      ctx.translate(310, 320);
+      ctx.scale(sc, sc);
+      ctx.rotate(-0.14);
+      ctx.font = `800 ${fs}px 'Noto Sans Devanagari', 'Baloo 2', sans-serif`;
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.lineWidth = 14; ctx.strokeStyle = PAL.ink; ctx.lineJoin = "round";
+      ctx.strokeText(txt, 0, 0);
+      ctx.fillStyle = col; ctx.fillText(txt, 0, 0);
+      ctx.restore();
+    } else if (scene.overlay === "secret_card") {
+      const card = bitmapCache.get("secretCard");
+      const sc = springScale(tSec);
+      ctx.save();
+      ctx.translate(190 + 350, 230 + 310);
+      ctx.scale(sc, sc);
+      if (card) ctx.drawImage(card, -350, -310, 700, 620);
+      ctx.restore();
+    } else if (scene.overlay === "police_sign") {
+      const siren = bitmapCache.get("siren");
+      const sc = springScale(tSec) * (1 + Math.sin(tSec * 7) * 0.03);
+      ctx.save();
+      ctx.translate(54 + 210, 96 + 64);
+      ctx.scale(sc, sc);
+      ctx.translate(-210, -64);
+      // Drop shadow plate
+      roundRectPath(ctx, 0, 12, 420, 128, 26);
+      ctx.fillStyle = PAL.ink;
+      ctx.fill();
+      roundRectPath(ctx, 0, 0, 420, 128, 26);
+      ctx.fillStyle = "#FFF9E6";
+      ctx.fill();
+      ctx.lineWidth = 8;
+      ctx.strokeStyle = PAL.red;
+      ctx.stroke();
+      ctx.lineWidth = 5;
+      ctx.strokeStyle = PAL.ink;
+      roundRectPath(ctx, -4, -4, 428, 136, 30);
+      ctx.stroke();
+      if (siren) ctx.drawImage(siren, 22, 23, 82, 82);
+      ctx.font = "800 56px 'Noto Sans Devanagari', 'Baloo 2', sans-serif";
+      ctx.fillStyle = PAL.red;
+      ctx.textAlign = "left";
+      ctx.textBaseline = "middle";
+      ctx.fillText("पुलिस केस", 122, 66);
+      ctx.restore();
+    } else if (scene.cardType) {
+      const key = `card_${scene.cardType}_${scene.cardLabel || ""}`;
+      const card = bitmapCache.get(key);
+      const isWithPro = scene.type === "alley_protagonist_card";
+      const cardW = isWithPro ? 620 : 680;
+      const cardH = isWithPro ? 600 : 660;
+      const cardX = isWithPro ? 230 : 200;
+      const cardY = isWithPro ? 215 : 470;
+      const sc = springScale(tSec);
+      ctx.save();
+      ctx.translate(cardX + cardW / 2, cardY + cardH / 2);
+      ctx.scale(sc, sc);
+      if (card) ctx.drawImage(card, -cardW / 2, -cardH / 2, cardW, cardH);
+      ctx.restore();
+    }
+
+    // Subtle vignette
+    const vig = ctx.createRadialGradient(540, 880, 320, 540, 880, 1180);
+    vig.addColorStop(0, "rgba(0,0,0,0)");
+    vig.addColorStop(1, "rgba(28, 20, 16, 0.34)");
+    ctx.fillStyle = vig;
+    ctx.fillRect(0, 0, STAGE_W, STAGE_H);
+
+    // Top-right Story Chip
+    ctx.save();
+    ctx.font = "800 28px 'Noto Sans Devanagari', 'Baloo 2', sans-serif";
+    const chipTextW = ctx.measureText(STORY_TITLE).width;
+    const chipW = chipTextW + 52;
+    const chipH = 60;
+    const chipX = STAGE_W - 44 - chipW;
+    const chipY = 44;
+    roundRectPath(ctx, chipX, chipY, chipW, chipH, 30);
+    ctx.fillStyle = "rgba(28, 20, 16, 0.72)";
+    ctx.fill();
+    ctx.lineWidth = 4;
+    ctx.strokeStyle = PAL.ink;
+    ctx.stroke();
+    ctx.fillStyle = PAL.yellow;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(STORY_TITLE, chipX + chipW / 2, chipY + chipH / 2 + 2);
+    ctx.restore();
+
+    // Subtitle safe box
+    drawSubtitleCanvas(ctx, scene, localMs, duration);
+
+    ctx.restore();
+  }
+
+  // =========================================================================
+  // AUDIO PLAYBACK (Web Audio API — reliable on file:// & muxable to WebM)
+  // =========================================================================
+  function ensureAudioCtx() {
+    if (!state.audioCtx) {
+      const ACtx = window.AudioContext || window.webkitAudioContext;
+      if (!ACtx) return null;
+      state.audioCtx = new ACtx();
+    }
+    if (state.audioCtx.state === "suspended") {
+      state.audioCtx.resume().catch(() => {});
+    }
+    return state.audioCtx;
+  }
+
+  function stopVoiceover() {
+    if (state.activeAudioSource) {
+      try { state.activeAudioSource.stop(); } catch (_) {}
+      try { state.activeAudioSource.disconnect(); } catch (_) {}
+      state.activeAudioSource = null;
+    }
+  }
+
+  function playVoiceoverFrom(offsetMs, destNode = null) {
+    stopVoiceover();
+    if (!state.audioBuffer) return null;
+    const ctx = ensureAudioCtx();
+    if (!ctx) return null;
+    const offsetSec = Math.max(0, offsetMs / 1000);
+    if (offsetSec >= state.audioBuffer.duration) return null;
+    const src = ctx.createBufferSource();
+    src.buffer = state.audioBuffer;
+    src.connect(ctx.destination);
+    if (destNode) src.connect(destNode);
+    src.start(0, offsetSec);
+    state.activeAudioSource = src;
+    state.audioStartWall = performance.now();
+    state.audioStartOffset = offsetMs;
+    return src;
+  }
+
+  // =========================================================================
+  // PLAYBACK ENGINE
+  // =========================================================================
+  function updatePlayButton() {
+    el.btnPlayPause.textContent = state.playing ? "❚❚ Pause" : "▶ Play";
+  }
+
+  function pausePlayback() {
+    state.playing = false;
+    stopVoiceover();
+    if (state.rafId) {
+      cancelAnimationFrame(state.rafId);
+      state.rafId = null;
+    }
+    updatePlayButton();
+  }
+
+  function tickPlayback(now) {
+    if (!state.playing || state.recording) return;
+    const total = getTotalDuration();
+    if (state.activeAudioSource) {
+      state.timeMs = state.audioStartOffset + (now - state.audioStartWall);
+    } else {
+      const dt = Math.min(80, Math.max(0, now - state.lastFrameTs));
+      state.timeMs += dt;
+    }
+    state.lastFrameTs = now;
+    if (state.timeMs >= total) {
+      state.timeMs = total;
+      renderDomAtTime(state.timeMs);
+      pausePlayback();
+      return;
+    }
+    renderDomAtTime(state.timeMs);
+    state.rafId = requestAnimationFrame(tickPlayback);
+  }
+
+  async function ensureEmbeddedAudioLoaded() {
+    if (state.audioBuffer || !EMBEDDED_VOICEOVER_B64) return;
+    try {
+      const bin = atob(EMBEDDED_VOICEOVER_B64);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      const ctx = ensureAudioCtx();
+      if (!ctx) return;
+      const decoded = await ctx.decodeAudioData(bytes.buffer.slice(0));
+      state.audioBuffer = decoded;
+      state.audioName = EMBEDDED_VOICEOVER_NAME;
+      el.audioName.textContent = EMBEDDED_VOICEOVER_NAME + " (embedded)";
+      el.audioDurationLabel.textContent = decoded.duration.toFixed(1) + "s";
+      el.btnClearAudio.style.display = "inline-flex";
+    } catch (_) {}
+  }
+
+  async function startPlayback() {
+    if (state.recording) return;
+    const total = getTotalDuration();
+    if (state.timeMs >= total - 40) state.timeMs = 0;
+    ensureAudioCtx();
+    if (!state.audioBuffer && EMBEDDED_VOICEOVER_B64) {
+      await ensureEmbeddedAudioLoaded();
+    }
+    state.playing = true;
+    state.lastFrameTs = performance.now();
+    playVoiceoverFrom(state.timeMs);
+    updatePlayButton();
+    if (state.rafId) cancelAnimationFrame(state.rafId);
+    state.rafId = requestAnimationFrame(tickPlayback);
+  }
+
+  function seekTo(ms) {
+    const total = getTotalDuration();
+    state.timeMs = Math.max(0, Math.min(total, ms));
+    renderDomAtTime(state.timeMs);
+    if (state.playing) {
+      playVoiceoverFrom(state.timeMs);
+    }
+  }
+
+  // =========================================================================
+  // SCENE PILLS UI
+  // =========================================================================
+  function rebuildScenePills() {
+    el.scenePills.innerHTML = "";
+    SCENES.forEach((s, i) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "scene-pill";
+      btn.textContent = String(i + 1);
+      btn.title = `Scene ${i + 1}: ${s.title}`;
+      btn.addEventListener("click", () => {
+        if (state.recording) return;
+        seekTo(Number(s.start) || 0);
+      });
+      el.scenePills.appendChild(btn);
+    });
+  }
+
+  function updateScenePillsActive(activeIdx) {
+    Array.from(el.scenePills.children).forEach((btn, i) => {
+      btn.classList.toggle("active", i === activeIdx);
+    });
+  }
+
+  // =========================================================================
+  // PNG & WEBM EXPORTS
+  // =========================================================================
+  function triggerDownload(blob, filename) {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+  }
+
+  function canvasToPngBlob(canvas) {
+    return new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
+  }
+
+  async function ensureFontsReady() {
+    if (document.fonts && document.fonts.ready) {
+      try { await document.fonts.ready; } catch (_) {}
+    }
+  }
+
+  async function exportCurrentPng() {
+    if (state.recording) return;
+    setStatus("Rendering current 1080×1920 PNG...", "busy");
+    await ensureFontsReady();
+    await warmBitmapCache();
+    if (!state.audioBuffer && EMBEDDED_VOICEOVER_B64) {
+      await ensureEmbeddedAudioLoaded();
+    }
+    const { index } = getSceneAt(state.timeMs);
+    const ctx = el.exportCanvas.getContext("2d");
+    renderFrameToCanvas(ctx, state.timeMs);
+    const blob = await canvasToPngBlob(el.exportCanvas);
+    if (blob) {
+      triggerDownload(blob, `balcony-ac-scene-${index + 1}.png`);
+      setStatus(`Saved balcony-ac-scene-${index + 1}.png (1080×1920).`);
+    } else {
+      setStatus("Failed to encode PNG.", "error");
+    }
+  }
+
+  async function exportAllPngs() {
+    if (state.recording) return;
+    setStatus("Preparing all 8 slides at 1080×1920...", "busy");
+    el.btnExportAllPng.disabled = true;
+    await ensureFontsReady();
+    await warmBitmapCache();
+    if (!state.audioBuffer && EMBEDDED_VOICEOVER_B64) {
+      await ensureEmbeddedAudioLoaded();
+    }
+    const ctx = el.exportCanvas.getContext("2d");
+
+    for (let i = 0; i < SCENES.length; i++) {
+      const s = SCENES[i];
+      // Snapshot ~60% through scene so spring pop-ins are settled & subtitles highlight nicely
+      const sampleMs = s.start + (s.end - s.start) * 0.62;
+      renderFrameToCanvas(ctx, sampleMs);
+      const blob = await canvasToPngBlob(el.exportCanvas);
+      if (blob) {
+        triggerDownload(blob, `balcony-ac-scene-${i + 1}.png`);
+      }
+      setProgress(((i + 1) / SCENES.length) * 100);
+      setStatus(`Exported slide ${i + 1} / ${SCENES.length}...`, "busy");
+      await new Promise(r => setTimeout(r, 220));
+    }
+
+    setProgress(null);
+    el.btnExportAllPng.disabled = false;
+    setStatus(`Done! Downloaded all ${SCENES.length} PNG slides (1080×1920).`);
+  }
+
+  function pickWebmMimeType(withAudio) {
+    const candidates = withAudio
+      ? [
+          "video/webm;codecs=vp9,opus",
+          "video/webm;codecs=vp8,opus",
+          "video/webm;codecs=vp9",
+          "video/webm;codecs=vp8",
+          "video/webm"
+        ]
+      : [
+          "video/webm;codecs=vp9",
+          "video/webm;codecs=vp8",
+          "video/webm"
+        ];
+    if (typeof MediaRecorder === "undefined") return "";
+    return candidates.find(m => MediaRecorder.isTypeSupported(m)) || "";
+  }
+
+  function setControlsDisabled(disabled) {
+    el.btnPlayPause.disabled = disabled;
+    el.btnRestart.disabled = disabled;
+    el.btnPrev.disabled = disabled;
+    el.btnNext.disabled = disabled;
+    el.btnExportPng.disabled = disabled;
+    el.btnExportAllPng.disabled = disabled;
+    el.btnRecordWebm.disabled = disabled;
+    el.scrubber.disabled = disabled;
+  }
+
+  async function recordFullWebm() {
+    if (state.recording) return;
+    if (typeof MediaRecorder === "undefined" || !el.exportCanvas.captureStream) {
+      setStatus("MediaRecorder / captureStream is unsupported in this browser.", "error");
+      return;
+    }
+
+    pausePlayback();
+    // Synchronously unlock AudioContext inside user click gesture
+    const audioCtx = ensureAudioCtx();
+
+    state.recording = true;
+    setControlsDisabled(true);
+    setStatus("Warming fonts & SVG bitmaps...", "busy");
+    setProgress(0);
+
+    await ensureFontsReady();
+    await warmBitmapCache();
+    if (!state.audioBuffer && EMBEDDED_VOICEOVER_B64) {
+      await ensureEmbeddedAudioLoaded();
+    }
+
+    // Reset to Scene 1
+    const totalMs = getTotalDuration();
+    state.timeMs = 0;
+    state.lastSceneIdx = -1;
+    renderDomAtTime(0, true);
+
+    const canvas = el.exportCanvas;
+    const ctx = canvas.getContext("2d");
+    renderFrameToCanvas(ctx, 0);
+
+    const videoStream = canvas.captureStream(30);
+    const combinedTracks = [...videoStream.getVideoTracks()];
+    let mediaDest = null;
+
+    if (state.audioBuffer && audioCtx && audioCtx.createMediaStreamDestination) {
+      mediaDest = audioCtx.createMediaStreamDestination();
+      const audioTracks = mediaDest.stream.getAudioTracks();
+      combinedTracks.push(...audioTracks);
+    }
+
+    const stream = new MediaStream(combinedTracks);
+    const mimeType = pickWebmMimeType(Boolean(mediaDest));
+    const options = mimeType
+      ? { mimeType, videoBitsPerSecond: 4_000_000 }
+      : { videoBitsPerSecond: 4_000_000 };
+
+    let recorder;
+    try {
+      recorder = new MediaRecorder(stream, options);
+    } catch (err) {
+      setStatus("Failed to start MediaRecorder: " + err.message, "error");
+      state.recording = false;
+      setControlsDisabled(false);
+      setProgress(null);
+      return;
+    }
+
+    const chunks = [];
+    recorder.ondataavailable = (ev) => {
+      if (ev.data && ev.data.size > 0) chunks.push(ev.data);
+    };
+
+    const donePromise = new Promise((resolve) => {
+      recorder.onstop = () => resolve();
+    });
+
+    // Start recording & optional muxed voiceover
+    recorder.start(150);
+    if (mediaDest) playVoiceoverFrom(0, mediaDest);
+
+    const startWall = performance.now();
+    const fpsInterval = 1000 / 30;
+    let lastDraw = -Infinity;
+    let finished = false;
+    let lastDomScene = -1;
+
+    setStatus(
+      mediaDest
+        ? "Recording .webm (30fps + voiceover)... Keep tab visible."
+        : "Recording .webm (30fps)... Keep tab visible.",
+      "busy"
+    );
+
+    const stopRec = () => {
+      if (finished) return;
+      finished = true;
+      clearInterval(timerId);
+      stopVoiceover();
+      renderFrameToCanvas(ctx, totalMs);
+      setTimeout(() => {
+        if (recorder.state !== "inactive") recorder.stop();
+      }, 140);
+    };
+
+    const step = () => {
+      if (finished) return;
+      const elapsed = performance.now() - startWall;
+      if (elapsed >= totalMs) {
+        el.scrubber.value = String(totalMs);
+        setProgress(100);
+        stopRec();
+        return;
+      }
+      if (elapsed - lastDraw >= fpsInterval - 2) {
+        lastDraw = elapsed;
+        state.timeMs = elapsed;
+        renderFrameToCanvas(ctx, elapsed);
+        const info = getSceneAt(elapsed);
+        if (info.index !== lastDomScene) {
+          lastDomScene = info.index;
+          renderDomAtTime(elapsed, true);
+        } else {
+          el.timerDisplay.textContent = `${formatSec(elapsed)} / ${formatSec(totalMs)}`;
+        }
+        el.scrubber.value = String(Math.round(elapsed));
+        setProgress((elapsed / totalMs) * 100);
+      }
+    };
+
+    // Pair setInterval + rAF so recording stays steady even under CPU load
+    const timerId = setInterval(step, 16);
+    const rafPump = () => {
+      if (finished) return;
+      step();
+      requestAnimationFrame(rafPump);
+    };
+    requestAnimationFrame(rafPump);
+
+    await donePromise;
+    stream.getTracks().forEach(t => { try { t.stop(); } catch (_) {} });
+
+    const blob = new Blob(chunks, { type: mimeType || "video/webm" });
+    triggerDownload(blob, "balcony-aur-ac-ka-jhagda.webm");
+
+    state.recording = false;
+    setControlsDisabled(false);
+    setProgress(null);
+    setStatus(`Exported balcony-aur-ac-ka-jhagda.webm (${(blob.size / (1024 * 1024)).toFixed(2)} MB).`);
+  }
+
+  // =========================================================================
+  // EVENT WIRING
+  // =========================================================================
+  el.btnPlayPause.addEventListener("click", () => {
+    if (state.playing) pausePlayback();
+    else startPlayback();
+  });
+
+  el.btnRestart.addEventListener("click", () => {
+    state.timeMs = 0;
+    renderDomAtTime(0, true);
+    startPlayback();
+  });
+
+  el.btnPrev.addEventListener("click", () => {
+    const { index } = getSceneAt(state.timeMs);
+    const prevIdx = Math.max(0, index - 1);
+    seekTo(SCENES[prevIdx].start);
+  });
+
+  el.btnNext.addEventListener("click", () => {
+    const { index } = getSceneAt(state.timeMs);
+    const nextIdx = Math.min(SCENES.length - 1, index + 1);
+    seekTo(SCENES[nextIdx].start);
+  });
+
+  el.scrubber.addEventListener("input", () => {
+    if (state.recording) return;
+    seekTo(Number(el.scrubber.value) || 0);
+  });
+
+  // Voiceover upload
+  el.voiceoverInput.addEventListener("change", async (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    try {
+      setStatus("Decoding voiceover audio...", "busy");
+      const arr = await file.arrayBuffer();
+      const ctx = ensureAudioCtx();
+      if (!ctx) throw new Error("Web Audio API not available");
+      const decoded = await ctx.decodeAudioData(arr.slice(0));
+      state.audioBuffer = decoded;
+      state.audioName = file.name;
+      el.audioName.textContent = file.name;
+      el.audioDurationLabel.textContent = decoded.duration.toFixed(1) + "s";
+      el.btnClearAudio.style.display = "inline-flex";
+      setStatus(`Loaded voiceover: ${file.name} (${decoded.duration.toFixed(1)}s).`);
+    } catch (err) {
+      setStatus("Could not decode audio file: " + err.message, "error");
+    }
+  });
+
+  el.btnClearAudio.addEventListener("click", () => {
+    stopVoiceover();
+    state.audioBuffer = null;
+    state.audioName = "";
+    el.voiceoverInput.value = "";
+    el.audioName.textContent = "No voiceover loaded (silent export)";
+    el.audioDurationLabel.textContent = "";
+    el.btnClearAudio.style.display = "none";
+    setStatus("Voiceover removed.");
+  });
+
+  el.btnExportPng.addEventListener("click", exportCurrentPng);
+  el.btnExportAllPng.addEventListener("click", exportAllPngs);
+  el.btnRecordWebm.addEventListener("click", recordFullWebm);
+
+  // Live JSON Editor
+  function syncJsonEditor() {
+    el.jsonEditor.value = JSON.stringify(SCENES, null, 2);
+  }
+
+  el.btnApplyJson.addEventListener("click", async () => {
+    try {
+      const parsed = JSON.parse(el.jsonEditor.value);
+      if (!Array.isArray(parsed) || !parsed.length) {
+        throw new Error("SCENES must be a non-empty JSON array.");
+      }
+      for (let i = 0; i < parsed.length; i++) {
+        const s = parsed[i];
+        if (typeof s.start !== "number" || typeof s.end !== "number" || s.end <= s.start) {
+          throw new Error(`Scene #${i + 1} needs numeric start < end.`);
+        }
+      }
+      SCENES = parsed;
+      clearDilemmaCache();
+      await warmBitmapCache();
+      rebuildScenePills();
+      state.timeMs = Math.min(state.timeMs, getTotalDuration());
+      state.lastSceneIdx = -1;
+      renderDomAtTime(state.timeMs, true);
+      el.jsonStatus.textContent = `Applied ${SCENES.length} scenes (${formatSec(getTotalDuration())}).`;
+      el.jsonStatus.className = "status-line";
+    } catch (err) {
+      el.jsonStatus.textContent = "JSON Error: " + err.message;
+      el.jsonStatus.className = "status-line error";
+    }
+  });
+
+  el.btnResetJson.addEventListener("click", async () => {
+    SCENES = cloneScenes(DEFAULT_SCENES);
+    syncJsonEditor();
+    clearDilemmaCache();
+    await warmBitmapCache();
+    rebuildScenePills();
+    state.timeMs = 0;
+    state.lastSceneIdx = -1;
+    renderDomAtTime(0, true);
+    el.jsonStatus.textContent = "Restored default 20-scene audio-synced storyboard.";
+    el.jsonStatus.className = "status-line";
+  });
+
+  // Keyboard shortcuts (ignored while typing inside textarea/input)
+  window.addEventListener("keydown", (e) => {
+    const tag = (e.target && e.target.tagName) || "";
+    if (tag === "TEXTAREA" || tag === "INPUT") return;
+    if (e.code === "Space") {
+      e.preventDefault();
+      if (state.playing) pausePlayback();
+      else startPlayback();
+    } else if (e.code === "ArrowLeft") {
+      el.btnPrev.click();
+    } else if (e.code === "ArrowRight") {
+      el.btnNext.click();
+    }
+  });
+
+  // =========================================================================
+  // INIT
+  // =========================================================================
+  function init() {
+    fitStage();
+    rebuildScenePills();
+    syncJsonEditor();
+    renderDomAtTime(0, true);
+    if (EMBEDDED_VOICEOVER_B64) {
+      el.audioName.textContent = EMBEDDED_VOICEOVER_NAME + " (embedded — ready)";
+      el.audioDurationLabel.textContent = "29.9s";
+      el.btnClearAudio.style.display = "inline-flex";
+      ensureEmbeddedAudioLoaded();
+    }
+    warmBitmapCache().catch(() => {});
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>
